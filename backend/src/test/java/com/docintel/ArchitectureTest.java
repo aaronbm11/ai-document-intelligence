@@ -53,4 +53,35 @@ class ArchitectureTest {
                 .because("solo los adaptadores del módulo extraction pueden importar el SDK del LLM")
                 .check(productionClasses);
     }
+
+    // Spec: pdf-text-extraction / Requirement: Independencia del módulo de procesamiento / Scenario: Reglas de arquitectura del módulo
+    @Test
+    void processingNoDependeDeExtractionValidationNiDeUnSdkDeLlm() {
+        noClasses()
+                .that().resideInAPackage("com.docintel.processing..")
+                .should().dependOnClassesThat().resideInAnyPackage(
+                        "com.docintel.extraction..", "com.docintel.validation..", "com.anthropic..")
+                .because("processing solo produce el texto por página; la unión con extraction es de la orquestación")
+                .check(productionClasses);
+    }
+
+    // Spec: pdf-text-extraction / Requirement: Independencia del módulo de procesamiento / Scenario: Reglas de arquitectura del módulo
+    @Test
+    void extractionYValidationNoDependenDeProcessing() {
+        noClasses()
+                .that().resideInAnyPackage("com.docintel.extraction..", "com.docintel.validation..")
+                .should().dependOnClassesThat().resideInAPackage("com.docintel.processing..")
+                .because("extraction y validation trabajan sobre el texto por página, no sobre el PDF")
+                .check(productionClasses);
+    }
+
+    // Spec: pdf-text-extraction / Requirement: Independencia del módulo de procesamiento / Scenario: Reglas de arquitectura del módulo
+    @Test
+    void soloProcessingDependeDePdfBox() {
+        noClasses()
+                .that().resideOutsideOfPackage("com.docintel.processing..")
+                .should().dependOnClassesThat().resideInAPackage("org.apache.pdfbox..")
+                .because("PDFBox es un detalle del módulo processing")
+                .check(productionClasses);
+    }
 }
