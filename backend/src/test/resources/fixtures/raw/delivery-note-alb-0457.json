@@ -1,0 +1,120 @@
+{
+  "number": {
+    "value": "ALB-0457",
+    "page": 1,
+    "quote": "ALBARÁN Nº ALB-0457"
+  },
+  "date": {
+    "value": "03/11/2026",
+    "page": 1,
+    "quote": "Fecha: 03/11/2026"
+  },
+  "deliveryAddress": {
+    "value": "C/ Sol 4, Valencia",
+    "page": 1,
+    "quote": "Entrega en: C/ Sol 4, Valencia"
+  },
+  "orderReference": {
+    "value": "PED-88",
+    "page": 1,
+    "quote": "Pedido: PED-88"
+  },
+  "relatedInvoiceNumber": {
+    "value": "F-2026/001",
+    "page": 1,
+    "quote": "Factura: F-2026/001"
+  },
+  "carrier": {
+    "value": "Transportes Rápidos SL",
+    "page": 1,
+    "quote": "Transportista: Transportes Rápidos SL"
+  },
+  "packageCount": {
+    "value": "3",
+    "page": 1,
+    "quote": "Bultos: 3"
+  },
+  "totalWeight": {
+    "value": "12,5",
+    "page": 1,
+    "quote": "Peso: 12,5 kg"
+  },
+  "weightUnit": {
+    "value": "kg",
+    "page": 1,
+    "quote": "Peso: 12,5 kg"
+  },
+  "receiptSignaturePresent": {
+    "value": true,
+    "page": 1,
+    "quote": "Recibí conforme"
+  },
+  "total": {
+    "value": null,
+    "page": null,
+    "quote": null
+  },
+  "currency": {
+    "value": null,
+    "page": null,
+    "quote": null
+  },
+  "supplier": {
+    "name": {
+      "value": "Suministros Levante SL",
+      "page": 1,
+      "quote": "Suministros Levante SL"
+    },
+    "taxId": {
+      "value": "B12345674",
+      "page": 1,
+      "quote": "NIF B12345674"
+    }
+  },
+  "customer": {
+    "name": {
+      "value": "Obra C/ Sol 4",
+      "page": 1,
+      "quote": "Cliente: Obra C/ Sol 4"
+    },
+    "taxId": {
+      "value": null,
+      "page": null,
+      "quote": null
+    }
+  },
+  "lines": [
+    {
+      "articleCode": {
+        "value": "TM6",
+        "page": 1,
+        "quote": "TM6"
+      },
+      "description": {
+        "value": "Tornillos M6",
+        "page": 1,
+        "quote": "TM6 Tornillos M6"
+      },
+      "quantity": {
+        "value": "100",
+        "page": 1,
+        "quote": "Tornillos M6 100 ud"
+      },
+      "unit": {
+        "value": "ud",
+        "page": 1,
+        "quote": "100 ud"
+      },
+      "unitPrice": {
+        "value": null,
+        "page": null,
+        "quote": null
+      },
+      "amount": {
+        "value": null,
+        "page": null,
+        "quote": null
+      }
+    }
+  ]
+}
