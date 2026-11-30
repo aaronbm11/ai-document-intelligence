@@ -227,6 +227,22 @@ suele responder así cuando no encuentra un dato, de modo que una factura sin n�
 | Revisión de código | aprobada, con 4 correcciones |
 | QA | OK |
 
+## 2026-11-30 · Cambio 1: archivado y pull request
+
+- El usuario aprobó el resultado (paso 7).
+- `openspec archive` llevó los 41 requisitos a `openspec/specs/`.
+- PR #1 abierto contra `main`, con el resumen del proceso.
+- Todavía no hay contenedores: este cambio es solo dominio y lógica, sin API ni base de datos. Docker Compose
+  entrará con el cambio de persistencia/API.
+
+**Próximos cambios candidatos:**
+- texto en blanco como ausente;
+- lectura de PDF (PDFBox/OCR);
+- integración con Claude (`ClaudeExtractor`);
+- API REST y persistencia (PostgreSQL + Docker Compose);
+- frontend de revisión;
+- dataset y evaluación.
+
 ## Pendiente de documentar
 
 - [x] Explicación de la interfaz `DocumentExtractor` y del patrón de adaptadores.
