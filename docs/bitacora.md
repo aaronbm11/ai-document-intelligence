@@ -277,6 +277,106 @@ OpenSpec). El revisor comprobó con `diff` que ningún escenario vigente se perd
 **Pendiente menor:** `AmountParserTest` (cambio 1) tiene espacios duros escritos tal cual, sin escapes. Conviene
 unificar el criterio en algún cambio futuro.
 
+## 2026-11-30 · Cambio 3: `add-pdf-text-extraction` (spec)
+
+**Objetivo.** Convertir un PDF en el texto por página que ya espera `DocumentExtractor`. Nuevo módulo `processing`.
+Por decisión del usuario, PDFBox y OCR van en un solo cambio.
+
+**Diseño:**
+- **Validación del fichero** antes de gastar recursos:
+  - firma `%PDF-` en los primeros bytes (no se mira la extensión);
+  - 10 MiB y 50 páginas como máximo;
+  - cifrado con contraseña de usuario o fichero ilegible se rechazan, con códigos tipados (`NOT_A_PDF`,
+    `TOO_LARGE`, `ENCRYPTED`…) para la futura API.
+- **Texto nativo** con PDFBox. Las páginas con menos de 10 caracteres no blancos se consideran escaneadas y van al
+  OCR.
+- **OCR tras el puerto `OcrEngine`** (mismo patrón que `DocumentExtractor`), con el adaptador Tesseract por línea de
+  comandos. Se eligió la CLI frente a tess4j por portabilidad a Docker, aislamiento y facilidad para depurar. El
+  adaptador:
+  - no usa shell;
+  - trabaja con temporales de nombre aleatorio y permisos 0600, que borra al terminar;
+  - corta por tiempo máximo matando también los procesos hijos;
+  - arranca con un **entorno mínimo**, para que las claves de API no lleguen al proceso hijo.
+- **Protección de memoria.** Un PDF pequeño puede declarar una página gigante. Antes de renderizar se calcula el
+  tamaño:
+  - si pasa de 40 megapíxeles, se baja el DPI (mínimo 150);
+  - si ni así cabe, la página queda vacía con el aviso `OCR_PAGE_TOO_LARGE`;
+  - el DPI efectivo se guarda por página.
+- **Origen del texto por página:** `NATIVE`, `OCR` o `EMPTY`. Un fallo de OCR deja la página vacía con un aviso,
+  pero no detiene el resto del documento.
+- **Soporte JBIG2** (compresión habitual en escáneres). JPEG 2000 queda aplazado por su licencia.
+- **Tests:**
+  - los PDF se generan dentro de los tests, sin datos reales;
+  - el OCR falso se usa en los unitarios;
+  - los tests con Tesseract real (`@Tag("ocr")`) quedan fuera del build por defecto y se ejecutan con `-Pocr`.
+
+**Decisiones del usuario:**
+- un PDF con solo contraseña de propietario se procesa;
+- umbral de 10 caracteres;
+- un documento sin texto da aviso, no rechazo, y **la orquestación futura no debe llamar al LLM si todas las
+  páginas están vacías**;
+- códigos de error en inglés;
+- bajar el DPI no genera aviso;
+- DPI configurable entre 150 y 600.
+
+**Revisión: 4 rondas.**
+- **Ronda 1** con 4 bloqueos:
+  - el OCR no recibía el número de página, así que no se podía probar;
+  - había tareas desordenadas;
+  - existía el riesgo de quedarse sin memoria con páginas gigantes;
+  - un escenario solo era reproducible sin Tesseract.
+- Al fallar también la ronda 2, se paró y se preguntó al usuario, como manda el flujo. El usuario aprobó continuar.
+- **Rondas 2 a 4:** solo fallos de orden de tareas (crear un falso antes que la interfaz que implementa).
+
+**Lección aprendida.** El orden de las tareas es lo que más rondas ha costado. A partir de ahora, al pedir cambios
+en las tareas, se pide también recorrerlas todas para comprobar que ninguna usa algo que todavía no existe.
+
+**Resultado:** 21 requisitos y 61 escenarios.
+
+## 2026-11-30 · Cambio 3: implementación y revisión de código
+
+**Implementación:**
+- 17 tareas, con PDFBox 3.0.8 y jbig2-imageio 3.0.5.
+- 377 tests al terminar.
+- El test con Tesseract real dibuja una página con `181,50` y Tesseract lo reconoce.
+- La sesión se interrumpió a mitad de la implementación. El agente retomó el trabajo desde lo guardado en disco
+  (9 de 17 tareas) sin perder nada.
+
+**Revisión de código: primera vuelta con CAMBIOS REQUERIDOS, por un fallo de seguridad real.**
+- El PNG temporal que se pasa a Tesseract se creaba con permisos privados (`600`). Después, `ImageIO.write(…, File)`
+  **lo borraba y lo recreaba con los permisos del umask** (`664`). Mientras duraba el OCR, otra cuenta del equipo
+  podía leer la imagen de la factura.
+- El revisor no se quedó en la sospecha: lo demostró con un programa aparte (cambiaban el inodo y los permisos).
+- **Corrección:** escribir sobre el fichero existente (`Files.newOutputStream` + `MemoryCacheImageOutputStream`) y
+  añadir un test que comprueba `stat %a = 600` en los tres temporales.
+- Tanto el implementer como el revisor hicieron la **comprobación inversa**: con el código antiguo, el test falla.
+- **Lección:** que un test pase no basta. Hay que comprobar que fallaría si el fallo existiera.
+
+**Otras mejoras de la revisión:**
+- El test del entorno del proceso hijo pasó a exigir la lista exacta de variables. Antes no habría detectado que
+  faltara `environment().clear()`.
+- Lectura acotada de la salida de Tesseract. Si stdout pasa de 1 MiB, la página se marca como fallo; no se trunca,
+  para que un texto cortado no pase como OCR válido.
+- Test de la rama «texto nativo no extraíble».
+- Caracteres invisibles escritos como escapes.
+- `jbig2-imageio` con scope `runtime`.
+
+**Resultado tras las correcciones:** 382 tests (383 con `-Pocr`). Segunda revisión APROBADA.
+
+**QA: OK.**
+- Builds:
+  - con red y con un repositorio Maven vacío: PDFBox y JBIG2 se descargan desde cero;
+  - sin red: 382 tests;
+  - con `-Pocr`: 383 tests.
+- Trazabilidad:
+  - 61 de 61 escenarios del cambio en verde (uno de ellos solo con OCR real);
+  - 171 de 171 escenarios vigentes en verde, sin regresiones.
+- Sin PDF en el repositorio y sin temporales `ocr-*` en `/tmp` tras los builds.
+- El camino real completo, PDF escaneado → PDFBox → Tesseract → texto «181,50», está cubierto por un test.
+
+**Pendiente menor:** quedan caracteres invisibles literales en ficheros del cambio 1 (`Spaces`, `AmountParser` y dos
+tests). Unificarlo en un cambio de limpieza.
+
 ## Pendiente de documentar
 
 - [x] Explicación de la interfaz `DocumentExtractor` y del patrón de adaptadores.
