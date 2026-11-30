@@ -29,6 +29,8 @@ Convertir una petición en un cambio de OpenSpec completo dentro de `openspec/ch
 - Escribe los escenarios para que se puedan probar: con valores concretos, no con «funciona correctamente». Incluye
   casos límite y de error (campo ausente, total incoherente, documento `UNSUPPORTED`, cita que no está en la página).
 - No inventes alcance. Si la petición es ambigua, devuelve una lista de preguntas en lugar de suponer.
+- Antes de terminar, recorre `tasks.md` en orden y comprueba que cada tarea solo usa tipos y comportamientos creados
+  en esa tarea o en anteriores, y que cada escenario está asignado a la tarea donde ya existe lo que prueba.
 - Cuando termines, ejecuta `openspec validate <change-id> --strict` (si existe en la versión instalada) y corrige
   los errores.
 - Si te llegan bloqueos de spec-reviewer, resuélvelos todos y explica en tu respuesta cómo resolviste cada uno.
