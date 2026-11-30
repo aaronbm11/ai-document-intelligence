@@ -19,7 +19,8 @@ Convertir una petición en un cambio de OpenSpec completo dentro de `openspec/ch
   incluye sus tests.
 - `specs/<capability>/spec.md`: los deltas (`## ADDED Requirements`, `## MODIFIED Requirements`,
   `## REMOVED Requirements`). Cada `### Requirement:` usa DEBE/NO DEBE y tiene al menos un `#### Scenario:` con
-  pasos **DADO / CUANDO / ENTONCES**.
+  pasos **DADO / CUANDO / ENTONCES**. Si la capacidad es nueva, empieza el delta con `## Purpose` (qué define la
+  capacidad, en una o dos frases): OpenSpec solo lo lee al crearla y, si falta, deja un `TBD` en la spec principal.
 
 `change-id` va en kebab-case y empieza por un verbo: `add-invoice-extraction`, `define-document-domain`.
 
