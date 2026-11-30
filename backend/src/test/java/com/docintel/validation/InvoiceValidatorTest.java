@@ -1,7 +1,10 @@
 package com.docintel.validation;
 
+import static com.docintel.extraction.RawFixtures.INVOICE_F_2026_001;
 import static com.docintel.extraction.RawFixtures.array;
 import static com.docintel.extraction.RawFixtures.object;
+import static com.docintel.extraction.RawFixtures.pages;
+import static com.docintel.extraction.RawFixtures.set;
 import static com.docintel.extraction.RawFixtures.setAbsent;
 import static com.docintel.extraction.RawFixtures.setValue;
 import static com.docintel.validation.FindingCode.CAMPO_OBLIGATORIO_AUSENTE;
@@ -9,6 +12,7 @@ import static com.docintel.validation.FindingCode.CUOTA_IVA_INCOHERENTE;
 import static com.docintel.validation.FindingCode.FORMATO_INVALIDO;
 import static com.docintel.validation.FindingCode.NIF_INVALIDO;
 import static com.docintel.validation.FindingCode.REGLA_NO_EVALUABLE;
+import static com.docintel.validation.FindingCode.SIN_RESPALDO;
 import static com.docintel.validation.FindingCode.SUMA_LINEAS_INCOHERENTE;
 import static com.docintel.validation.FindingCode.TOTAL_INCOHERENTE;
 import static com.docintel.validation.FindingCode.VENCIMIENTO_ANTERIOR_A_EMISION;
@@ -22,7 +26,13 @@ import static com.docintel.validation.ValidationFixtures.invoice;
 import static com.docintel.validation.ValidationFixtures.validateInvoice;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.docintel.extraction.DocumentType;
+import com.docintel.extraction.ExtractedField;
+import com.docintel.extraction.FakeDocumentExtractor;
+import com.docintel.extraction.InvoiceExtraction;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import tools.jackson.databind.node.ObjectNode;
 
 /** Escenarios de field-validation sobre el validador completo de facturas. */
@@ -132,6 +142,69 @@ class InvoiceValidatorTest {
         assertThat(report.findings()).extracting(Finding::path)
                 .doesNotContain("series", "dueDate", "recipient.address", "currency", "paymentMethod");
         assertThat(report.findings()).isEmpty();
+    }
+
+    // --- Texto en blanco en la salida bruta, con el texto de página grabado de F-2026/001 ---
+
+    private static ValidationReport validateWithRecordedPage(ObjectNode raw) {
+        return validateInvoice(raw, pages(INVOICE_F_2026_001));
+    }
+
+    @Test
+    void laFacturaConSuTextoDePaginaGrabadoEsValida() {
+        assertThat(validateWithRecordedPage(invoice()).decision()).isEqualTo(VALID);
+    }
+
+    // Spec: field-validation / Requirement: Campos obligatorios de la factura / Scenario: Número de factura en blanco en la salida bruta
+    @ParameterizedTest
+    @ValueSource(strings = {"", "   "})
+    void numeroDeFacturaEnBlancoEnLaSalidaBruta(String blank) {
+        ValidationReport report = validateWithRecordedPage(set(invoice(), "number", blank, 1, "FACTURA Nº"));
+
+        assertOnly(report, CAMPO_OBLIGATORIO_AUSENTE, "number");
+        assertThat(report.findings().getFirst().severity()).isEqualTo(ERROR);
+        assertThat(codes(report)).doesNotContain(FORMATO_INVALIDO, SIN_RESPALDO);
+        assertThat(report.decision()).isEqualTo(NEEDS_REVIEW);
+    }
+
+    // Spec: field-validation / Requirement: Campos obligatorios de la factura / Scenario: NIF del emisor en blanco en la salida bruta
+    @Test
+    void nifDelEmisorEnBlancoEnLaSalidaBruta() {
+        ValidationReport report = validateWithRecordedPage(set(invoice(), "issuer.taxId", " \t", 1, "NIF"));
+
+        assertOnly(report, CAMPO_OBLIGATORIO_AUSENTE, "issuer.taxId");
+        assertThat(report.findings().getFirst().severity()).isEqualTo(ERROR);
+        assertThat(codes(report)).doesNotContain(NIF_INVALIDO, FORMATO_INVALIDO);
+        assertThat(report.decision()).isEqualTo(NEEDS_REVIEW);
+    }
+
+    // Spec: field-validation / Requirement: Campos obligatorios de la factura / Scenario: NIF del emisor reducido al prefijo de país
+    @Test
+    void nifDelEmisorReducidoAlPrefijoDePais() {
+        ValidationReport report = validateWithRecordedPage(set(invoice(), "issuer.taxId", "ES", 1, "NIF"));
+
+        assertThat(findingsAt(report, "issuer.taxId")).singleElement().satisfies(f -> {
+            assertThat(f.code()).isEqualTo(FORMATO_INVALIDO);
+            assertThat(f.severity()).isEqualTo(ERROR);
+            assertThat(f.message()).contains("\"ES\"");
+        });
+        assertThat(report.decision()).isEqualTo(NEEDS_REVIEW);
+    }
+
+    // Spec: field-validation / Requirement: Campos obligatorios de la factura / Scenario: Opcionales en blanco en la salida bruta
+    @Test
+    void opcionalesEnBlancoEnLaSalidaBruta() {
+        ObjectNode raw = set(invoice(), "series", "   ", 1, "Serie:");
+        set(raw, "paymentMethod", "", 1, "Forma de pago:");
+
+        var invoice = (InvoiceExtraction)
+                new FakeDocumentExtractor(raw).extract(DocumentType.INVOICE, pages(INVOICE_F_2026_001));
+        ValidationReport report = validateWithRecordedPage(raw);
+
+        assertThat(invoice.series()).isEqualTo(ExtractedField.absent());
+        assertThat(invoice.paymentMethod()).isEqualTo(ExtractedField.absent());
+        assertThat(report.findings()).isEmpty();
+        assertThat(report.decision()).isEqualTo(VALID);
     }
 
     @Test
