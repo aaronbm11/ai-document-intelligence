@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Salida bruta de extracción de factura (INVOICE)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "number",
+    "series",
+    "issueDate",
+    "dueDate",
+    "taxableBase",
+    "total",
+    "currency",
+    "paymentMethod",
+    "issuer",
+    "recipient",
+    "lines",
+    "taxBreakdown",
+    "withholding"
+  ],
+  "properties": {
+    "number": {
+      "$ref": "#/$defs/field"
+    },
+    "series": {
+      "$ref": "#/$defs/field"
+    },
+    "issueDate": {
+      "$ref": "#/$defs/field"
+    },
+    "dueDate": {
+      "$ref": "#/$defs/field"
+    },
+    "taxableBase": {
+      "$ref": "#/$defs/field"
+    },
+    "total": {
+      "$ref": "#/$defs/field"
+    },
+    "currency": {
+      "$ref": "#/$defs/field"
+    },
+    "paymentMethod": {
+      "$ref": "#/$defs/field"
+    },
+    "issuer": {
+      "$ref": "#/$defs/party"
+    },
+    "recipient": {
+      "$ref": "#/$defs/party"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/line"
+      }
+    },
+    "taxBreakdown": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/taxEntry"
+      }
+    },
+    "withholding": {
+      "$ref": "#/$defs/withholding"
+    }
+  },
+  "$defs": {
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "page",
+        "quote"
+      ],
+      "properties": {
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "page": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "quote": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "party": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "taxId",
+        "address"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/field"
+        },
+        "taxId": {
+          "$ref": "#/$defs/field"
+        },
+        "address": {
+          "$ref": "#/$defs/field"
+        }
+      }
+    },
+    "line": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "description",
+        "quantity",
+        "unitPrice",
+        "amount"
+      ],
+      "properties": {
+        "description": {
+          "$ref": "#/$defs/field"
+        },
+        "quantity": {
+          "$ref": "#/$defs/field"
+        },
+        "unitPrice": {
+          "$ref": "#/$defs/field"
+        },
+        "amount": {
+          "$ref": "#/$defs/field"
+        }
+      }
+    },
+    "taxEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "base",
+        "rate",
+        "amount"
+      ],
+      "properties": {
+        "base": {
+          "$ref": "#/$defs/field"
+        },
+        "rate": {
+          "$ref": "#/$defs/field"
+        },
+        "amount": {
+          "$ref": "#/$defs/field"
+        }
+      }
+    },
+    "withholding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "base",
+        "rate",
+        "amount"
+      ],
+      "properties": {
+        "base": {
+          "$ref": "#/$defs/field"
+        },
+        "rate": {
+          "$ref": "#/$defs/field"
+        },
+        "amount": {
+          "$ref": "#/$defs/field"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+FACTURA Nº F-2026/001
+Fecha: 27/11/2026
+Suministros Levante SL - NIF B-12345674
+C/ Mayor 1, Valencia
+Cliente: Talleres Norte SA - CIF A87654323
+Concepto           Cant.  Precio   Importe
+Tornillos M6 100 1,00 100,00
+Tuercas M6 50 1,00 50,00
+Base imponible 150,00
+IVA 21% s/ 150,00: 31,50
+TOTAL 181,50 €

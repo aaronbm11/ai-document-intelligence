@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Salida bruta de extracción de albarán (DELIVERY_NOTE)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "number",
+    "date",
+    "deliveryAddress",
+    "orderReference",
+    "relatedInvoiceNumber",
+    "carrier",
+    "packageCount",
+    "totalWeight",
+    "weightUnit",
+    "receiptSignaturePresent",
+    "total",
+    "currency",
+    "supplier",
+    "customer",
+    "lines"
+  ],
+  "properties": {
+    "number": {
+      "$ref": "#/$defs/field"
+    },
+    "date": {
+      "$ref": "#/$defs/field"
+    },
+    "deliveryAddress": {
+      "$ref": "#/$defs/field"
+    },
+    "orderReference": {
+      "$ref": "#/$defs/field"
+    },
+    "relatedInvoiceNumber": {
+      "$ref": "#/$defs/field"
+    },
+    "carrier": {
+      "$ref": "#/$defs/field"
+    },
+    "packageCount": {
+      "$ref": "#/$defs/field"
+    },
+    "totalWeight": {
+      "$ref": "#/$defs/field"
+    },
+    "weightUnit": {
+      "$ref": "#/$defs/field"
+    },
+    "receiptSignaturePresent": {
+      "$ref": "#/$defs/affirmativeField"
+    },
+    "total": {
+      "$ref": "#/$defs/field"
+    },
+    "currency": {
+      "$ref": "#/$defs/field"
+    },
+    "supplier": {
+      "$ref": "#/$defs/party"
+    },
+    "customer": {
+      "$ref": "#/$defs/party"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/line"
+      }
+    }
+  },
+  "$defs": {
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "page",
+        "quote"
+      ],
+      "properties": {
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "page": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "quote": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "affirmativeField": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "page",
+        "quote"
+      ],
+      "properties": {
+        "value": {
+          "enum": [
+            true,
+            null
+          ]
+        },
+        "page": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "quote": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "party": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "taxId"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/field"
+        },
+        "taxId": {
+          "$ref": "#/$defs/field"
+        }
+      }
+    },
+    "line": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "articleCode",
+        "description",
+        "quantity",
+        "unit",
+        "unitPrice",
+        "amount"
+      ],
+      "properties": {
+        "articleCode": {
+          "$ref": "#/$defs/field"
+        },
+        "description": {
+          "$ref": "#/$defs/field"
+        },
+        "quantity": {
+          "$ref": "#/$defs/field"
+        },
+        "unit": {
+          "$ref": "#/$defs/field"
+        },
+        "unitPrice": {
+          "$ref": "#/$defs/field"
+        },
+        "amount": {
+          "$ref": "#/$defs/field"
+        }
+      }
+    }
+  }
+}
