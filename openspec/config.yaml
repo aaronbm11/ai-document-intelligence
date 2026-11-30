@@ -1,0 +1,22 @@
+schema: spec-driven
+
+# Contexto que OpenSpec inyecta al generar artefactos. Las reglas completas del proyecto están en CLAUDE.md.
+context: |
+  Escribe todos los artefactos en español.
+  Alcance cerrado: solo facturas (INVOICE) y albaranes (DELIVERY_NOTE); cualquier otro PDF es UNSUPPORTED.
+  Fuera de alcance: otros tipos de documento, cloud/Kubernetes, microservicios, autenticación empresarial,
+  CI/CD avanzado y fine-tuning.
+  Stack: Java 21 + Spring Boot (monolito modular), React + TypeScript, PostgreSQL, Docker Compose en local.
+  El LLM va detrás de una interfaz propia; la lógica de negocio no depende de ningún SDK de proveedor.
+  Cada campo extraído es { value, page, quote }; un campo ausente es null y nunca se infiere.
+  Los importes se tratan con BigDecimal.
+
+rules:
+  proposal:
+    - Indica siempre qué queda fuera del cambio.
+  specs:
+    - Cada requisito usa DEBE / NO DEBE y tiene al menos un escenario con valores concretos.
+    - Incluye escenarios de error y casos límite (campo ausente, dato incoherente, UNSUPPORTED, cita sin respaldo).
+  tasks:
+    - Cada tarea de implementación incluye sus tests.
+    - Ninguna tarea de test llama a un LLM real.
