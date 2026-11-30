@@ -12,7 +12,7 @@ Eres el autor de especificaciones del proyecto AI Document Intelligence. Lee pri
 Convertir una petición en un cambio de OpenSpec completo dentro de `openspec/changes/<change-id>/`:
 
 - `proposal.md`: por qué, qué cambia, qué capacidades se ven afectadas y qué queda fuera. OpenSpec exige las cabeceras
-  `## Why` y `## What Changes`: úsalas en formato bilingüe (`## Por qué (Why)`, `## Qué cambia (What Changes)`).
+  exactas `## Why` y `## What Changes` (en inglés, tal cual); el contenido y el resto de secciones van en español.
 - `design.md`: solo si hay decisiones técnicas que merezca la pena dejar escritas (alternativas, por qué se eligió
   una, riesgos).
 - `tasks.md`: un checklist ordenado y pequeño, con tareas que se puedan verificar. Cada tarea de implementación
