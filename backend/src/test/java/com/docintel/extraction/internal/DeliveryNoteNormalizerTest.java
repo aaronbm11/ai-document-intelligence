@@ -170,4 +170,37 @@ class DeliveryNoteNormalizerTest {
         assertThat(note.formatIssues()).containsExactly(new FormatIssue("customer", "\"Obra C/ Sol 4\"", null, null));
         assertThat(note.customer().name()).isEqualTo(ExtractedField.absent());
     }
+
+    // Spec: extraction-schema / Requirement: Texto en blanco equivale a campo ausente / Scenario: Campos del albarán en blanco
+    @Test
+    void camposDelAlbaranEnBlanco() {
+        ObjectNode raw = set(raw(), "carrier", "  ", 1, "Transportista:");
+        set(raw, "lines[0].quantity", "", 1, "Cant.");
+        set(raw, "packageCount", "\t", 1, "Bultos:");
+
+        DeliveryNoteExtraction note = normalize(raw);
+
+        assertThat(note.carrier()).isEqualTo(ExtractedField.absent());
+        assertThat(note.lines().get(0).quantity()).isEqualTo(ExtractedField.absent());
+        assertThat(note.packageCount()).isEqualTo(ExtractedField.absent());
+        assertThat(note.formatIssues()).isEmpty();
+    }
+
+    // Spec: extraction-schema / Requirement: Texto en blanco equivale a campo ausente / Scenario: Firma de recepción como cadena en blanco
+    @Test
+    void firmaDeRecepcionComoCadenaEnBlanco() {
+        DeliveryNoteExtraction note = normalize(set(raw(), "receiptSignaturePresent", "", 1, "Firma:"));
+
+        assertThat(note.receiptSignaturePresent()).isEqualTo(ExtractedField.absent());
+        assertThat(note.formatIssues()).isEmpty();
+    }
+
+    // Spec: extraction-schema / Requirement: Normalización de identificadores fiscales / Scenario: NIF formado solo por separadores
+    @Test
+    void nifFormadoSoloPorSeparadores() {
+        DeliveryNoteExtraction note = normalize(set(raw(), "customer.taxId", " - ", 1, "CIF: -"));
+
+        assertThat(note.customer().taxId()).isEqualTo(ExtractedField.absent());
+        assertThat(note.formatIssues()).containsExactly(new FormatIssue("customer.taxId", " - ", 1, "CIF: -"));
+    }
 }

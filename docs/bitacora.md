@@ -243,6 +243,40 @@ suele responder así cuando no encuentra un dato, de modo que una factura sin n�
 - frontend de revisión;
 - dataset y evaluación.
 
+## 2026-11-30 · Cambio 2: `treat-blank-text-as-absent`
+
+**Problema.** Detectado en la revisión de código del cambio 1: un valor de texto vacío (`""`) contaba como dato
+presente. Un LLM suele responder así cuando no encuentra algo, de modo que una factura sin número real podía quedar
+`VALID`.
+
+**Solución.**
+- Un `value` vacío o formado solo por espacios (incluidos U+00A0, U+202F y tabuladores) se normaliza como **campo
+  ausente**, sin incidencia de formato.
+- Si el campo es obligatorio, la validación emite `CAMPO_OBLIGATORIO_AUSENTE` y el documento va a revisión.
+- Un NIF en blanco desde el origen queda ausente. Uno que solo trae `"ES"` o `" - "` sigue siendo una incidencia de
+  formato.
+
+**Novedad respecto al cambio 1.** Es el primer cambio que **modifica requisitos ya existentes** (`MODIFIED` de
+OpenSpec). El revisor comprobó con `diff` que ningún escenario vigente se perdía al copiarlos.
+
+**Decisiones del usuario:**
+- no recortar espacios exteriores de textos con contenido, para que quien revisa vea lo que devolvió el modelo;
+- U+2007 y U+200B no cuentan como blanco;
+- firma en blanco = ausente;
+- marcadores tipo `"N/A"` quedan fuera: se abordarán con el prompt y se medirán con el dataset.
+
+**Proceso:**
+
+| Paso | Resultado |
+|---|---|
+| Spec | aprobada a la primera, con 5 mejoras menores |
+| Implementación | 8 tareas; el cambio de producción son 3 líneas en el normalizador |
+| Revisión de código | aprobada, con 3 mejoras: caracteres invisibles escritos como escapes en los tests, Javadoc y un test de apoyo |
+| QA | OK: 280 tests; 29 de 29 escenarios del cambio y 153 de 153 vigentes en verde (sin regresiones) |
+
+**Pendiente menor:** `AmountParserTest` (cambio 1) tiene espacios duros escritos tal cual, sin escapes. Conviene
+unificar el criterio en algún cambio futuro.
+
 ## Pendiente de documentar
 
 - [x] Explicación de la interfaz `DocumentExtractor` y del patrón de adaptadores.
