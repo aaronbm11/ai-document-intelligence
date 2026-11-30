@@ -19,7 +19,8 @@ Convertir una petición en un cambio de OpenSpec completo dentro de `openspec/ch
   incluye sus tests.
 - `specs/<capability>/spec.md`: los deltas (`## ADDED Requirements`, `## MODIFIED Requirements`,
   `## REMOVED Requirements`). Cada `### Requirement:` usa DEBE/NO DEBE y tiene al menos un `#### Scenario:` con
-  pasos **DADO / CUANDO / ENTONCES**.
+  pasos **DADO / CUANDO / ENTONCES**. Si la capacidad es nueva, empieza el delta con `## Purpose` (qué define la
+  capacidad, en una o dos frases): OpenSpec solo lo lee al crearla y, si falta, deja un `TBD` en la spec principal.
 
 `change-id` va en kebab-case y empieza por un verbo: `add-invoice-extraction`, `define-document-domain`.
 
@@ -29,6 +30,8 @@ Convertir una petición en un cambio de OpenSpec completo dentro de `openspec/ch
 - Escribe los escenarios para que se puedan probar: con valores concretos, no con «funciona correctamente». Incluye
   casos límite y de error (campo ausente, total incoherente, documento `UNSUPPORTED`, cita que no está en la página).
 - No inventes alcance. Si la petición es ambigua, devuelve una lista de preguntas en lugar de suponer.
+- Antes de terminar, recorre `tasks.md` en orden y comprueba que cada tarea solo usa tipos y comportamientos creados
+  en esa tarea o en anteriores, y que cada escenario está asignado a la tarea donde ya existe lo que prueba.
 - Cuando termines, ejecuta `openspec validate <change-id> --strict` (si existe en la versión instalada) y corrige
   los errores.
 - Si te llegan bloqueos de spec-reviewer, resuélvelos todos y explica en tu respuesta cómo resolviste cada uno.
