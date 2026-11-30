@@ -19,8 +19,9 @@ import tools.jackson.databind.JsonNode;
  * {@code schemas/invoice.schema.json} y {@code schemas/delivery-note.schema.json}) en el resultado normalizado.
  *
  * <p>Nunca falla por un valor mal formado ni por un campo que falte: el campo queda ausente y, si traía un valor
- * que no se pudo normalizar, se registra una {@link FormatIssue} con su ruta. Un campo bruto con valor nulo se
- * normaliza como ausente aunque traiga página o cita. No se infiere ningún valor.
+ * que no se pudo normalizar, se registra una {@link FormatIssue} con su ruta. Un campo bruto con valor nulo o con
+ * un texto vacío o formado solo por espacios se normaliza como ausente aunque traiga página o cita. No se infiere
+ * ningún valor.
  */
 public final class RawExtractionNormalizer {
 
@@ -237,6 +238,9 @@ public final class RawExtractionNormalizer {
             JsonNode value = node.path("value");
             if (value.isMissingNode() || value.isNull()) {
                 return ExtractedField.absent(); // sin valor no hay nada que respaldar
+            }
+            if (value.isString() && Spaces.isBlank(value.stringValue())) {
+                return ExtractedField.absent(); // texto en blanco equivale a campo ausente
             }
             String rawValue = value.isString() ? value.stringValue() : value.toString();
             JsonNode pageNode = node.path("page");

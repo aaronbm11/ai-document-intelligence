@@ -404,6 +404,150 @@ class InvoiceNormalizerTest {
         assertThat(invoice.formatIssues()).containsExactly(new FormatIssue("total", "181.5", 1, "TOTAL 181,50"));
     }
 
+    // --- Texto en blanco equivale a campo ausente ---
+
+    // Spec: extraction-schema / Requirement: Texto en blanco equivale a campo ausente / Scenario: Número de factura vacío con evidencia
+    @Test
+    void numeroDeFacturaVacioConEvidencia() {
+        InvoiceExtraction invoice = normalize(set(raw(), "number", "", 1, "Factura nº"));
+
+        assertThat(invoice.number()).isEqualTo(new ExtractedField<String>(null, null, null));
+        assertThat(invoice.formatIssues()).isEmpty();
+    }
+
+    // Spec: extraction-schema / Requirement: Texto en blanco equivale a campo ausente / Scenario: Número de factura con solo espacios
+    @Test
+    void numeroDeFacturaConSoloEspacios() {
+        InvoiceExtraction invoice = normalize(set(raw(), "number", "   ", 1, "FACTURA Nº F-2026/001"));
+
+        assertThat(invoice.number()).isEqualTo(ExtractedField.absent());
+        assertThat(invoice.formatIssues()).isEmpty();
+    }
+
+    // Spec: extraction-schema / Requirement: Texto en blanco equivale a campo ausente / Scenario: Espacio y tabulador en un campo opcional
+    @Test
+    void espacioYTabuladorEnUnCampoOpcional() {
+        InvoiceExtraction invoice = normalize(set(raw(), "series", " \t", 1, "Serie:"));
+
+        assertThat(invoice.series()).isEqualTo(ExtractedField.absent());
+        assertThat(invoice.formatIssues()).isEmpty();
+    }
+
+    // Spec: extraction-schema / Requirement: Texto en blanco equivale a campo ausente / Scenario: Solo espacios duros
+    @Test
+    void soloEspaciosDuros() {
+        InvoiceExtraction invoice = normalize(set(raw(), "paymentMethod", "\u00A0\u202F", 1, "Forma de pago:"));
+
+        assertThat(invoice.paymentMethod()).isEqualTo(ExtractedField.absent());
+        assertThat(invoice.formatIssues()).isEmpty();
+    }
+
+    // Spec: extraction-schema / Requirement: Texto en blanco equivale a campo ausente / Scenario: Campos de fecha, importe, porcentaje y moneda en blanco
+    @Test
+    void camposDeFechaImportePorcentajeYMonedaEnBlanco() {
+        ObjectNode raw = set(raw(), "issueDate", "", 1, "Fecha:");
+        set(raw, "total", "   ", 1, "TOTAL");
+        set(raw, "taxBreakdown[0].rate", " \t", 1, "IVA");
+        set(raw, "currency", "\u00A0", 1, "Moneda:");
+        setValue(raw, "taxableBase", "150,00");
+
+        InvoiceExtraction invoice = normalize(raw);
+
+        assertThat(invoice.issueDate()).isEqualTo(ExtractedField.absent());
+        assertThat(invoice.total()).isEqualTo(ExtractedField.absent());
+        assertThat(invoice.taxBreakdown().get(0).rate()).isEqualTo(ExtractedField.absent());
+        assertThat(invoice.currency()).isEqualTo(ExtractedField.absent());
+        assertThat(invoice.formatIssues()).isEmpty();
+        assertThat(invoice.taxableBase().value()).isEqualTo(new BigDecimal("150.00"));
+    }
+
+    // Spec: extraction-schema / Requirement: Texto en blanco equivale a campo ausente / Scenario: Valor en blanco con página no válida
+    @Test
+    void valorEnBlancoConPaginaCero() {
+        InvoiceExtraction invoice = normalize(set(raw(), "number", "  ", 0, "Factura nº"));
+
+        assertThat(invoice.number()).isEqualTo(ExtractedField.absent());
+        assertThat(invoice.formatIssues()).isEmpty();
+    }
+
+    // Spec: extraction-schema / Requirement: Texto en blanco equivale a campo ausente / Scenario: Valor en blanco con página no válida
+    @Test
+    void valorEnBlancoConPaginaNoEnteraYCitaNoTextual() {
+        ObjectNode raw = raw();
+        ObjectNode number = raw.putObject("number");
+        number.put("value", "");
+        number.put("page", "x");
+        number.put("quote", 5);
+
+        InvoiceExtraction invoice = normalize(raw);
+
+        assertThat(invoice.number()).isEqualTo(ExtractedField.absent());
+        assertThat(invoice.formatIssues()).isEmpty();
+    }
+
+    // Spec: extraction-schema / Requirement: Texto en blanco equivale a campo ausente / Scenario: Texto con contenido se conserva sin recortar
+    @Test
+    void textoConContenidoSeConservaSinRecortar() {
+        InvoiceExtraction invoice = normalize(
+                set(raw(), "issuer.name", " Empresa Ejemplo SL ", 1, "Empresa Ejemplo SL"));
+
+        assertThat(invoice.issuer().name())
+                .isEqualTo(new ExtractedField<>(" Empresa Ejemplo SL ", 1, "Empresa Ejemplo SL"));
+        assertThat(invoice.formatIssues()).isEmpty();
+    }
+
+    // Spec: extraction-schema / Requirement: Texto en blanco equivale a campo ausente / Scenario: Importe con contenido no numérico sigue siendo incidencia
+    @Test
+    void importeConContenidoNoNumericoSigueSiendoIncidencia() {
+        InvoiceExtraction invoice = normalize(set(raw(), "total", " - ", 1, "TOTAL -"));
+
+        assertThat(invoice.total()).isEqualTo(ExtractedField.absent());
+        assertThat(invoice.formatIssues()).containsExactly(new FormatIssue("total", " - ", 1, "TOTAL -"));
+    }
+
+    // Spec: extraction-schema / Requirement: Texto en blanco equivale a campo ausente
+    @Test
+    void losEspaciosDeCifraYDeAnchuraCeroNoCuentanComoBlanco() {
+        ObjectNode raw = set(raw(), "series", "\u200B", 1, "Serie:");
+        set(raw, "total", "\u2007", 1, "TOTAL");
+
+        InvoiceExtraction invoice = normalize(raw);
+
+        assertThat(invoice.series()).isEqualTo(new ExtractedField<>("\u200B", 1, "Serie:"));
+        assertThat(invoice.total()).isEqualTo(ExtractedField.absent());
+        assertThat(invoice.formatIssues()).containsExactly(new FormatIssue("total", "\u2007", 1, "TOTAL"));
+    }
+
+    // Spec: extraction-schema / Requirement: Incidencias de formato / Scenario: Campo bruto que no es un objeto
+    @Test
+    void campoBrutoQueNoEsUnObjeto() {
+        ObjectNode raw = raw();
+        raw.put("number", "");
+
+        InvoiceExtraction invoice = normalize(raw);
+
+        assertThat(invoice.number()).isEqualTo(ExtractedField.absent());
+        assertThat(invoice.formatIssues()).containsExactly(new FormatIssue("number", "\"\"", null, null));
+    }
+
+    // Spec: extraction-schema / Requirement: Normalización de identificadores fiscales / Scenario: NIF en blanco desde el origen
+    @Test
+    void nifEnBlancoDesdeElOrigen() {
+        InvoiceExtraction invoice = normalize(set(raw(), "issuer.taxId", "  ", 1, "NIF"));
+
+        assertThat(invoice.issuer().taxId()).isEqualTo(ExtractedField.absent());
+        assertThat(invoice.formatIssues()).isEmpty();
+    }
+
+    // Spec: extraction-schema / Requirement: Normalización de identificadores fiscales / Scenario: NIF reducido al prefijo de país
+    @Test
+    void nifReducidoAlPrefijoDePais() {
+        InvoiceExtraction invoice = normalize(set(raw(), "issuer.taxId", "ES", 1, "NIF ES"));
+
+        assertThat(invoice.issuer().taxId()).isEqualTo(ExtractedField.absent());
+        assertThat(invoice.formatIssues()).containsExactly(new FormatIssue("issuer.taxId", "ES", 1, "NIF ES"));
+    }
+
     private static void assertTax(InvoiceExtraction.TaxEntry entry, String base, String rate, String amount) {
         assertThat(entry.base().value()).isEqualTo(new BigDecimal(base));
         assertThat(entry.rate().value()).isEqualTo(new BigDecimal(rate));
