@@ -1,0 +1,158 @@
+{
+  "number": {
+    "value": "F-2026/001",
+    "page": 1,
+    "quote": "FACTURA Nº F-2026/001"
+  },
+  "series": {
+    "value": null,
+    "page": null,
+    "quote": null
+  },
+  "issueDate": {
+    "value": "27/11/2026",
+    "page": 1,
+    "quote": "Fecha: 27/11/2026"
+  },
+  "dueDate": {
+    "value": null,
+    "page": null,
+    "quote": null
+  },
+  "taxableBase": {
+    "value": "150,00",
+    "page": 1,
+    "quote": "Base imponible 150,00"
+  },
+  "total": {
+    "value": "181,50",
+    "page": 1,
+    "quote": "TOTAL 181,50"
+  },
+  "currency": {
+    "value": null,
+    "page": null,
+    "quote": null
+  },
+  "paymentMethod": {
+    "value": null,
+    "page": null,
+    "quote": null
+  },
+  "issuer": {
+    "name": {
+      "value": "Suministros Levante SL",
+      "page": 1,
+      "quote": "Suministros Levante SL"
+    },
+    "taxId": {
+      "value": "B-12345674",
+      "page": 1,
+      "quote": "NIF B-12345674"
+    },
+    "address": {
+      "value": "C/ Mayor 1, Valencia",
+      "page": 1,
+      "quote": "C/ Mayor 1, Valencia"
+    }
+  },
+  "recipient": {
+    "name": {
+      "value": "Talleres Norte SA",
+      "page": 1,
+      "quote": "Cliente: Talleres Norte SA"
+    },
+    "taxId": {
+      "value": "A87654323",
+      "page": 1,
+      "quote": "CIF A87654323"
+    },
+    "address": {
+      "value": null,
+      "page": null,
+      "quote": null
+    }
+  },
+  "lines": [
+    {
+      "description": {
+        "value": "Tornillos M6",
+        "page": 1,
+        "quote": "Tornillos M6"
+      },
+      "quantity": {
+        "value": "100",
+        "page": 1,
+        "quote": "Tornillos M6 100"
+      },
+      "unitPrice": {
+        "value": "1,00",
+        "page": 1,
+        "quote": "Tornillos M6 100 1,00"
+      },
+      "amount": {
+        "value": "100,00",
+        "page": 1,
+        "quote": "Tornillos M6 100 1,00 100,00"
+      }
+    },
+    {
+      "description": {
+        "value": "Tuercas M6",
+        "page": 1,
+        "quote": "Tuercas M6"
+      },
+      "quantity": {
+        "value": "50",
+        "page": 1,
+        "quote": "Tuercas M6 50"
+      },
+      "unitPrice": {
+        "value": "1,00",
+        "page": 1,
+        "quote": "Tuercas M6 50 1,00"
+      },
+      "amount": {
+        "value": "50,00",
+        "page": 1,
+        "quote": "Tuercas M6 50 1,00 50,00"
+      }
+    }
+  ],
+  "taxBreakdown": [
+    {
+      "base": {
+        "value": "150,00",
+        "page": 1,
+        "quote": "IVA 21% s/ 150,00"
+      },
+      "rate": {
+        "value": "21%",
+        "page": 1,
+        "quote": "IVA 21%"
+      },
+      "amount": {
+        "value": "31,50",
+        "page": 1,
+        "quote": "IVA 21% s/ 150,00: 31,50"
+      }
+    }
+  ],
+  "withholding": {
+    "base": {
+      "value": null,
+      "page": null,
+      "quote": null
+    },
+    "rate": {
+      "value": null,
+      "page": null,
+      "quote": null
+    },
+    "amount": {
+      "value": null,
+      "page": null,
+      "quote": null
+    }
+  }
+}
