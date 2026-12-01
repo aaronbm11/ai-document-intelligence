@@ -26,7 +26,10 @@ public record DocumentResponse(
         Processing processing,
         Llm llm) {
 
-    /** Clasificación: candidatos y motivo (texto libre del modelo, tal cual). */
+    /**
+     * Clasificación: candidatos y motivo. {@code reason} es texto generado por el modelo y se devuelve tal cual, sin
+     * traducir, sea cual sea el idioma de la respuesta (suele estar en español porque el prompt está en español).
+     */
     public record Classification(List<String> candidates, String reason) {}
 
     /** Campo extraído {@code { value, page, quote }}; ausente, los tres a {@code null}. */
@@ -100,7 +103,11 @@ public record DocumentResponse(
     /** Validación: decisión y hallazgos, en orden. */
     public record Validation(String decision, List<Finding> findings) {}
 
-    /** Hallazgo de la validación. */
+    /**
+     * Hallazgo de la validación. {@code message} sale en el idioma de la respuesta ({@code Accept-Language}),
+     * generado con la plantilla {@code finding.<code>} y los argumentos del hallazgo; {@code code}, {@code severity} y
+     * {@code path} no se traducen.
+     */
     public record Finding(String code, String severity, String path, String message) {}
 
     /** Procesado del PDF. */
@@ -116,7 +123,11 @@ public record DocumentResponse(
     /** Página procesada, sin su texto. */
     public record Page(int number, String source, Integer ocrDpi) {}
 
-    /** Aviso del procesado; {@code page} es {@code null} en {@code NO_TEXT_IN_DOCUMENT}. */
+    /**
+     * Aviso del procesado; {@code page} es {@code null} en {@code NO_TEXT_IN_DOCUMENT}. {@code message} sale en el
+     * idioma de la respuesta ({@code Accept-Language}), generado con la plantilla {@code warning.<code>} y los
+     * argumentos del aviso, sin el detalle técnico del OCR; {@code code} no se traduce.
+     */
     public record Warning(String code, Integer page, String message) {}
 
     /** Uso del LLM: llamadas en orden y totales. */

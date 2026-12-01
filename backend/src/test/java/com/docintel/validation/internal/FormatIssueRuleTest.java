@@ -28,7 +28,7 @@ class FormatIssueRuleTest {
             assertThat(finding.code()).isEqualTo(FindingCode.FORMATO_INVALIDO);
             assertThat(finding.severity()).isEqualTo(Severity.ERROR);
             assertThat(finding.path()).isEqualTo("issueDate");
-            assertThat(finding.message()).contains("31/02/2026");
+            assertThat(finding.args()).containsExactly("31/02/2026");
         });
         assertThat(RulePipeline.flaggedPaths(findings)).containsExactly("issueDate");
     }
@@ -37,7 +37,7 @@ class FormatIssueRuleTest {
     void elConjuntoDeRutasSenaladasSoloIncluyeObligatoriosYFormato() {
         List<Finding> findings = List.of(
                 Finding.of(FindingCode.FORMATO_INVALIDO, "total", "x"),
-                Finding.of(FindingCode.CAMPO_OBLIGATORIO_AUSENTE, "number", "x"),
+                Finding.of(FindingCode.CAMPO_OBLIGATORIO_AUSENTE, "number"),
                 Finding.of(FindingCode.NIF_INVALIDO, "issuer.taxId", "x"));
 
         assertThat(RulePipeline.flaggedPaths(findings)).containsExactlyInAnyOrder("total", "number");
@@ -45,9 +45,10 @@ class FormatIssueRuleTest {
 
     @Test
     void laDeduplicacionConservaElPrimeroPorCodigoYRuta() {
-        Finding first = Finding.of(FindingCode.REGLA_NO_EVALUABLE, "taxBreakdown[0].amount", "cuota");
-        Finding repeated = Finding.of(FindingCode.REGLA_NO_EVALUABLE, "taxBreakdown[0].amount", "total");
-        Finding other = Finding.of(FindingCode.SIN_RESPALDO, "taxBreakdown[0].amount", "cita");
+        // Sin mensaje, dos hallazgos solo se distinguen por sus argumentos: se usa un código que los lleva.
+        Finding first = Finding.of(FindingCode.CUOTA_IVA_INCOHERENTE, "taxBreakdown[0].amount", "6.00", "5.0000");
+        Finding repeated = Finding.of(FindingCode.CUOTA_IVA_INCOHERENTE, "taxBreakdown[0].amount", "7.00", "5.0000");
+        Finding other = Finding.of(FindingCode.SIN_RESPALDO, "taxBreakdown[0].amount");
 
         assertThat(RulePipeline.deduplicate(List.of(first, repeated, other))).containsExactly(first, other);
     }

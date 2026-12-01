@@ -15,19 +15,21 @@ import com.docintel.validation.ValidationReport;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Function;
 
 /**
  * Mapeo explícito de un {@link PipelineResult.Completed} al JSON de la respuesta ({@link DocumentResponse}), sin
  * anotaciones de Jackson sobre el dominio. Los decimales del documento salen con {@link BigDecimal#toPlainString()},
  * conservando su escala; los costes, además, sin ceros finales; las fechas, en ISO 8601. El texto de las páginas no se
- * incluye.
+ * incluye. Los mensajes de los hallazgos y de los avisos se generan con {@link ApiMessages} en el idioma de la
+ * respuesta, a partir de su código y sus argumentos.
  */
 final class DocumentResponseMapper {
 
     private DocumentResponseMapper() {}
 
-    static DocumentResponse toResponse(PipelineResult.Completed result) {
+    static DocumentResponse toResponse(PipelineResult.Completed result, ApiMessages messages, Locale locale) {
         String documentType = switch (result.outcome()) {
             case EXTRACTED -> result.extraction().orElseThrow().type().name();
             case UNSUPPORTED -> DocumentType.UNSUPPORTED.name();
@@ -39,8 +41,8 @@ final class DocumentResponseMapper {
                 documentType,
                 result.classification().map(DocumentResponseMapper::classification).orElse(null),
                 result.extraction().map(DocumentResponseMapper::extraction).orElse(null),
-                result.validation().map(DocumentResponseMapper::validation).orElse(null),
-                processing(result.processing()),
+                result.validation().map(report -> validation(report, messages, locale)).orElse(null),
+                processing(result.processing(), messages, locale),
                 llm(result.usage()));
     }
 
@@ -128,14 +130,16 @@ final class DocumentResponseMapper {
                 field.value() == null ? null : value.apply(field.value()), field.page(), field.quote());
     }
 
-    private static DocumentResponse.Validation validation(ValidationReport report) {
+    private static DocumentResponse.Validation validation(ValidationReport report, ApiMessages messages,
+            Locale locale) {
         return new DocumentResponse.Validation(report.decision().name(), report.findings().stream()
                 .map(finding -> new DocumentResponse.Finding(finding.code().name(), finding.severity().name(),
-                        finding.path(), finding.message()))
+                        finding.path(), messages.finding(finding, locale)))
                 .toList());
     }
 
-    private static DocumentResponse.Processing processing(ProcessedDocument document) {
+    private static DocumentResponse.Processing processing(ProcessedDocument document, ApiMessages messages,
+            Locale locale) {
         ProcessingMetadata metadata = document.metadata();
         return new DocumentResponse.Processing(
                 metadata.fileName(),
@@ -147,7 +151,7 @@ final class DocumentResponseMapper {
                         .toList(),
                 document.warnings().stream()
                         .map(warning -> new DocumentResponse.Warning(
-                                warning.code().name(), warning.page(), warning.message()))
+                                warning.code().name(), warning.page(), messages.warning(warning, locale)))
                         .toList(),
                 metadata.duration().toMillis());
     }

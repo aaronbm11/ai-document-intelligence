@@ -18,14 +18,14 @@ public final class DeliveryNoteLinesRule implements ValidationRule<DeliveryNoteE
     @Override
     public List<Finding> apply(DeliveryNoteExtraction note, Map<Integer, String> pageTexts, Set<String> flaggedPaths) {
         if (note.lines().isEmpty()) {
-            return List.of(Finding.of(FindingCode.SIN_LINEAS, "lines", "El albarán no tiene ninguna línea"));
+            return List.of(Finding.of(FindingCode.SIN_LINEAS, "lines"));
         }
         List<Finding> findings = new ArrayList<>();
         for (int i = 0; i < note.lines().size(); i++) {
             BigDecimal quantity = note.lines().get(i).quantity().value();
             if (quantity != null && quantity.signum() <= 0) {
                 findings.add(Finding.of(FindingCode.CANTIDAD_NO_POSITIVA, "lines[" + i + "].quantity",
-                        "La cantidad debe ser mayor que 0: " + quantity.toPlainString()));
+                        quantity.toPlainString()));
             }
         }
         return findings;

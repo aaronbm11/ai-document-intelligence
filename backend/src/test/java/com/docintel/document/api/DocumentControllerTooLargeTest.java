@@ -61,4 +61,21 @@ class DocumentControllerTooLargeTest {
         assertThat(problem.get("code").stringValue()).isEqualTo("TOO_LARGE");
         assertThat(fakes.classifier().invocationCount()).isZero();
     }
+
+    // Spec: document-api / Requirement: Problem Details en inglés / Scenario: Fichero demasiado grande en inglés
+    @Test
+    void ficheroDemasiadoGrandeEnIngles() {
+        byte[] content = Arrays.copyOf("%PDF-".getBytes(StandardCharsets.US_ASCII), 1025);
+
+        MvcTestResult result = mvc.post().uri(DocumentControllerTest.URI_PATH).multipart()
+                .file(DocumentControllerTest.file(content, "grande.pdf"))
+                .header("Accept-Language", "en").exchange();
+
+        JsonNode problem = DocumentControllerTest.assertProblemEn(result, 413, "file-too-large",
+                DocumentControllerTest.URI_PATH);
+        assertThat(problem.get("code").stringValue()).isEqualTo("TOO_LARGE");
+        assertThat(problem.get("title").stringValue()).isEqualTo("File too large");
+        assertThat(problem.get("detail").stringValue()).isEqualTo("The file exceeds the maximum allowed size.");
+        assertThat(fakes.classifier().invocationCount()).isZero();
+    }
 }
