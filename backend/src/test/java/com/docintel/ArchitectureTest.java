@@ -46,11 +46,22 @@ class ArchitectureTest {
 
     // Spec: extraction-schema / Requirement: Independencia del proveedor de LLM / Scenario: Ninguna clase depende de un SDK de LLM
     @Test
-    void ningunaClaseFueraDeLosAdaptadoresDependeDeUnSdkDeLlm() {
+    void ningunaClaseFueraDelAdaptadorDeClaudeDependeDeUnSdkDeLlm() {
         noClasses()
-                .that().resideOutsideOfPackage("com.docintel.extraction.adapter..")
+                .that().resideOutsideOfPackage("com.docintel.extraction.adapter.claude..")
                 .should().dependOnClassesThat().resideInAPackage("com.anthropic..")
-                .because("solo los adaptadores del módulo extraction pueden importar el SDK del LLM")
+                .because("solo el adaptador de Claude del módulo extraction puede importar el SDK del LLM")
+                .check(productionClasses);
+    }
+
+    // Spec: extraction-schema / Requirement: Independencia del proveedor de LLM / Scenario: Jackson 2 solo en el adaptador
+    @Test
+    void jackson2SoloEnElAdaptadorDeClaude() {
+        noClasses()
+                .that().resideOutsideOfPackage("com.docintel.extraction.adapter.claude..")
+                .should().dependOnClassesThat().resideInAnyPackage(
+                        "com.fasterxml.jackson.core..", "com.fasterxml.jackson.databind..")
+                .because("el resto del proyecto usa Jackson 3; Jackson 2 solo lo trae el SDK de Anthropic")
                 .check(productionClasses);
     }
 

@@ -26,7 +26,7 @@ class ProcessingTestSetupTest {
     void elBuildPorDefectoExcluyeLosTestsOcr() throws Exception {
         Element properties = child(pom().getDocumentElement(), "properties");
 
-        assertThat(child(properties, "excludedGroups").getTextContent().strip()).isEqualTo("ocr");
+        assertThat(groups(child(properties, "excludedGroups"))).contains("ocr");
         Tag tag = Class.forName("com.docintel.processing.ocr.TesseractRealOcrTest").getAnnotation(Tag.class);
         assertThat(tag).isNotNull();
         assertThat(tag.value()).isEqualTo("ocr");
@@ -45,7 +45,7 @@ class ProcessingTestSetupTest {
         }
 
         assertThat(ocrProfile).isNotNull();
-        assertThat(child(child(ocrProfile, "properties"), "excludedGroups").getTextContent()).isBlank();
+        assertThat(groups(child(child(ocrProfile, "properties"), "excludedGroups"))).doesNotContain("ocr");
     }
 
     // Spec: pdf-text-extraction / Requirement: Tests del procesamiento sin servicios externos / Scenario: Sin PDF reales en el repositorio
@@ -60,6 +60,14 @@ class ProcessingTestSetupTest {
 
     private static Document pom() throws Exception {
         return DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(Path.of("pom.xml").toFile());
+    }
+
+    /** Etiquetas de una lista separada por comas de {@code excludedGroups}. */
+    private static List<String> groups(Element excludedGroups) {
+        return Stream.of(excludedGroups.getTextContent().split(","))
+                .map(String::strip)
+                .filter(group -> !group.isEmpty())
+                .toList();
     }
 
     private static Element child(Element parent, String name) {

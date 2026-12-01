@@ -434,6 +434,45 @@ cuerpo de la petición enviada.
 
 **Resultado:** 19 requisitos, 77 escenarios y 18 tareas.
 
+## 2026-12-01 · Cambio 4: implementación, revisión y QA
+
+**Implementación:** SDK `anthropic-java` 3.15.0, la última estable, no la 3.3.0 de la documentación. Trae Jackson
+2.21 y OkHttp 4.12, y no hay conflictos con Spring Boot 4.2 ni con Jackson 3. Al final quedaron 523 tests.
+- **Hallazgo del SDK:** en la versión 3.x, `apiKey()` envía `Authorization: Bearer`. Se fuerza `X-Api-Key` y el SDK
+  deja de añadir la cabecera Bearer; el revisor lo comprobó con `javap`.
+
+**Revisión de código. Primera vuelta: CAMBIOS REQUERIDOS**, por otro fallo de seguridad real.
+- Una clave con un carácter de control (por ejemplo, un `.env` guardado con CRLF) hacía que OkHttp lanzara
+  `IllegalArgumentException("Unexpected char 0x0d … in X-Api-Key value: <clave>")`. OkHttp solo oculta el valor de
+  `Authorization`, `Cookie` y unas pocas cabeceras más. El adaptador copiaba ese mensaje en el WARN: **la clave
+  completa acababa en el log**. El revisor lo reprodujo con una clave falsa.
+- **Corrección en dos capas:**
+  - la configuración rechaza las claves que no sean ASCII visible, sin mostrarlas;
+  - toda salida externa pasa por un enmascarado que sustituye la clave por `***`.
+- **Otras mejoras de esa vuelta:**
+  - el nombre del campo obligatorio que falta aparece en el error;
+  - los nombres de propiedad desconocidos no se copian al log;
+  - `base-url` con credenciales no aparece en los mensajes;
+  - `effort` solo admite valores exactos;
+  - tests de varios bloques `text` y de `redacted_thinking`.
+- **Resultado:** 539 tests y segunda vuelta APROBADA.
+- **Lección:** las librerías de terceros también escriben datos sensibles en sus mensajes de error. Hay que
+  enmascarar en la frontera, no fiarse de ellas.
+
+**QA: OK.**
+- Builds: el normal da 539 tests y el de `-Pocr` da 540.
+- Escenarios: 77 de 77 del cambio, y en regresión 232 de 232.
+- **Primera llamada real a Claude**, autorizada por el usuario: extracción de la factura sintética `F-2026/001`.
+
+  | Modelo | Tokens de entrada | Tokens de salida | Latencia | Coste |
+  |---|---|---|---|---|
+  | `claude-opus-5-5`, `effort low` | 2380 | 1083 | 17,8 s | **0,031 USD** |
+
+- La API **aceptó el esquema derivado**: el riesgo del límite de 16 uniones no se materializó para la factura. El
+  esquema del albarán todavía no se ha probado en real; queda para el cambio de evaluación.
+- La sesión se cortó por el límite de uso justo después de la llamada. El orquestador comprobó en los informes de
+  surefire que ya se había hecho, y no la repitió.
+
 ## Pendiente de documentar
 
 - [x] Explicación de la interfaz `DocumentExtractor` y del patrón de adaptadores.
