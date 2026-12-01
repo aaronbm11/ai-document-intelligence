@@ -469,25 +469,26 @@ salida; si no, el contexto NO DEBE arrancar.
 - **ENTONCES** (THEN) `ClaudeProperties` tiene los precios `claude-nuevo-6` 3/15 y conserva los tres modelos por defecto
 
 ### Requirement: Tests del adaptador sin LLM real
-Los tests del adaptador NO DEBEN (MUST NOT) llamar a la API real: usan un servidor HTTP falso local. La única prueba
-real lleva la etiqueta `llm`, se excluye del build por defecto y del perfil `ocr`, solo se ejecuta con el perfil
-Maven `llm` y se aborta si falta `ANTHROPIC_API_KEY`.
+Los tests de los adaptadores de Claude NO DEBEN (MUST NOT) llamar a la API real: usan un servidor HTTP falso local.
+Las pruebas reales (`ClaudeLiveSmokeTest` y `ClaudeClassifierLiveSmokeTest`) llevan la etiqueta `llm`, se excluyen del
+build por defecto y del perfil `ocr`, solo se ejecutan con el perfil Maven `llm` y se abortan si falta
+`ANTHROPIC_API_KEY`.
 
 #### Scenario: Build por defecto sin la prueba real
 - **DADO** (GIVEN) las dependencias de Maven ya descargadas y la variable `ANTHROPIC_API_KEY` sin definir
 - **CUANDO** (WHEN) se ejecuta `./mvnw -o verify` desde `backend/`
 - **ENTONCES** (THEN) el build termina en verde
-- **Y** en `target/surefire-reports` no aparece `ClaudeLiveSmokeTest`
+- **Y** en `target/surefire-reports` no aparecen `ClaudeLiveSmokeTest` ni `ClaudeClassifierLiveSmokeTest`
 
 #### Scenario: Perfil de OCR sin la prueba real
 - **DADO** (GIVEN) Tesseract instalado con el idioma `spa`
 - **CUANDO** (WHEN) se ejecuta `./mvnw -Pocr verify` desde `backend/`
-- **ENTONCES** (THEN) en `target/surefire-reports` no aparece `ClaudeLiveSmokeTest`
+- **ENTONCES** (THEN) en `target/surefire-reports` no aparecen `ClaudeLiveSmokeTest` ni `ClaudeClassifierLiveSmokeTest`
 
 #### Scenario: Perfil llm sin clave
 - **DADO** (GIVEN) la variable `ANTHROPIC_API_KEY` sin definir
 - **CUANDO** (WHEN) se ejecuta `./mvnw -Pllm -Dgroups=llm test` desde `backend/`
-- **ENTONCES** (THEN) `ClaudeLiveSmokeTest` aparece como abortado (saltado) con un mensaje que contiene `"ANTHROPIC_API_KEY"`
+- **ENTONCES** (THEN) `ClaudeLiveSmokeTest` y `ClaudeClassifierLiveSmokeTest` aparecen como abortados (saltados) con un mensaje que contiene `"ANTHROPIC_API_KEY"`
 - **Y** el build termina en verde
 
 #### Scenario: Prueba real con confirmación del usuario
