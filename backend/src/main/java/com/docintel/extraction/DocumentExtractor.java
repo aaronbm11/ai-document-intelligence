@@ -4,7 +4,11 @@ import java.util.Map;
 
 /**
  * Contrato del extractor de documentos. La lógica de negocio solo conoce esta interfaz; los adaptadores de
- * proveedores de LLM (en {@code extraction.adapter}) la implementarán sin cambiarla.
+ * proveedores de LLM (en {@code extraction.adapter}, por ejemplo {@code extraction.adapter.claude}) la implementan sin
+ * cambiarla.
+ *
+ * <p>Si una implementación no puede producir el resultado, lanza {@link ExtractionFailedException} con un motivo de
+ * {@link ExtractionFailureReason}; nunca excepciones propias de un proveedor.
  */
 public interface DocumentExtractor {
 
@@ -15,6 +19,8 @@ public interface DocumentExtractor {
      * @param pageTexts mapa no vacío de número de página (≥ 1) a texto
      * @return {@link InvoiceExtraction} o {@link DeliveryNoteExtraction} con sus incidencias de formato y metadatos
      * @throws IllegalArgumentException si la petición no cumple {@link #checkRequest(DocumentType, Map)}
+     * @throws ExtractionFailedException si el extractor no puede producir el resultado (no configurado, error del
+     *     proveedor, respuesta no utilizable...)
      */
     ExtractionResult extract(DocumentType type, Map<Integer, String> pageTexts);
 
