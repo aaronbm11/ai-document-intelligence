@@ -35,7 +35,6 @@ public final class DeliveryNoteValuedTotalRule implements ValidationRule<Deliver
             return List.of();
         }
         return List.of(Finding.of(FindingCode.SUMA_LINEAS_INCOHERENTE, "total",
-                "La suma de las líneas (" + sum.toPlainString() + ") no coincide con el total ("
-                        + total.toPlainString() + ")"));
+                sum.toPlainString(), total.toPlainString()));
     }
 }

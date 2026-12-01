@@ -20,15 +20,21 @@ import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.pdmodel.encryption.InvalidPasswordException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Obtiene el texto por página de un PDF de factura o albarán: valida el fichero (tamaño, firma, cifrado, legibilidad
  * y número de páginas, en ese orden), extrae el texto nativo con PDFBox y recurre al OCR solo en las páginas sin texto
- * útil. Sin dependencias de Spring.
+ * útil. Sin dependencias de Spring. Cada aviso se registra en el log (WARN, en español) con su detalle técnico, que
+ * no sale en {@link ProcessingWarning#args()}.
  */
 public final class PdfTextExtractor {
 
     private static final byte[] PDF_SIGNATURE = "%PDF-".getBytes(StandardCharsets.US_ASCII);
+    /** Longitud máxima del detalle del OCR en el log. */
+    static final int MAX_LOG_DETAIL_CHARS = 500;
+    private static final Logger LOG = LoggerFactory.getLogger(PdfTextExtractor.class);
 
     private final ProcessingProperties properties;
     private final OcrEngine ocrEngine;
@@ -169,8 +175,8 @@ public final class PdfTextExtractor {
             }
         }
         if (pages.stream().allMatch(page -> page.source() == TextSource.EMPTY)) {
-            warnings.add(new ProcessingWarning(WarningCode.NO_TEXT_IN_DOCUMENT, null,
-                    "Ninguna página del documento tiene texto"));
+            addWarning(warnings, new ProcessingWarning(WarningCode.NO_TEXT_IN_DOCUMENT, null,
+                    "Ninguna página del documento tiene texto", List.of()), null);
         }
         ProcessingMetadata metadata = new ProcessingMetadata(fileName, sizeBytes, pages.size(), ocrPages,
                 Duration.ofNanos(Math.max(0, System.nanoTime() - start)));
@@ -183,15 +189,18 @@ public final class PdfTextExtractor {
         try {
             cropBox = document.getPage(number - 1).getCropBox();
         } catch (RuntimeException e) {
-            warnings.add(new ProcessingWarning(WarningCode.OCR_FAILED, number,
-                    "No se pudo leer el tamaño de la página " + number + ": " + describe(e)));
+            addWarning(warnings, new ProcessingWarning(WarningCode.OCR_FAILED, number,
+                    "No se pudo leer el tamaño de la página " + number + ": " + describe(e), pageArgs(number)),
+                    e.getClass().getSimpleName());
             return empty(number, null);
         }
         OptionalInt effectiveDpi = dpiCalculator.effectiveDpi(cropBox.getWidth(), cropBox.getHeight());
         if (effectiveDpi.isEmpty()) {
-            warnings.add(new ProcessingWarning(WarningCode.OCR_PAGE_TOO_LARGE, number, "La página " + number
+            addWarning(warnings, new ProcessingWarning(WarningCode.OCR_PAGE_TOO_LARGE, number, "La página " + number
                     + " es demasiado grande para renderizarla con " + properties.maxImagePixels()
-                    + " píxeles como máximo a " + ProcessingProperties.MIN_OCR_DPI + " DPI o más"));
+                    + " píxeles como máximo a " + ProcessingProperties.MIN_OCR_DPI + " DPI o más",
+                    List.of(Integer.toString(number), Long.toString(properties.maxImagePixels()),
+                            Integer.toString(ProcessingProperties.MIN_OCR_DPI))), null);
             return empty(number, null);
         }
         int dpi = effectiveDpi.getAsInt();
@@ -199,23 +208,25 @@ public final class PdfTextExtractor {
         try {
             image = pageRenderer.render(document, number - 1, dpi);
         } catch (IOException | RuntimeException e) {
-            warnings.add(new ProcessingWarning(WarningCode.OCR_FAILED, number,
-                    "No se pudo renderizar la página " + number + ": " + describe(e)));
+            addWarning(warnings, new ProcessingWarning(WarningCode.OCR_FAILED, number,
+                    "No se pudo renderizar la página " + number + ": " + describe(e), pageArgs(number)),
+                    e.getClass().getSimpleName());
             return empty(number, null);
         }
         OcrResult result;
         try {
             result = ocrEngine.recognize(new OcrRequest(number, image, dpi));
         } catch (RuntimeException e) {
-            warnings.add(new ProcessingWarning(WarningCode.OCR_FAILED, number,
-                    "El OCR falló en la página " + number + ": " + describe(e)));
+            addWarning(warnings, new ProcessingWarning(WarningCode.OCR_FAILED, number,
+                    "El OCR falló en la página " + number + ": " + describe(e), pageArgs(number)),
+                    e.getClass().getSimpleName());
             return empty(number, dpi);
         }
         return switch (result.status()) {
             case SUCCESS -> {
                 if (UsefulTextDetector.isBlank(result.text())) {
-                    warnings.add(new ProcessingWarning(WarningCode.OCR_NO_TEXT, number,
-                            "El OCR no reconoció texto en la página " + number));
+                    addWarning(warnings, new ProcessingWarning(WarningCode.OCR_NO_TEXT, number,
+                            "El OCR no reconoció texto en la página " + number, pageArgs(number)), null);
                     yield empty(number, dpi);
                 }
                 yield new ProcessedPage(
@@ -233,9 +244,43 @@ public final class PdfTextExtractor {
     private static ProcessedPage warn(List<ProcessingWarning> warnings, WarningCode code, String message,
             OcrResult result, int number, int dpi) {
         String detail = result.detail();
-        warnings.add(new ProcessingWarning(
-                code, number, detail == null || detail.isBlank() ? message : message + ": " + detail));
+        boolean noDetail = detail == null || detail.isBlank();
+        addWarning(warnings, new ProcessingWarning(
+                code, number, noDetail ? message : message + ": " + detail, pageArgs(number)),
+                noDetail ? null : logDetail(detail));
         return empty(number, dpi);
+    }
+
+    /** Argumentos de un aviso de página: solo la página, en decimal. */
+    private static List<String> pageArgs(int number) {
+        return List.of(Integer.toString(number));
+    }
+
+    /**
+     * Añade el aviso y lo registra en una sola línea WARN en español con su código, su página (si la tiene) y el
+     * detalle (si lo hay). El detalle es la salida del motor de OCR ya saneada o el nombre simple de la clase de una
+     * excepción; nunca el texto de las páginas, el nombre del fichero, el mensaje de la excepción ni una traza.
+     */
+    private static void addWarning(List<ProcessingWarning> warnings, ProcessingWarning warning, String detail) {
+        warnings.add(warning);
+        StringBuilder line = new StringBuilder("Aviso del procesado: código=").append(warning.code());
+        if (warning.page() != null) {
+            line.append(", página=").append(warning.page());
+        }
+        if (detail != null) {
+            line.append(", detalle=").append(detail);
+        }
+        LOG.warn(line.toString());
+    }
+
+    /**
+     * Detalle del OCR para el log: cada secuencia de saltos de línea cambiada por un espacio (el aviso ocupa una sola
+     * línea) y recortado a {@value #MAX_LOG_DETAIL_CHARS} caracteres.
+     */
+    static String logDetail(String detail) {
+        String singleLine = detail.replaceAll("[\\r\\n]+", " ");
+        return singleLine.length() <= MAX_LOG_DETAIL_CHARS ? singleLine
+                : singleLine.substring(0, MAX_LOG_DETAIL_CHARS);
     }
 
     private static ProcessedPage empty(int number, Integer ocrDpi) {

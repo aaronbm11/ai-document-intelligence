@@ -18,8 +18,7 @@ public final class TaxIdRule<R extends Record> implements ValidationRule<R> {
         List<Finding> findings = new ArrayList<>();
         FieldPaths.leaves(result).forEach((path, field) -> {
             if (path.endsWith(".taxId") && field.isPresent() && !TaxIdChecker.isValid((String) field.value())) {
-                findings.add(Finding.of(FindingCode.NIF_INVALIDO, path,
-                        "Identificador fiscal no válido: \"" + field.value() + "\""));
+                findings.add(Finding.of(FindingCode.NIF_INVALIDO, path, (String) field.value()));
             }
         });
         return findings;

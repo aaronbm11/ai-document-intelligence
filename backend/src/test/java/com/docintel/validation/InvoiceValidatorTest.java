@@ -53,12 +53,12 @@ class InvoiceValidatorTest {
     }
 
     private static Finding finding(FindingCode code, String path) {
-        return new Finding(code, code.severity(), path, "");
+        return new Finding(code, code.severity(), path, java.util.Collections.nCopies(code.argumentCount(), ""));
     }
 
     private static void assertOnly(ValidationReport report, FindingCode code, String path) {
         assertThat(report.findings())
-                .usingRecursiveFieldByFieldElementComparatorIgnoringFields("message")
+                .usingRecursiveFieldByFieldElementComparatorIgnoringFields("args")
                 .containsExactly(finding(code, path));
     }
 
@@ -73,7 +73,7 @@ class InvoiceValidatorTest {
         ValidationReport report = validateInvoice(raw);
 
         assertThat(report.findings())
-                .usingRecursiveFieldByFieldElementComparatorIgnoringFields("message")
+                .usingRecursiveFieldByFieldElementComparatorIgnoringFields("args")
                 .containsExactly(finding(CAMPO_OBLIGATORIO_AUSENTE, "number"), finding(NIF_INVALIDO, "issuer.taxId"));
         assertThat(report.findings()).allSatisfy(f -> assertThat(f.severity()).isEqualTo(ERROR));
     }
@@ -186,7 +186,7 @@ class InvoiceValidatorTest {
         assertThat(findingsAt(report, "issuer.taxId")).singleElement().satisfies(f -> {
             assertThat(f.code()).isEqualTo(FORMATO_INVALIDO);
             assertThat(f.severity()).isEqualTo(ERROR);
-            assertThat(f.message()).contains("\"ES\"");
+            assertThat(f.args()).containsExactly("ES");
         });
         assertThat(report.decision()).isEqualTo(NEEDS_REVIEW);
     }
@@ -425,7 +425,7 @@ class InvoiceValidatorTest {
 
         // taxableBase está señalada, así que el aviso del total salta a taxBreakdown[0].amount.
         assertThat(report.findings())
-                .usingRecursiveFieldByFieldElementComparatorIgnoringFields("message")
+                .usingRecursiveFieldByFieldElementComparatorIgnoringFields("args")
                 .containsExactly(finding(FORMATO_INVALIDO, "taxableBase"),
                         finding(REGLA_NO_EVALUABLE, "taxBreakdown[0].amount"));
     }
@@ -521,7 +521,7 @@ class InvoiceValidatorTest {
         assertThat(findingsAt(report, "issueDate")).singleElement().satisfies(f -> {
             assertThat(f.code()).isEqualTo(FORMATO_INVALIDO);
             assertThat(f.severity()).isEqualTo(ERROR);
-            assertThat(f.message()).contains("31/02/2026");
+            assertThat(f.args()).containsExactly("31/02/2026");
         });
         assertThat(codes(report)).doesNotContain(CAMPO_OBLIGATORIO_AUSENTE);
         assertThat(report.decision()).isEqualTo(NEEDS_REVIEW);
@@ -538,7 +538,7 @@ class InvoiceValidatorTest {
 
         assertThat(findingsAt(report, "lines[2]")).singleElement().satisfies(f -> {
             assertThat(f.code()).isEqualTo(FORMATO_INVALIDO);
-            assertThat(f.message()).contains("basura");
+            assertThat(f.args()).containsExactly("\"basura\"");
         });
         assertThat(report.decision()).isEqualTo(NEEDS_REVIEW);
     }

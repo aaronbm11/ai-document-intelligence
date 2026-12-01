@@ -10,8 +10,8 @@ import org.junit.jupiter.api.Test;
 class ValidationReportTest {
 
     private static final Finding WARNING =
-            Finding.of(FindingCode.REGLA_NO_EVALUABLE, "lines[1].amount", "falta el importe");
-    private static final Finding ERROR = Finding.of(FindingCode.TOTAL_INCOHERENTE, "total", "no cuadra");
+            Finding.of(FindingCode.REGLA_NO_EVALUABLE, "lines[1].amount");
+    private static final Finding ERROR = Finding.of(FindingCode.TOTAL_INCOHERENTE, "total", "180.00", "181.50");
 
     // Spec: field-validation / Requirement: Decisión global
     @Test
@@ -40,7 +40,7 @@ class ValidationReportTest {
     // Spec: field-validation / Requirement: Hallazgos de validación
     @Test
     void losHallazgosSeDevuelvenTodosYEnOrden() {
-        Finding second = Finding.of(FindingCode.NIF_INVALIDO, "issuer.taxId", "no válido");
+        Finding second = Finding.of(FindingCode.NIF_INVALIDO, "issuer.taxId", "B12345678");
 
         assertThat(ValidationReport.of(List.of(ERROR, WARNING, second)).findings())
                 .containsExactly(ERROR, WARNING, second);
@@ -62,9 +62,9 @@ class ValidationReportTest {
     // Spec: field-validation / Requirement: Hallazgos de validación
     @Test
     void laSeveridadDebeSerLaDelCodigo() {
-        assertThatThrownBy(() -> new Finding(FindingCode.TOTAL_INCOHERENTE, Severity.WARNING, "total", "x"))
+        assertThatThrownBy(() -> new Finding(FindingCode.TOTAL_INCOHERENTE, Severity.WARNING, "total", List.of("180.00", "181.50")))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new Finding(FindingCode.REGLA_NO_EVALUABLE, Severity.ERROR, "total", "x"))
+        assertThatThrownBy(() -> new Finding(FindingCode.REGLA_NO_EVALUABLE, Severity.ERROR, "total", List.of()))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 }

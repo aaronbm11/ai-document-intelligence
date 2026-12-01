@@ -44,7 +44,6 @@ public final class InvoiceTotalRule implements ValidationRule<InvoiceExtraction>
             return List.of();
         }
         return List.of(Finding.of(FindingCode.TOTAL_INCOHERENTE, "total",
-                "El total (" + total.toPlainString() + ") no coincide con base + IVA − IRPF ("
-                        + expected.toPlainString() + ")"));
+                total.toPlainString(), expected.toPlainString()));
     }
 }
