@@ -14,7 +14,7 @@ con `env -u ANTHROPIC_API_KEY`. Los números de decisión remiten a `design.md`.
 
 ## 1. Preparación
 
-- [ ] 1.1 Comprobar, sin cambiar código, y anotar los resultados en esta tarea:
+- [x] 1.1 Comprobar, sin cambiar código, y anotar los resultados en esta tarea:
   - Los artefactos del starter de Spring MVC y de su starter de test para Spring Boot 4.2.0, en el BOM de
     `spring-boot-dependencies` 4.2.0 o en Maven Central. Se esperan `spring-boot-starter-webmvc` y
     `spring-boot-starter-webmvc-test`; anotar si `spring-boot-starter-web` está obsoleto.
@@ -27,14 +27,36 @@ con `env -u ANTHROPIC_API_KEY`. Los números de decisión remiten a `design.md`.
 
   Si falta el starter, o Haiku 5.5 no admite structured outputs o `effort`, **parar y preguntar al usuario**: cambia
   la decisión 5 o la 13.
-- [ ] 1.2 En `backend/pom.xml`, añadir el starter de Spring MVC y su starter de test (`test`) verificados en la 1.1,
+
+  **Resultados (verificado):**
+  - El BOM `spring-boot-dependencies` 4.2.0 y Maven Central (`<release>4.2.0</release>`) tienen
+    `spring-boot-starter-webmvc` y `spring-boot-starter-webmvc-test` 4.2.0. `spring-boot-starter-web` 4.2.0 existe, pero
+    su POM dice «deprecated in favor of spring-boot-starter-webmvc». `spring-boot-starter-webmvc-test` trae
+    `spring-boot-starter-test`, `spring-boot-webmvc-test` y `spring-boot-starter-jackson-test`.
+  - Paquetes en 4.2: `@WebMvcTest` y `@AutoConfigureMockMvc` en `org.springframework.boot.webmvc.test.autoconfigure`
+    (jar `spring-boot-webmvc-test`); `MockMvcTester` en `org.springframework.test.web.servlet.assertj` (spring-test
+    7.1.0); `OutputCaptureExtension` sigue en `org.springframework.boot.test.system`.
+  - `ProblemDetail` con Jackson 3: spring-web 7.1.0 trae `ProblemDetailJacksonMixin` (`@JsonAnyGetter` sobre
+    `properties`, con las anotaciones `com.fasterxml.jackson.annotation` que Jackson 3 sigue usando). Comprobado con
+    los tests de la API: `code`, `stage`, `reason` y `retryable` salen en el primer nivel del JSON.
+  - `MultipartAutoConfiguration` (ahora en `org.springframework.boot.servlet.autoconfigure`, jar `spring-boot-servlet`)
+    declara su `MultipartConfigElement` con `@ConditionalOnMissingBean`. Comprobado en `MultipartLimitsTest`: con el
+    bean propio solo hay un `MultipartConfigElement` en el contexto.
+  - Documentación de la API (skill claude-api, `shared/models.md` y `shared/tool-use-concepts.md`): Claude Haiku 5.5
+    (`claude-haiku-5-5`) está entre los modelos con structured outputs (JSON outputs con `output_config.format`) y admite
+    `effort` de `low` a `max` (por defecto `medium`). El pensamiento es adaptativo y activo por defecto si no se envía
+    `thinking`, lo que ya cubre el margen de `max_tokens` 2048 de la decisión 5. No hay punto de parada.
+- [x] 1.2 En `backend/pom.xml`, añadir el starter de Spring MVC y su starter de test (`test`) verificados en la 1.1,
   sin versión (las gestiona el parent). Revisar `./mvnw dependency:tree` y anotar si aparecen conflictos.
   - Comprobar que `./mvnw -B verify` sigue en verde con los tests actuales, incluidos `BackendApplicationTests`
     (contexto con entorno web simulado) y `ArchitectureTest`.
 
+  **Resultado:** `dependency:tree` sin conflictos; añade Tomcat 11.0.27, spring-web/spring-webmvc 7.1.0 y
+  `spring-boot-starter-jackson` (Jackson 3.1.8). `./mvnw -B clean verify` en verde con los 539 tests existentes.
+
 ## 2. Contrato del clasificador (`com.docintel.extraction`)
 
-- [ ] 2.1 Crear la interfaz `DocumentClassifier` y el record `ClassifierOutput` (decisión 2).
+- [x] 2.1 Crear la interfaz `DocumentClassifier` y el record `ClassifierOutput` (decisión 2).
   - `DocumentClassifier` tiene `classify(Map<Integer, String>)` y el método estático `checkRequest`.
   - `ClassifierOutput` exige una clasificación no nula y unos metadatos `Optional` no nulos.
   - El Javadoc documenta que los fallos son `ExtractionFailedException`.
@@ -50,25 +72,25 @@ con `env -u ANTHROPIC_API_KEY`. Los números de decisión remiten a `design.md`.
 
 ## 3. Piezas del adaptador de clasificación sin SDK (`com.docintel.extraction.adapter.claude`)
 
-- [ ] 3.1 Crear `backend/src/main/resources/schemas/classification.schema.json` (decisión 3).
+- [x] 3.1 Crear `backend/src/main/resources/schemas/classification.schema.json` (decisión 3).
   - Generalizar la derivación de `ClaudeOutputSchema` para que también derive el esquema de clasificación (quitando
     `$schema` y `title`).
   - Los tests actuales de «Esquema de salida para la API» siguen pasando sin cambiar sus aserciones.
   - Tests de «Esquema de clasificación» (`claude-classification`): «Palabras clave admitidas» y «Tipos alineados con
     el catálogo».
-- [ ] 3.2 Escribir `backend/src/main/resources/prompts/classification/v1.md` con las frases obligatorias literales,
+- [x] 3.2 Escribir `backend/src/main/resources/prompts/classification/v1.md` con las frases obligatorias literales,
   los nombres `candidates` y `reason` y la descripción de los tres tipos (decisión 4).
   - Ampliar `PromptCatalog` con la carga de `prompts/classification/<versión>.md` y la versión registrada
     `classification/<versión>`. Un fichero inexistente da `IllegalArgumentException` con la ruta.
   - Tests de «Prompt de clasificación versionado»: «Frases obligatorias de clasificación», más un test unitario de
     `PromptCatalog` con una versión inexistente. El escenario «Versión de prompt de clasificación inexistente», que
     construye el clasificador, va en la 4.1.
-- [ ] 3.3 Cambiar `CostEstimator` para que reciba los precios y el modelo (decisión 4).
+- [x] 3.3 Cambiar `CostEstimator` para que reciba los precios y el modelo (decisión 4).
   - `ClaudeDocumentExtractor` le pasa su modelo configurado.
   - Los tests actuales de «Coste estimado» siguen pasando sin cambiar sus aserciones.
   - Añadir un test unitario: con el modelo `claude-haiku-5-5`, 1 000 tokens de entrada y 50 de salida, el coste es
     `0.000125`.
-- [ ] 3.4 Crear el record puro `ClaudeClassificationProperties` (`model`, `maxTokens`, `effort` con el enum
+- [x] 3.4 Crear el record puro `ClaudeClassificationProperties` (`model`, `maxTokens`, `effort` con el enum
   `ClaudeProperties.Effort` y `promptVersion`) con `defaults()` y los mismos límites que `ClaudeProperties`
   (decisión 5).
   - Tests de «Configuración de la clasificación»: «Valores por defecto sin Spring» y «Valores de clasificación no
@@ -76,7 +98,7 @@ con `env -u ANTHROPIC_API_KEY`. Los números de decisión remiten a `design.md`.
 
 ## 4. Adaptador `ClaudeDocumentClassifier`
 
-- [ ] 4.1 Implementar `ClaudeDocumentClassifier`, `implements DocumentClassifier, AutoCloseable` (decisión 4).
+- [x] 4.1 Implementar `ClaudeDocumentClassifier`, `implements DocumentClassifier, AutoCloseable` (decisión 4).
   - Constructor público `(ClaudeProperties, ClaudeClassificationProperties)` y constructor de paquete que además
     recibe `LongSupplier nanoTime` y `ClientFactory`.
   - Cliente creado con `ClaudeDocumentExtractor.createClient`.
@@ -104,7 +126,7 @@ con `env -u ANTHROPIC_API_KEY`. Los números de decisión remiten a `design.md`.
 
 ## 5. Configuración de Spring del clasificador
 
-- [ ] 5.1 Crear en `com.docintel.extraction.adapter.claude.config` el record
+- [x] 5.1 Crear en `com.docintel.extraction.adapter.claude.config` el record
   `ClaudeClassificationConfigurationProperties` (`@ConfigurationProperties("docintel.extraction.claude.classification")`,
   `@DefaultValue`), con `toProperties()`.
   - En `ClaudeConfiguration`, añadir los beans `ClaudeClassificationProperties` y `DocumentClassifier`
@@ -115,7 +137,7 @@ con `env -u ANTHROPIC_API_KEY`. Los números de decisión remiten a `design.md`.
 
 ## 6. Modelo del pipeline (`com.docintel.document`, sin Spring)
 
-- [ ] 6.1 Crear los tipos de la decisión 7:
+- [x] 6.1 Crear los tipos de la decisión 7:
   - los enums `PipelineStage`, `PipelineOutcome` y `DocumentStatus`;
   - los records `LlmCall` y `LlmUsage`, con sus totales (coste `null` si alguna llamada no tiene coste, `0` sin
     llamadas);
@@ -124,7 +146,7 @@ con `env -u ANTHROPIC_API_KEY`. Los números de decisión remiten a `design.md`.
 
   Tests de «Invariantes del resultado completado»: «Combinaciones no válidas». Añadir tests unitarios de los totales
   de `LlmUsage` con los datos de «Clasificación y extracción sumadas» y de «Una llamada sin precio».
-- [ ] 6.2 Crear el record `DocumentPipelineProperties` (`excerptMaxPages`, `excerptMaxCharsPerPage`, `defaults()` y
+- [x] 6.2 Crear el record `DocumentPipelineProperties` (`excerptMaxPages`, `excerptMaxCharsPerPage`, `defaults()` y
   límites) y la función pura que construye el extracto a partir de un `ProcessedDocument` (decisión 6).
   - Tests de «Configuración del extracto»: «Límites del extracto».
   - Tests de «Extracto para la clasificación»: «Página larga recortada», «Corte sin partir un par sustituto» y
@@ -132,7 +154,7 @@ con `env -u ANTHROPIC_API_KEY`. Los números de decisión remiten a `design.md`.
 
 ## 7. Servicio `DocumentPipeline`
 
-- [ ] 7.1 Implementar `DocumentPipeline` en `com.docintel.document` (decisiones 6, 7 y 12).
+- [x] 7.1 Implementar `DocumentPipeline` en `com.docintel.document` (decisiones 6, 7 y 12).
   - Constructor `(PdfTextExtractor, DocumentClassifier, DocumentExtractor, DocumentPipelineProperties)`.
   - Usa internamente `ExtractionService`, `InvoiceValidator` y `DeliveryNoteValidator`.
   - Método `process(byte[], String)`.
@@ -151,7 +173,7 @@ con `env -u ANTHROPIC_API_KEY`. Los números de decisión remiten a `design.md`.
 
 ## 8. Configuración de Spring del pipeline
 
-- [ ] 8.1 Crear en `com.docintel.document.config` el record `DocumentConfigurationProperties`
+- [x] 8.1 Crear en `com.docintel.document.config` el record `DocumentConfigurationProperties`
   (`@ConfigurationProperties("docintel.document")`, con `classification-excerpt.max-pages` y `.max-chars-per-page`)
   y `DocumentConfiguration`, con los beans `DocumentPipelineProperties` y `DocumentPipeline`.
   - Tests con `ApplicationContextRunner` (o `@SpringBootTest` sin clave) de «Configuración del extracto»: «Valores
@@ -159,7 +181,7 @@ con `env -u ANTHROPIC_API_KEY`. Los números de decisión remiten a `design.md`.
 
 ## 9. API REST (`com.docintel.document.api`)
 
-- [ ] 9.1 Crear los DTOs de respuesta como `record` y el mapeo explícito `DocumentResponseMapper` (decisión 8), así
+- [x] 9.1 Crear los DTOs de respuesta como `record` y el mapeo explícito `DocumentResponseMapper` (decisión 8), así
   como el controlador `POST /api/documents` (`consumes` `multipart/form-data`, parte `file`), que pasa los bytes y
   `getOriginalFilename()` al pipeline y responde 200 con `Completed`.
   - Escribir `backend/src/test/resources/document-api/invoice-f-2026-001.response.json` con el JSON completo de la
@@ -171,7 +193,7 @@ con `env -u ANTHROPIC_API_KEY`. Los números de decisión remiten a `design.md`.
     - «Endpoint de procesamiento de documentos» («Factura válida»).
     - «Contrato JSON de la respuesta» (los 5).
     - «Estados de negocio con 200» (los 3).
-- [ ] 9.2 Crear el `@RestControllerAdvice`, que extiende `ResponseEntityExceptionHandler` (decisión 9).
+- [x] 9.2 Crear el `@RestControllerAdvice`, que extiende `ResponseEntityExceptionHandler` (decisión 9).
   - El controlador traduce `Rejected` y `Failed` a excepciones propias de `document.api`, que el advice convierte en
     Problem Details con su `type`, `title`, `detail`, extensiones y `Retry-After`. El mensaje de `Rejected` y el de
     la `ExtractionFailedException` nunca van a la respuesta.
@@ -193,7 +215,7 @@ con `env -u ANTHROPIC_API_KEY`. Los números de decisión remiten a `design.md`.
     - «Fichero no procesable» (los 2).
     - «Fallos del proveedor de LLM» (los 3).
     - «Error interno genérico» («Excepción inesperada en el pipeline», con `OutputCaptureExtension`).
-- [ ] 9.3 Crear en `document.api` la configuración que declara el bean `MultipartConfigElement`, calculado a partir
+- [x] 9.3 Crear en `document.api` la configuración que declara el bean `MultipartConfigElement`, calculado a partir
   de `ProcessingProperties` (decisión 10). Añadir `server.address=127.0.0.1` a `application.properties`
   (decisión 11).
   - Tests:
@@ -203,10 +225,15 @@ con `env -u ANTHROPIC_API_KEY`. Los números de decisión remiten a `design.md`.
       grande» («Un byte por encima del límite en el servidor real» y «Exactamente el límite en el servidor real») y
       «Errores como Problem Details» («Multipart mal formado en el servidor real»).
     - «Demo local protegida»: «Solo en local».
+- [x] 9.4 En la configuración de la 9.3, fijar `fileSizeThreshold` del `MultipartConfigElement` igual a `maxFileSize`
+  (decisión 10, confirmada por el usuario), para que el PDF subido se quede en memoria y no se escriba en un
+  temporal. Test con el contexto de Spring que cita «Fichero demasiado grande»: con la configuración por defecto,
+  `fileSizeThreshold` es 10 485 760, igual a `maxFileSize`; y con `docintel.processing.max-file-size=1KB`, los dos
+  son 1 024. Los tests de la 9.3 siguen pasando.
 
 ## 10. Extremo a extremo
 
-- [ ] 10.1 Hacer públicos, en test y sin cambiar su comportamiento, estos miembros (los tests actuales siguen
+- [x] 10.1 Hacer públicos, en test y sin cambiar su comportamiento, estos miembros (los tests actuales siguen
   pasando):
   - `FakeAnthropicApi`: la clase, su constructor, `baseUrl()`, `enqueue(FakeResponse...)`, `requests()`,
     `requestCount()`, `onlyRequest()` y `close()`.
@@ -228,20 +255,20 @@ con `env -u ANTHROPIC_API_KEY`. Los números de decisión remiten a `design.md`.
 
 ## 11. Arquitectura
 
-- [ ] 11.1 Añadir a `ArchitectureTest` las cuatro reglas de la decisión 1. Tests de «Independencia del módulo
+- [x] 11.1 Añadir a `ArchitectureTest` las cuatro reglas de la decisión 1. Tests de «Independencia del módulo
   document»: «Reglas de arquitectura de document».
   - Actualizar el Javadoc de `document/package-info.java` (pipeline en la raíz, `api` y `config`) y el de
     `extraction/package-info.java` (clasificador y su adaptador).
 
 ## 12. Prueba real y verificación
 
-- [ ] 12.1 Crear `ClaudeClassifierLiveSmokeTest`, con `@Tag("llm")`, según «Prueba real del clasificador con
+- [x] 12.1 Crear `ClaudeClassifierLiveSmokeTest`, con `@Tag("llm")`, según «Prueba real del clasificador con
   confirmación del usuario». Empieza abortando con `TestAbortedException` si `ANTHROPIC_API_KEY` no está definida.
   - Verificar «Perfil llm sin clave» (`claude-extraction`, modificado) con
     `env -u ANTHROPIC_API_KEY ./mvnw -B -Pllm -Dgroups=llm test`: sin clave no cuesta nada.
   - **No ejecutarlo con clave** en esta tarea. El escenario «Prueba real con confirmación del usuario» de
     `claude-extraction` no cambia de comportamiento y sigue cubierto por `ClaudeLiveSmokeTest`.
-- [ ] 12.2 Comprobar la trazabilidad: cada `#### Scenario` de los cinco deltas tiene al menos un test que cita su
+- [x] 12.2 Comprobar la trazabilidad: cada `#### Scenario` de los cinco deltas tiene al menos un test que cita su
   requisito (`grep -r "Spec: claude-classification\|Spec: document-pipeline\|Spec: document-api" backend/src/test` y
   `"Requirement: Contrato del clasificador de documentos"`).
   - Ejecutar `env -u ANTHROPIC_API_KEY ./mvnw -o -B verify`: debe quedar en verde y sin las dos pruebas reales en

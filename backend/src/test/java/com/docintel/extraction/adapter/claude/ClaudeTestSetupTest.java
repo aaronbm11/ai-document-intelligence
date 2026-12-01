@@ -40,6 +40,17 @@ class ClaudeTestSetupTest {
         assertThat(groups(child(profile("llm"), "properties"))).containsExactly("ocr");
     }
 
+    // Spec: claude-extraction / Requirement: Tests del adaptador sin LLM real / Scenario: Build por defecto sin la prueba real
+    // Spec: claude-extraction / Requirement: Tests del adaptador sin LLM real / Scenario: Perfil de OCR sin la prueba real
+    // Spec: claude-classification / Requirement: Prueba real del clasificador
+    @Test
+    void laPruebaRealDelClasificadorLlevaLaEtiquetaLlm() {
+        Tag tag = ClaudeClassifierLiveSmokeTest.class.getAnnotation(Tag.class);
+
+        assertThat(tag).isNotNull();
+        assertThat(tag.value()).isEqualTo("llm");
+    }
+
     private static Element profile(String id) throws Exception {
         NodeList profiles = pom().getElementsByTagName("profile");
         for (int i = 0; i < profiles.getLength(); i++) {

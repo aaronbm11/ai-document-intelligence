@@ -109,6 +109,10 @@ registra sus metadatos y su coste.
    422 para los rechazos del PDF.
 4. `server.address=127.0.0.1` por defecto. En los 502/503/504 el `detail` es un texto fijo; el mensaje del proveedor
    solo va al log.
+5. El formato Problem Details con textos propios es obligatorio solo para los casos de la tabla de design §9 (400,
+   413, 415, 422, 502/503/504 y 500). 404, 405 y 406 se quedan con el formato por defecto de Spring.
+6. El PDF subido no toca el disco: `fileSizeThreshold` del multipart es igual a `maxFileSize`, así que la parte se
+   queda en memoria; el límite de 10 MiB ya acota el uso.
 
 ## Qué queda fuera
 
@@ -120,6 +124,7 @@ registra sus metadatos y su coste.
 - Autenticación y autorización de cualquier tipo.
 - Evaluación con el dataset y comparación de modelos.
 - Prompt caching, Batches API y streaming.
+- 404/405/406 con formato y textos propios (es/en): se añadirán en el cambio de internacionalización.
 - Internacionalización (es/en) de la API y del frontend: cambio posterior. En este cambio la API responde solo en
   español, pero los textos de los Problem Details ya salen de `messages.properties` con claves estables.
 - OpenAPI/Swagger (springdoc). El contrato JSON se documenta en `design.md` y se fija con tests.

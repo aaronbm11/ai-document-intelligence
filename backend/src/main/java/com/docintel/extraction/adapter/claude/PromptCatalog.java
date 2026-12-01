@@ -8,18 +8,23 @@ import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 
 /**
- * Carga los prompts versionados de {@code prompts/<tipo>/<versión>.md} (UTF-8). El contenido se envía como
- * {@code system} tal cual, sin plantillas.
+ * Carga los prompts versionados de {@code prompts/<tipo>/<versión>.md} (extracción) y
+ * {@code prompts/classification/<versión>.md} (clasificación), en UTF-8. El contenido se envía como {@code system} tal
+ * cual, sin plantillas.
  */
 final class PromptCatalog {
 
     /**
      * Prompt cargado.
      *
-     * @param version versión registrada en los metadatos: {@code <tipo>/<versión>} (por ejemplo {@code invoice/v1})
+     * @param version versión registrada en los metadatos: {@code <tipo>/<versión>} (por ejemplo {@code invoice/v1} o
+     *     {@code classification/v1})
      * @param text contenido íntegro del fichero
      */
     record Prompt(String version, String text) {}
+
+    /** Carpeta de los prompts de clasificación. */
+    static final String CLASSIFICATION_FOLDER = "classification";
 
     private PromptCatalog() {}
 
@@ -38,7 +43,19 @@ final class PromptCatalog {
      * @throws IllegalArgumentException si no existe el fichero (el mensaje cita su ruta)
      */
     static Prompt load(DocumentType type, String version) {
-        String folder = folder(type);
+        return load(folder(type), version);
+    }
+
+    /**
+     * Carga el prompt de clasificación de la versión.
+     *
+     * @throws IllegalArgumentException si no existe el fichero (el mensaje cita su ruta)
+     */
+    static Prompt loadClassification(String version) {
+        return load(CLASSIFICATION_FOLDER, version);
+    }
+
+    private static Prompt load(String folder, String version) {
         String path = "prompts/" + folder + "/" + version + ".md";
         try (InputStream in = PromptCatalog.class.getClassLoader().getResourceAsStream(path)) {
             if (in == null) {

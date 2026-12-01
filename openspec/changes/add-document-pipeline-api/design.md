@@ -340,6 +340,10 @@ necesita para mostrarlo y mandarlo a revisión.
 | `TIMEOUT` | 504 + `Retry-After: 30` | `llm-timeout` | ídem |
 | Cualquier otra excepción | 500 | `internal-error` | — |
 
+**Alcance (confirmado por el usuario):** el formato y los textos propios son obligatorios solo para los casos de esta
+tabla (400, 413, 415, 422, 502/503/504 y 500). 404, 405 y 406 salen con el formato por defecto de Spring; 404/405/406
+con formato y textos propios (es/en) se añadirán en el cambio de internacionalización.
+
 Textos fijos por `type`. Los `title` y los `detail` se comparan con igualdad exacta en los tests. Cada texto tiene
 una clave de mensaje estable `problem.<slug>.title` / `problem.<slug>.detail` (por ejemplo
 `problem.file-unreadable.detail`), que el cambio de internacionalización reutilizará para el inglés:
@@ -422,7 +426,11 @@ Justificación:
 
 - `document.api` declara un bean `MultipartConfigElement` calculado a partir de `ProcessingProperties`:
   - `maxFileSize` = `maxFileSizeBytes` (10 485 760 por defecto);
-  - `maxRequestSize` = `maxFileSizeBytes + 1 048 576`, para dejar margen a las cabeceras del multipart.
+  - `maxRequestSize` = `maxFileSizeBytes + 1 048 576`, para dejar margen a las cabeceras del multipart;
+  - `fileSizeThreshold` = `maxFileSizeBytes` (confirmado por el usuario). Con el valor por defecto (0), Tomcat
+    escribe cada parte subida en un fichero temporal, es decir, el PDF del cliente tocaría el disco. Con el umbral
+    igual al máximo, la parte se queda siempre en memoria; el límite de 10 MiB por fichero ya acota ese uso, y la demo
+    es de un solo usuario.
 
   Al existir ese bean, la autoconfiguración de multipart de Spring Boot no crea la suya (se verifica en la tarea 1),
   así que solo hay un sitio que cambiar: `docintel.processing.max-file-size`.
@@ -502,6 +510,7 @@ fichero, la clave ni trazas. El controlador no añade logs.
 
 ## Pendientes para cambios futuros
 
+- 404/405/406 con formato y textos propios (es/en): se añadirán en el cambio de internacionalización.
 - Persistir el resultado y exponer `GET /api/documents/{id}`.
 - Confianza en la clasificación, si la evaluación demuestra que aporta.
 - Límite de concurrencia y procesamiento asíncrono.

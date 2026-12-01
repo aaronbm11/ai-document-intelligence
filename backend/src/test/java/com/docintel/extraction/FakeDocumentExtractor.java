@@ -9,9 +9,10 @@ import tools.jackson.databind.JsonNode;
 
 /**
  * Extractor falso para tests: en lugar de llamar a un LLM devuelve una salida bruta grabada, la pasa por el
- * normalizador real y registra cada invocación. No aporta metadatos de extracción. Creado con
- * {@link #failingWith(ExtractionFailedException)}, en lugar de devolver un resultado lanza la excepción dada, tras
- * registrar igualmente la invocación.
+ * normalizador real y registra cada invocación. Por defecto no aporta metadatos de extracción; con
+ * {@link #withMetadata(ExtractionMetadata)} los adjunta al resultado. Creado con
+ * {@link #failingWith(ExtractionFailedException)}, en lugar de devolver un resultado lanza la excepción dada (con los
+ * metadatos que traiga), tras registrar igualmente la invocación.
  */
 public final class FakeDocumentExtractor implements DocumentExtractor {
 
@@ -20,6 +21,7 @@ public final class FakeDocumentExtractor implements DocumentExtractor {
 
     private final JsonNode rawOutput;
     private final ExtractionFailedException failure;
+    private final ExtractionMetadata metadata;
     private final RawExtractionNormalizer normalizer = new RawExtractionNormalizer();
     private final List<Invocation> invocations = new ArrayList<>();
     private ExtractionResult lastResult;
@@ -29,8 +31,21 @@ public final class FakeDocumentExtractor implements DocumentExtractor {
     }
 
     private FakeDocumentExtractor(JsonNode rawOutput, ExtractionFailedException failure) {
+        this(rawOutput, failure, null);
+    }
+
+    private FakeDocumentExtractor(JsonNode rawOutput, ExtractionFailedException failure, ExtractionMetadata metadata) {
         this.rawOutput = rawOutput;
         this.failure = failure;
+        this.metadata = metadata;
+    }
+
+    /** Extractor nuevo con la misma salida bruta que adjunta los metadatos dados a cada resultado. */
+    public FakeDocumentExtractor withMetadata(ExtractionMetadata value) {
+        if (failure != null) {
+            throw new IllegalStateException("un extractor que falla lleva los metadatos en su excepción");
+        }
+        return new FakeDocumentExtractor(rawOutput, null, Objects.requireNonNull(value, "metadata"));
     }
 
     /** Extractor que, en cada invocación válida, la registra y lanza la excepción dada (la misma instancia). */
@@ -50,7 +65,8 @@ public final class FakeDocumentExtractor implements DocumentExtractor {
         if (failure != null) {
             throw failure;
         }
-        lastResult = normalizer.normalize(type, rawOutput);
+        ExtractionResult result = normalizer.normalize(type, rawOutput);
+        lastResult = metadata == null ? result : result.withMetadata(metadata);
         return lastResult;
     }
 
