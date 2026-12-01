@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Clasificación de un documento",
+  "type": "object",
+  "properties": {
+    "candidates": { "type": "array", "items": { "enum": ["INVOICE", "DELIVERY_NOTE", "UNSUPPORTED"] } },
+    "reason": { "type": "string" }
+  },
+  "required": ["candidates", "reason"],
+  "additionalProperties": false
+}

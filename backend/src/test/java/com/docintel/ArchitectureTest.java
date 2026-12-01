@@ -95,4 +95,46 @@ class ArchitectureTest {
                 .because("PDFBox es un detalle del módulo processing")
                 .check(productionClasses);
     }
+
+    // Spec: document-pipeline / Requirement: Independencia del módulo document / Scenario: Reglas de arquitectura de document
+    @Test
+    void ningunModuloDependeDeDocument() {
+        noClasses()
+                .that().resideInAnyPackage("com.docintel.processing..", "com.docintel.extraction..",
+                        "com.docintel.validation..", "com.docintel.review..", "com.docintel.evaluation..")
+                .should().dependOnClassesThat().resideInAPackage("com.docintel.document..")
+                .because("document es la capa superior que orquesta el flujo: nadie depende de él")
+                .check(productionClasses);
+    }
+
+    // Spec: document-pipeline / Requirement: Independencia del módulo document / Scenario: Reglas de arquitectura de document
+    @Test
+    void elNucleoDeDocumentNoDependeDeSpringJacksonNiDelSdk() {
+        noClasses()
+                .that().resideInAPackage("com.docintel.document")
+                .should().dependOnClassesThat().resideInAnyPackage("org.springframework..", "jakarta..",
+                        "tools.jackson..", "com.fasterxml.jackson..", "com.anthropic..")
+                .because("el pipeline es lógica de negocio testeable sin Spring")
+                .check(productionClasses);
+    }
+
+    // Spec: document-pipeline / Requirement: Independencia del módulo document / Scenario: Reglas de arquitectura de document
+    @Test
+    void soloDocumentApiUsaSpringWebYServlet() {
+        noClasses()
+                .that().resideOutsideOfPackage("com.docintel.document.api..")
+                .should().dependOnClassesThat().resideInAnyPackage("org.springframework.web..", "jakarta.servlet..")
+                .because("la API REST es el único punto de entrada web")
+                .check(productionClasses);
+    }
+
+    // Spec: document-pipeline / Requirement: Independencia del módulo document / Scenario: Reglas de arquitectura de document
+    @Test
+    void documentNoDependeDeLosAdaptadoresDeExtraction() {
+        noClasses()
+                .that().resideInAPackage("com.docintel.document..")
+                .should().dependOnClassesThat().resideInAPackage("com.docintel.extraction.adapter..")
+                .because("el pipeline solo conoce los puertos DocumentClassifier y DocumentExtractor")
+                .check(productionClasses);
+    }
 }

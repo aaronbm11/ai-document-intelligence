@@ -84,10 +84,10 @@ Un documento `UNSUPPORTED`, ambiguo o sin texto NO DEBE (MUST NOT) responder con
 - **Y** el último elemento de `processing.warnings` tiene `code` `"NO_TEXT_IN_DOCUMENT"` y `page` `null`
 
 ### Requirement: Errores como Problem Details
-Toda respuesta de error DEBE (MUST) tener `Content-Type` `application/problem+json` y un cuerpo RFC 9457 con `type`
-(`urn:docintel:problem:<slug>`, estable), `title` y `detail` fijos en español según la tabla de textos de la decisión
-9 del diseño, `status` e `instance` igual a la ruta. NO DEBE contener la clave, texto del documento, nombres de
-excepciones ni trazas. Una `MultipartException` DEBE dar 400.
+Las respuestas de error de los casos de la tabla de la decisión 9 del diseño (400, 413, 415, 422, 502/503/504 y
+500) DEBEN (MUST) tener `Content-Type` `application/problem+json` y un cuerpo RFC 9457 con `type`
+(`urn:docintel:problem:<slug>`), `title` y `detail` fijos de esa tabla, `status` e `instance` igual a la ruta. NO
+DEBEN contener la clave, texto del documento, nombres de excepciones ni trazas. Una `MultipartException` DEBE dar 400.
 
 #### Scenario: Falta la parte file
 - **DADO** (GIVEN) la API de prueba
@@ -107,13 +107,14 @@ excepciones ni trazas. Una `MultipartException` DEBE dar 400.
 
 ### Requirement: Fichero demasiado grande
 El límite de multipart DEBE (MUST) derivarse de `docintel.processing.max-file-size`: el tamaño máximo del fichero es
-ese valor y el de la petición es ese valor más 1 048 576 bytes. Superar el límite, o un rechazo `TOO_LARGE` del
-procesado, DEBE responder 413 con `type` `urn:docintel:problem:file-too-large` y `code` `TOO_LARGE`.
+ese valor y el de la petición es ese valor más 1 048 576 bytes. El umbral de escritura a disco (`fileSizeThreshold`)
+DEBE ser igual al tamaño máximo del fichero, para que la parte subida no se escriba en un temporal. Superar el límite,
+o un rechazo `TOO_LARGE`, DEBE responder 413 `file-too-large` con `code` `TOO_LARGE`.
 
 #### Scenario: Límites por defecto alineados
 - **DADO** (GIVEN) el contexto de Spring con la configuración por defecto
 - **CUANDO** (WHEN) se consulta el bean `MultipartConfigElement`
-- **ENTONCES** (THEN) `maxFileSize` es 10 485 760 y `maxRequestSize` es 11 534 336
+- **ENTONCES** (THEN) `maxFileSize` es 10 485 760, `maxRequestSize` es 11 534 336 y `fileSizeThreshold` es 10 485 760 (igual que `maxFileSize`)
 
 #### Scenario: Un byte por encima del límite en el servidor real
 - **DADO** (GIVEN) la aplicación arrancada en un puerto aleatorio con `docintel.processing.max-file-size=1KB`

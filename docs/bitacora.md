@@ -531,6 +531,38 @@ estable**.
 
 **Resultado:** 33 requisitos, 97 escenarios y 20 tareas.
 
+## 2026-12-02 · Cambio 5: implementación, revisión y QA
+
+**Implementación:** 20 tareas y 680 tests.
+- **Spring Boot 4.2:** `spring-boot-starter-web` está obsoleto en favor de `spring-boot-starter-webmvc`, y las
+  anotaciones de test (`@WebMvcTest`…) se han movido a `org.springframework.boot.webmvc.test.autoconfigure`.
+- **Código compartido:** el código común del extractor se sacó a `ClaudeMessageCaller` para reutilizarlo en el
+  clasificador. Los tests del cambio 4 no cambiaron sus aserciones.
+- **Arranque real con curl:** solo escucha en `127.0.0.1`. Probados 422, 400, 415 y 503 (sin clave, sin red).
+
+**Revisión de código: APROBADA a la primera**, con dos huecos que decidió el usuario:
+1. **404/405/406 salían con el formato por defecto de Spring, en inglés**, aunque el requisito decía «toda
+   respuesta de error». Se precisó el requisito para que cubra solo los casos de la tabla. Esos tres códigos se
+   añadirán en el cambio de i18n.
+2. **El PDF pasaba por disco:** con `fileSizeThreshold=0`, Tomcat escribía la factura en un temporal. Se
+   añadió la tarea 9.4, que fija el umbral igual al tamaño máximo, así que el PDF se queda en memoria.
+
+**QA: OK.**
+- Tests: 681, y 682 con `-Pocr`.
+- Escenarios: los 97 del cambio tienen test (96 pasan y 1 se salta a propósito, la prueba real de extracción).
+  En regresión pasan 306 de 307.
+- **Primera llamada real al clasificador**, autorizada por el usuario: factura `F-2026/001` clasificada como
+  `[INVOICE]`.
+
+  | Modelo | Tokens de entrada | Tokens de salida | Latencia | Coste |
+  |---|---|---|---|---|
+  | `claude-haiku-5-5` | 1075 | 92 | 3,2 s | **0,00015 USD** |
+
+  La API aceptó el esquema de clasificación.
+- **Coste estimado de un documento completo:** 0,00015 $ de clasificación más unos 0,031 $ de extracción.
+  Clasificar con Haiku supone menos del 0,5 % del total.
+- **Jar real con curl:** 422, 400, 415, 413 y 503 correctos. No quedan temporales del multipart en disco.
+
 ## Pendiente de documentar
 
 - [x] Explicación de la interfaz `DocumentExtractor` y del patrón de adaptadores.

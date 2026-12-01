@@ -20,10 +20,12 @@ abstract class FakeApiTestSupport {
 
     protected final FakeAnthropicApi api = new FakeAnthropicApi();
     private final List<ClaudeDocumentExtractor> extractors = new ArrayList<>();
+    private final List<ClaudeDocumentClassifier> classifiers = new ArrayList<>();
 
     @AfterEach
     void closeFakeApi() {
         extractors.forEach(ClaudeDocumentExtractor::close);
+        classifiers.forEach(ClaudeDocumentClassifier::close);
         api.close();
     }
 
@@ -42,6 +44,27 @@ abstract class FakeApiTestSupport {
 
     protected ClaudeDocumentExtractor extractor(TestClaudeProperties properties, LongSupplier nanoTime) {
         return track(new ClaudeDocumentExtractor(properties.build(), nanoTime, ClaudeDocumentExtractor::createClient));
+    }
+
+    /** «El clasificador de prueba»: configuración por defecto con la clave de test y el servidor falso. */
+    protected ClaudeDocumentClassifier classifier() {
+        return classifier(testProperties(), ClaudeClassificationProperties.defaults());
+    }
+
+    protected ClaudeDocumentClassifier classifier(TestClaudeProperties properties,
+            ClaudeClassificationProperties classification) {
+        return trackClassifier(new ClaudeDocumentClassifier(properties.build(), classification));
+    }
+
+    protected ClaudeDocumentClassifier classifier(TestClaudeProperties properties,
+            ClaudeClassificationProperties classification, LongSupplier nanoTime) {
+        return trackClassifier(new ClaudeDocumentClassifier(properties.build(), classification, nanoTime,
+                ClaudeDocumentExtractor::createClient));
+    }
+
+    private ClaudeDocumentClassifier trackClassifier(ClaudeDocumentClassifier classifier) {
+        classifiers.add(classifier);
+        return classifier;
     }
 
     private ClaudeDocumentExtractor track(ClaudeDocumentExtractor extractor) {

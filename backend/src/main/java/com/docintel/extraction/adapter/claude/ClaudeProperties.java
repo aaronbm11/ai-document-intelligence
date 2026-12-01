@@ -103,16 +103,9 @@ public record ClaudeProperties(
     public ClaudeProperties {
         checkApiKey(apiKey);
         checkBaseUrl(baseUrl);
-        if (model == null || !MODEL_PATTERN.matcher(model).matches()) {
-            throw new IllegalArgumentException("model debe cumplir " + MODEL_PATTERN_TEXT + ": " + model);
-        }
-        if (maxTokens < MIN_MAX_TOKENS || maxTokens > MAX_MAX_TOKENS) {
-            throw new IllegalArgumentException(
-                    "maxTokens debe estar entre " + MIN_MAX_TOKENS + " y " + MAX_MAX_TOKENS + ": " + maxTokens);
-        }
-        if (effort == null) {
-            throw new IllegalArgumentException("effort debe ser low, medium o high: null");
-        }
+        checkModel(model);
+        checkMaxTokens(maxTokens);
+        checkEffort(effort);
         if (timeout == null || timeout.isNegative() || timeout.isZero() || timeout.compareTo(MAX_TIMEOUT) > 0) {
             throw new IllegalArgumentException("timeout debe ser mayor que 0 y como mucho 600 s: " + timeout);
         }
@@ -217,7 +210,30 @@ public record ClaudeProperties(
         }
     }
 
-    private static void checkPromptVersion(String version, String name) {
+    /** Límites de {@code model}, compartidos con la configuración de la clasificación. */
+    static void checkModel(String model) {
+        if (model == null || !MODEL_PATTERN.matcher(model).matches()) {
+            throw new IllegalArgumentException("model debe cumplir " + MODEL_PATTERN_TEXT + ": " + model);
+        }
+    }
+
+    /** Límites de {@code maxTokens}, compartidos con la configuración de la clasificación. */
+    static void checkMaxTokens(int maxTokens) {
+        if (maxTokens < MIN_MAX_TOKENS || maxTokens > MAX_MAX_TOKENS) {
+            throw new IllegalArgumentException(
+                    "maxTokens debe estar entre " + MIN_MAX_TOKENS + " y " + MAX_MAX_TOKENS + ": " + maxTokens);
+        }
+    }
+
+    /** {@code effort} obligatorio, compartido con la configuración de la clasificación. */
+    static void checkEffort(Effort effort) {
+        if (effort == null) {
+            throw new IllegalArgumentException("effort debe ser low, medium o high: null");
+        }
+    }
+
+    /** Formato de las versiones de prompt ({@code v1}, {@code v2}...), compartido con la clasificación. */
+    static void checkPromptVersion(String version, String name) {
         if (version == null || !PROMPT_VERSION_PATTERN.matcher(version).matches()) {
             throw new IllegalArgumentException(name + " debe cumplir ^v[1-9][0-9]*$: " + version);
         }

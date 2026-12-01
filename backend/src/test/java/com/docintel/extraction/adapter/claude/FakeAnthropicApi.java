@@ -25,34 +25,34 @@ import tools.jackson.databind.json.JsonMapper;
  * {@code 127.0.0.1}. Responde con las respuestas encoladas, en orden, y registra cada petición. Nunca llama a la API
  * real. Se cierra con {@link #close()} (en {@code @AfterEach}).
  */
-final class FakeAnthropicApi implements AutoCloseable {
+public final class FakeAnthropicApi implements AutoCloseable {
 
     /** Respuesta encolada: código, cabeceras, cuerpo y retardo antes de responder. */
-    record FakeResponse(int status, Map<String, String> headers, String body, Duration delay) {
+    public record FakeResponse(int status, Map<String, String> headers, String body, Duration delay) {
 
-        FakeResponse {
+        public FakeResponse {
             headers = Map.copyOf(headers);
             delay = delay == null ? Duration.ZERO : delay;
         }
 
-        static FakeResponse json(int status, String body) {
+        public static FakeResponse json(int status, String body) {
             return new FakeResponse(status, Map.of("Content-Type", "application/json"), body, Duration.ZERO);
         }
 
-        FakeResponse withDelay(Duration value) {
+        public FakeResponse withDelay(Duration value) {
             return new FakeResponse(status, headers, body, value);
         }
     }
 
     /** Petición recibida: método, ruta, cabeceras (nombres en minúsculas) y cuerpo. */
-    record RecordedRequest(String method, String path, Map<String, String> headers, String body) {
+    public record RecordedRequest(String method, String path, Map<String, String> headers, String body) {
 
         /** Cuerpo parseado con Jackson 3. */
-        JsonNode json() {
+        public JsonNode json() {
             return MAPPER.readTree(body);
         }
 
-        String header(String name) {
+        public String header(String name) {
             return headers.get(name.toLowerCase(Locale.ROOT));
         }
     }
@@ -64,7 +64,7 @@ final class FakeAnthropicApi implements AutoCloseable {
     private final ConcurrentLinkedQueue<FakeResponse> responses = new ConcurrentLinkedQueue<>();
     private final List<RecordedRequest> requests = Collections.synchronizedList(new ArrayList<>());
 
-    FakeAnthropicApi() {
+    public FakeAnthropicApi() {
         try {
             server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
         } catch (IOException e) {
@@ -76,27 +76,27 @@ final class FakeAnthropicApi implements AutoCloseable {
     }
 
     /** URL base del servidor ({@code http://127.0.0.1:<puerto>}). */
-    String baseUrl() {
+    public String baseUrl() {
         return "http://127.0.0.1:" + server.getAddress().getPort();
     }
 
-    FakeAnthropicApi enqueue(FakeResponse... values) {
+    public FakeAnthropicApi enqueue(FakeResponse... values) {
         responses.addAll(List.of(values));
         return this;
     }
 
-    List<RecordedRequest> requests() {
+    public List<RecordedRequest> requests() {
         synchronized (requests) {
             return List.copyOf(requests);
         }
     }
 
-    int requestCount() {
+    public int requestCount() {
         return requests.size();
     }
 
     /** Única petición recibida (falla si no hay exactamente una). */
-    RecordedRequest onlyRequest() {
+    public RecordedRequest onlyRequest() {
         List<RecordedRequest> received = requests();
         if (received.size() != 1) {
             throw new AssertionError("se esperaba 1 petición y hay " + received.size());
