@@ -1,0 +1,64 @@
+package com.docintel.document.api;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.docintel.document.DocumentPipeline;
+import com.docintel.processing.ProcessingProperties;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Bean;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import org.springframework.test.web.servlet.assertj.MvcTestResult;
+import tools.jackson.databind.JsonNode;
+
+/**
+ * «La API de prueba» con el procesado configurado con {@code max-file-size} de 1 024 bytes. MockMvc no aplica los
+ * límites de multipart, así que el fichero llega al procesado, que lo rechaza con {@code TOO_LARGE}.
+ */
+@WebMvcTest(DocumentController.class)
+class DocumentControllerTooLargeTest {
+
+    @TestConfiguration
+    static class SmallLimitConfiguration {
+
+        @Bean
+        PipelineFakes pipelineFakes() {
+            return new PipelineFakes();
+        }
+
+        @Bean
+        ProcessingProperties processingProperties() {
+            ProcessingProperties d = ProcessingProperties.defaults();
+            return new ProcessingProperties(1024, d.maxPages(), d.minNativeChars(), d.dpi(), d.maxImagePixels(),
+                    d.language(), d.tesseractPath(), d.timeout(), d.workDir());
+        }
+
+        @Bean
+        DocumentPipeline documentPipeline(PipelineFakes fakes, ProcessingProperties processing) {
+            return fakes.pipeline(processing);
+        }
+    }
+
+    @Autowired
+    private MockMvcTester mvc;
+
+    @Autowired
+    private PipelineFakes fakes;
+
+    // Spec: document-api / Requirement: Fichero demasiado grande / Scenario: Rechazo TOO_LARGE del procesado
+    @Test
+    void rechazoTooLargeDelProcesado() {
+        byte[] content = Arrays.copyOf("%PDF-".getBytes(StandardCharsets.US_ASCII), 1025);
+
+        MvcTestResult result = mvc.post().uri(DocumentControllerTest.URI_PATH).multipart()
+                .file(DocumentControllerTest.file(content, "grande.pdf")).exchange();
+
+        JsonNode problem = DocumentControllerTest.assertProblem(result, 413, "file-too-large");
+        assertThat(problem.get("code").stringValue()).isEqualTo("TOO_LARGE");
+        assertThat(fakes.classifier().invocationCount()).isZero();
+    }
+}
