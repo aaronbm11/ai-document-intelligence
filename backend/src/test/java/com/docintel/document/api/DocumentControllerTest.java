@@ -114,6 +114,34 @@ class DocumentControllerTest {
         return problem;
     }
 
+    /** Como {@link #assertProblem}, con los textos de {@code messages_en.properties}. */
+    static JsonNode assertProblemEn(MvcTestResult result, int status, String slug, String instance) {
+        assertThat(result.getResponse().getStatus()).isEqualTo(status);
+        assertThat(MediaType.parseMediaType(result.getResponse().getContentType()))
+                .isEqualTo(MediaType.APPLICATION_PROBLEM_JSON);
+        JsonNode problem = json(result);
+        assertThat(problem.get("type").stringValue()).isEqualTo("urn:docintel:problem:" + slug);
+        assertThat(problem.get("status").intValue()).isEqualTo(status);
+        assertThat(problem.get("title").stringValue()).isEqualTo(ProblemTexts.en(slug).title());
+        assertThat(problem.get("detail").stringValue()).isEqualTo(ProblemTexts.en(slug).detail());
+        assertThat(problem.get("instance").stringValue()).isEqualTo(instance);
+        return problem;
+    }
+
+    private MvcTestResult sendInvoiceIn(String acceptLanguage) {
+        return mvc.post().uri(URI_PATH).multipart().file(file(PipelineFixtures.invoicePdf(), "factura.pdf"))
+                .header("Accept-Language", acceptLanguage).exchange();
+    }
+
+    private MvcTestResult sendJson(String acceptLanguage) {
+        var request = mvc.post().uri(URI_PATH).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"file\": \"factura.pdf\"}");
+        if (acceptLanguage != null) {
+            request.header("Accept-Language", acceptLanguage);
+        }
+        return request.exchange();
+    }
+
     private static ExtractionFailedException failure(ExtractionFailureReason reason, String message) {
         return new ExtractionFailedException(reason, message, null);
     }
@@ -331,19 +359,24 @@ class DocumentControllerTest {
                 new org.springframework.context.support.StaticMessageSource() {
                     {
                         ProblemTexts.BY_SLUG.forEach((slug, texts) -> {
-                            addMessage("problem." + slug + ".title", DocumentApiExceptionHandler.LOCALE,
-                                    texts.title());
-                            addMessage("problem." + slug + ".detail", DocumentApiExceptionHandler.LOCALE,
-                                    texts.detail());
+                            addMessage("problem." + slug + ".title", java.util.Locale.of("es"), texts.title());
+                            addMessage("problem." + slug + ".detail", java.util.Locale.of("es"), texts.detail());
                         });
                     }
                 });
         org.springframework.mock.web.MockHttpServletRequest request =
                 new org.springframework.mock.web.MockHttpServletRequest("POST", URI_PATH);
 
-        var response = handler.handleMultipart(
-                new org.springframework.web.multipart.MultipartException("boundary roto"),
-                new org.springframework.web.context.request.ServletWebRequest(request));
+        // Sin DispatcherServlet, el idioma de la petición se fija a mano (el advice lo lee de LocaleContextHolder).
+        org.springframework.context.i18n.LocaleContextHolder.setLocale(java.util.Locale.of("es"));
+        org.springframework.http.ResponseEntity<org.springframework.http.ProblemDetail> response;
+        try {
+            response = handler.handleMultipart(
+                    new org.springframework.web.multipart.MultipartException("boundary roto"),
+                    new org.springframework.web.context.request.ServletWebRequest(request));
+        } finally {
+            org.springframework.context.i18n.LocaleContextHolder.resetLocaleContext();
+        }
 
         assertThat(response.getStatusCode().value()).isEqualTo(400);
         assertThat(response.getBody().getType().toString()).isEqualTo("urn:docintel:problem:invalid-request");
@@ -461,5 +494,473 @@ class DocumentControllerTest {
         assertThat(keys).containsExactlyInAnyOrder("type", "title", "status", "detail", "instance");
         assertThat(body(result)).doesNotContain("IllegalStateException", "F-2026/001", "at com.docintel");
         assertThat(output.getAll()).contains("IllegalStateException").doesNotContain("F-2026/001", "\tat ");
+    }
+
+    // --- Idioma de la respuesta (add-api-i18n) ---
+
+    // Spec: document-api / Requirement: Idioma de la respuesta / Scenario: Sin cabecera, los textos siguen en español
+    @Test
+    void sinCabeceraLosTextosSiguenEnEspanol() {
+        for (String acceptLanguage : new String[] {null, "fr"}) {
+            MvcTestResult result = sendJson(acceptLanguage);
+
+            assertThat(result.getResponse().getStatus()).as(acceptLanguage).isEqualTo(415);
+            assertThat(json(result).get("title").stringValue()).as(acceptLanguage)
+                    .isEqualTo("Tipo de contenido no admitido");
+        }
+    }
+
+    // Spec: document-api / Requirement: Idioma de la respuesta / Scenario: Cabecera mal formada en la API
+    @Test
+    void cabeceraMalFormadaEnLaApi() {
+        MvcTestResult result = sendJson("en;q=abc");
+
+        assertThat(result.getResponse().getStatus()).isEqualTo(415);
+        assertThat(json(result).get("title").stringValue()).isEqualTo("Tipo de contenido no admitido");
+    }
+
+    // Spec: document-api / Requirement: Problem Details en inglés / Scenario: Errores de la petición en inglés
+    @Test
+    void erroresDeLaPeticionEnIngles() {
+        MvcTestResult missingPart = mvc.post().uri(URI_PATH).multipart()
+                .file(new MockMultipartFile("documento", "factura.pdf", "application/pdf",
+                        PipelineFixtures.invoicePdf()))
+                .header("Accept-Language", "en").exchange();
+        MvcTestResult notMultipart = sendJson("en");
+
+        JsonNode first = assertProblemEn(missingPart, 400, "invalid-request", URI_PATH);
+        assertThat(first.get("title").stringValue()).isEqualTo("Invalid request");
+        assertThat(first.get("detail").stringValue())
+                .isEqualTo("The request must be multipart/form-data with the PDF file in the 'file' part.");
+        JsonNode second = assertProblemEn(notMultipart, 415, "unsupported-media-type", URI_PATH);
+        assertThat(second.get("title").stringValue()).isEqualTo("Unsupported content type");
+        assertThat(second.get("detail").stringValue()).isEqualTo("The request must be sent as multipart/form-data.");
+        assertThat(fakes.classifier().invocationCount()).isZero();
+    }
+
+    // Spec: document-api / Requirement: Problem Details en inglés / Scenario: PDF ilegible en inglés
+    @Test
+    void pdfIlegibleEnIngles() {
+        byte[] unreadable = Arrays.copyOf("%PDF-1.7\n".getBytes(StandardCharsets.US_ASCII), 9 + 1000);
+
+        MvcTestResult result = mvc.post().uri(URI_PATH).multipart().file(file(unreadable, "factura.pdf"))
+                .header("Accept-Language", "en").exchange();
+
+        JsonNode problem = assertProblemEn(result, 422, "file-unreadable", URI_PATH);
+        assertThat(problem.get("code").stringValue()).isEqualTo("UNREADABLE");
+        assertThat(problem.get("title").stringValue()).isEqualTo("Unreadable PDF");
+        assertThat(problem.get("detail").stringValue()).isEqualTo("The PDF is damaged or cannot be read.");
+        assertThat(body(result)).doesNotContain("Exception");
+        assertThat(fakes.classifier().invocationCount()).isZero();
+    }
+
+    // Spec: document-api / Requirement: Problem Details en inglés / Scenario: Fallos del LLM en inglés
+    @Test
+    void fallosDelLlmEnIngles() {
+        String providerMessage = "La API de Anthropic respondió HTTP 429";
+        Object[][] cases = {
+                {ExtractionFailureReason.REFUSED, 502, "llm-refused", "The LLM refused the document",
+                        "The model refused to process the document.", null},
+                {ExtractionFailureReason.RATE_LIMITED, 503, "llm-rate-limited", "LLM provider rate limit",
+                        "The LLM provider has reached its request limit. Try again later.", "30"},
+                {ExtractionFailureReason.TIMEOUT, 504, "llm-timeout", "LLM provider timeout",
+                        "The LLM provider did not respond in time. Try again later.", "30"}};
+
+        for (Object[] testCase : cases) {
+            ExtractionFailureReason reason = (ExtractionFailureReason) testCase[0];
+            fakes.classifier(FakeDocumentClassifier.failingWith(failure(reason, providerMessage)));
+            MvcTestResult spanish = sendInvoice();
+            fakes.classifier(FakeDocumentClassifier.failingWith(failure(reason, providerMessage)));
+
+            MvcTestResult result = sendInvoiceIn("en");
+
+            JsonNode problem = assertProblemEn(result, (int) testCase[1], (String) testCase[2], URI_PATH);
+            assertThat(problem.get("title").stringValue()).isEqualTo(testCase[3]);
+            assertThat(problem.get("detail").stringValue()).isEqualTo(testCase[4]);
+            assertThat(result.getResponse().getHeader("Retry-After")).as(reason.name()).isEqualTo(testCase[5]);
+            assertThat(problem.get("stage").stringValue()).isEqualTo("CLASSIFICATION");
+            assertThat(problem.get("reason").stringValue()).isEqualTo(reason.name());
+            assertThat(problem.get("retryable").booleanValue())
+                    .isEqualTo(json(spanish).get("retryable").booleanValue())
+                    .isEqualTo(reason.retryable());
+            assertThat(body(result)).doesNotContain("Anthropic");
+        }
+    }
+
+    // Spec: document-api / Requirement: Problem Details en inglés / Scenario: Error interno en inglés
+    @Test
+    void errorInternoEnIngles() {
+        fakes.classifier(FakeDocumentClassifier.throwing(new IllegalStateException("fallo interno con F-2026/001")));
+
+        MvcTestResult result = sendInvoiceIn("en");
+
+        JsonNode problem = assertProblemEn(result, 500, "internal-error", URI_PATH);
+        assertThat(problem.get("title").stringValue()).isEqualTo("Internal error");
+        assertThat(problem.get("detail").stringValue()).isEqualTo("Internal error while processing the document");
+        assertThat(new TreeSet<>(problem.propertyNames()))
+                .containsExactlyInAnyOrder("type", "title", "status", "detail", "instance");
+    }
+
+    // Spec: document-api / Requirement: Contenido que no se traduce / Scenario: Extensiones de los errores sin traducir
+    @Test
+    void extensionesDeLosErroresSinTraducir() {
+        byte[] encrypted = TestPdfs.builder().nativePage("FACTURA").buildEncrypted("secreta", "propietario");
+
+        MvcTestResult result = mvc.post().uri(URI_PATH).multipart().file(file(encrypted, "factura.pdf"))
+                .header("Accept-Language", "en").exchange();
+
+        JsonNode problem = assertProblemEn(result, 422, "file-encrypted", URI_PATH);
+        assertThat(problem.get("code").stringValue()).isEqualTo("ENCRYPTED");
+        assertThat(problem.get("title").stringValue()).isEqualTo("Password-protected PDF");
+        assertThat(problem.get("detail").stringValue()).isEqualTo("The PDF requires a password to be opened.");
+    }
+
+    // Spec: document-api / Requirement: Registro en un único idioma / Scenario: Error interno pedido en inglés
+    @Test
+    @ExtendWith(OutputCaptureExtension.class)
+    void errorInternoPedidoEnIngles(CapturedOutput output) {
+        fakes.classifier(FakeDocumentClassifier.throwing(new IllegalStateException("fallo interno con F-2026/001")));
+
+        MvcTestResult result = sendInvoiceIn("en");
+
+        assertThat(json(result).get("detail").stringValue()).isEqualTo("Internal error while processing the document");
+        assertThat(output.getAll()).contains("Error interno al procesar la petición: java.lang.IllegalStateException")
+                .doesNotContain("Internal error");
+    }
+
+    // --- Cabeceras de idioma ---
+
+    // Spec: document-api / Requirement: Cabeceras de idioma / Scenario: Respuesta 200 en inglés
+    @Test
+    void respuesta200EnIngles() {
+        MvcTestResult result = sendInvoiceIn("en-US,en;q=0.9");
+
+        assertThat(result.getResponse().getStatus()).isEqualTo(200);
+        assertThat(result.getResponse().getHeader("Content-Language")).isEqualTo("en");
+        assertThat(result.getResponse().getHeaders("Vary")).contains("Accept-Language");
+    }
+
+    // Spec: document-api / Requirement: Cabeceras de idioma / Scenario: Error sin cabecera
+    @Test
+    void errorSinCabecera() {
+        MvcTestResult result = sendJson(null);
+
+        assertThat(result.getResponse().getStatus()).isEqualTo(415);
+        assertThat(result.getResponse().getHeader("Content-Language")).isEqualTo("es");
+        assertThat(result.getResponse().getHeaders("Vary")).contains("Accept-Language");
+    }
+
+    // --- 404, 405 y 406 ---
+
+    private MvcTestResult get(String path, String acceptLanguage) {
+        var request = mvc.get().uri(path);
+        if (acceptLanguage != null) {
+            request.header("Accept-Language", acceptLanguage);
+        }
+        return request.exchange();
+    }
+
+    private MvcTestResult sendInvoiceAcceptingXml(String acceptLanguage) {
+        var request = mvc.post().uri(URI_PATH).multipart().file(file(PipelineFixtures.invoicePdf(), "factura.pdf"))
+                .accept(MediaType.APPLICATION_XML);
+        if (acceptLanguage != null) {
+            request.header("Accept-Language", acceptLanguage);
+        }
+        return request.exchange();
+    }
+
+    private static JsonNode assertSpanishProblem(MvcTestResult result, int status, String slug, String instance) {
+        assertThat(result.getResponse().getStatus()).isEqualTo(status);
+        assertThat(MediaType.parseMediaType(result.getResponse().getContentType()))
+                .isEqualTo(MediaType.APPLICATION_PROBLEM_JSON);
+        JsonNode problem = json(result);
+        assertThat(problem.get("type").stringValue()).isEqualTo("urn:docintel:problem:" + slug);
+        assertThat(problem.get("status").intValue()).isEqualTo(status);
+        assertThat(problem.get("title").stringValue()).isEqualTo(ProblemTexts.of(slug).title());
+        assertThat(problem.get("detail").stringValue()).isEqualTo(ProblemTexts.of(slug).detail());
+        assertThat(problem.get("instance").stringValue()).isEqualTo(instance);
+        return problem;
+    }
+
+    // Spec: document-api / Requirement: Errores como Problem Details / Scenario: Ruta inexistente
+    @Test
+    void rutaInexistente() {
+        MvcTestResult result = get("/api/inexistente", null);
+
+        JsonNode problem = assertSpanishProblem(result, 404, "not-found", "/api/inexistente");
+        assertThat(problem.get("title").stringValue()).isEqualTo("Recurso no encontrado");
+        assertThat(problem.get("detail").stringValue()).isEqualTo("La ruta solicitada no existe.");
+        assertThat(new TreeSet<>(problem.propertyNames()))
+                .containsExactlyInAnyOrder("type", "title", "status", "detail", "instance");
+    }
+
+    // Spec: document-api / Requirement: Errores como Problem Details / Scenario: Método no permitido
+    @Test
+    void metodoNoPermitido() {
+        MvcTestResult result = get(URI_PATH, null);
+
+        JsonNode problem = assertSpanishProblem(result, 405, "method-not-allowed", URI_PATH);
+        assertThat(problem.get("title").stringValue()).isEqualTo("Método no permitido");
+        assertThat(problem.get("detail").stringValue()).isEqualTo("El método HTTP no está permitido en esta ruta.");
+        assertThat(result.getResponse().getHeader("Allow")).isEqualTo("POST");
+    }
+
+    // Spec: document-api / Requirement: Errores como Problem Details / Scenario: Formato de respuesta no admitido sin llamar al LLM
+    @Test
+    void formatoDeRespuestaNoAdmitidoSinLlamarAlLlm() {
+        MvcTestResult result = sendInvoiceAcceptingXml(null);
+
+        JsonNode problem = assertSpanishProblem(result, 406, "not-acceptable", URI_PATH);
+        assertThat(problem.get("title").stringValue()).isEqualTo("Formato de respuesta no admitido");
+        assertThat(problem.get("detail").stringValue()).isEqualTo("La API solo puede responder con application/json.");
+        assertThat(fakes.classifier().invocationCount()).isZero();
+        assertThat(fakes.extractor().invocationCount()).isZero();
+    }
+
+    // Spec: document-api / Requirement: Errores como Problem Details / Scenario: Ningún error sale con el formato por defecto de Spring
+    @Test
+    void ningunErrorSaleConElFormatoPorDefectoDeSpring() {
+        for (MvcTestResult result : List.of(get("/api/inexistente", null), get(URI_PATH, null),
+                sendInvoiceAcceptingXml(null))) {
+            String body = body(result);
+
+            assertThat(json(result).get("type").stringValue()).isNotEqualTo("about:blank");
+            assertThat(body).doesNotContain("about:blank", "Not Found", "Method Not Allowed", "Not Acceptable",
+                    "NoResourceFoundException", "HttpRequestMethodNotSupportedException");
+        }
+    }
+
+    // Spec: document-api / Requirement: Problem Details en inglés / Scenario: 404, 405 y 406 en inglés
+    @Test
+    void errores404405Y406EnIngles() {
+        MvcTestResult notFound = get("/api/inexistente", "en");
+        MvcTestResult notAllowed = get(URI_PATH, "en");
+        MvcTestResult notAcceptable = sendInvoiceAcceptingXml("en");
+
+        JsonNode first = assertProblemEn(notFound, 404, "not-found", "/api/inexistente");
+        assertThat(first.get("title").stringValue()).isEqualTo("Resource not found");
+        assertThat(first.get("detail").stringValue()).isEqualTo("The requested path does not exist.");
+        JsonNode second = assertProblemEn(notAllowed, 405, "method-not-allowed", URI_PATH);
+        assertThat(second.get("title").stringValue()).isEqualTo("Method not allowed");
+        assertThat(second.get("detail").stringValue()).isEqualTo("The HTTP method is not allowed on this path.");
+        assertThat(notAllowed.getResponse().getHeader("Allow")).isEqualTo("POST");
+        JsonNode third = assertProblemEn(notAcceptable, 406, "not-acceptable", URI_PATH);
+        assertThat(third.get("title").stringValue()).isEqualTo("Response format not acceptable");
+        assertThat(third.get("detail").stringValue()).isEqualTo("The API can only respond with application/json.");
+        assertThat(fakes.classifier().invocationCount()).isZero();
+
+        List<MvcTestResult> spanish = List.of(get("/api/inexistente", null), get(URI_PATH, null),
+                sendInvoiceAcceptingXml(null));
+        List<MvcTestResult> english = List.of(notFound, notAllowed, notAcceptable);
+        for (int i = 0; i < english.size(); i++) {
+            assertThat(json(english.get(i)).get("type")).isEqualTo(json(spanish.get(i)).get("type"));
+            assertThat(json(english.get(i)).get("instance")).isEqualTo(json(spanish.get(i)).get("instance"));
+            assertThat(english.get(i).getResponse().getHeader("Content-Language")).isEqualTo("en");
+        }
+    }
+
+    // Spec: document-api / Requirement: Cabeceras de idioma / Scenario: Idioma no admitido
+    @Test
+    void idiomaNoAdmitido() {
+        MvcTestResult result = get("/api/inexistente", "fr-FR");
+
+        assertThat(result.getResponse().getStatus()).isEqualTo(404);
+        assertThat(result.getResponse().getHeader("Content-Language")).isEqualTo("es");
+        assertThat(json(result).get("title").stringValue()).isEqualTo("Recurso no encontrado");
+    }
+
+    // Spec: document-api / Requirement: Errores como Problem Details
+    @Test
+    void noHandlerFoundExceptionDa404() {
+        DocumentApiExceptionHandler handler = new DocumentApiExceptionHandler(
+                new org.springframework.context.support.StaticMessageSource() {
+                    {
+                        addMessage("problem.not-found.title", java.util.Locale.of("es"), "Recurso no encontrado");
+                        addMessage("problem.not-found.detail", java.util.Locale.of("es"),
+                                "La ruta solicitada no existe.");
+                    }
+                });
+        org.springframework.mock.web.MockHttpServletRequest request =
+                new org.springframework.mock.web.MockHttpServletRequest("GET", "/api/inexistente");
+        org.springframework.context.i18n.LocaleContextHolder.setLocale(java.util.Locale.of("es"));
+        org.springframework.http.ResponseEntity<Object> response;
+        try {
+            response = handler.handleNoHandlerFoundException(
+                    new org.springframework.web.servlet.NoHandlerFoundException("GET", "/api/inexistente",
+                            new org.springframework.http.HttpHeaders()),
+                    new org.springframework.http.HttpHeaders(), org.springframework.http.HttpStatus.NOT_FOUND,
+                    new org.springframework.web.context.request.ServletWebRequest(request));
+        } finally {
+            org.springframework.context.i18n.LocaleContextHolder.resetLocaleContext();
+        }
+
+        assertThat(response.getStatusCode().value()).isEqualTo(404);
+        assertThat(response.getHeaders().getContentType()).isEqualTo(MediaType.APPLICATION_PROBLEM_JSON);
+        var problem = (org.springframework.http.ProblemDetail) response.getBody();
+        assertThat(problem.getType().toString()).isEqualTo("urn:docintel:problem:not-found");
+        assertThat(problem.getTitle()).isEqualTo("Recurso no encontrado");
+        assertThat(problem.getInstance().toString()).isEqualTo("/api/inexistente");
+    }
+
+    // --- Mensajes de hallazgos en el idioma de la respuesta ---
+
+    private static JsonNode findingAt(JsonNode body, String code, String path) {
+        List<JsonNode> findings = body.at("/validation/findings").valueStream()
+                .filter(f -> f.get("code").stringValue().equals(code) && f.get("path").stringValue().equals(path))
+                .toList();
+        assertThat(findings).as(code + " en " + path).hasSize(1);
+        return findings.getFirst();
+    }
+
+    // Spec: document-api / Requirement: Mensajes de hallazgos y avisos en el idioma de la respuesta / Scenario: Hallazgo con argumentos en los dos idiomas
+    @Test
+    void hallazgoConArgumentosEnLosDosIdiomas() {
+        ObjectNode raw = RawFixtures.load(RawFixtures.INVOICE_F_2026_001);
+        RawFixtures.set(raw, "total", "180,00", 1, "TOTAL 181,50");
+        fakes.extractor(new FakeDocumentExtractor(raw));
+
+        JsonNode spanish = json(sendInvoice());
+        JsonNode english = json(sendInvoiceIn("en"));
+
+        assertThat(findingAt(spanish, "TOTAL_INCOHERENTE", "total").get("message").stringValue())
+                .isEqualTo("El total (180.00) no coincide con base + IVA − IRPF (181.50).");
+        assertThat(findingAt(english, "TOTAL_INCOHERENTE", "total").get("message").stringValue())
+                .isEqualTo("The total (180.00) does not match base + VAT − withholding (181.50).");
+    }
+
+    // Spec: document-api / Requirement: Mensajes de hallazgos y avisos en el idioma de la respuesta / Scenario: Argumento con comillas simples y llaves
+    @Test
+    void argumentoConComillasSimplesYLlaves() {
+        ObjectNode raw = RawFixtures.load(RawFixtures.INVOICE_F_2026_001);
+        RawFixtures.set(raw, "total", "12'5 {0}", 1, "TOTAL 181,50");
+        fakes.extractor(new FakeDocumentExtractor(raw));
+
+        JsonNode body = json(sendInvoiceIn("en"));
+
+        assertThat(findingAt(body, "FORMATO_INVALIDO", "total").get("message").stringValue())
+                .isEqualTo("Value with an invalid format: \"12'5 {0}\".");
+    }
+
+    // Spec: document-api / Requirement: Mensajes de hallazgos y avisos en el idioma de la respuesta / Scenario: Hallazgo sin argumentos
+    @Test
+    void hallazgoSinArgumentos() {
+        ObjectNode raw = RawFixtures.load(RawFixtures.INVOICE_F_2026_001);
+        RawFixtures.set(raw, "number", null, null, null);
+        fakes.extractor(new FakeDocumentExtractor(raw));
+
+        JsonNode body = json(sendInvoiceIn("en"));
+
+        assertThat(findingAt(body, "CAMPO_OBLIGATORIO_AUSENTE", "number").get("message").stringValue())
+                .isEqualTo("The required field is missing.");
+    }
+
+    // --- Mensajes de avisos en el idioma de la respuesta ---
+
+    /** Factura de 2 páginas: la 1 con las líneas de la factura y la 2 escaneada. */
+    private static byte[] invoiceWithScannedSecondPage() {
+        return TestPdfs.builder()
+                .nativePage(PipelineFixtures.fixtureText(RawFixtures.INVOICE_F_2026_001))
+                .scannedPage("TOTAL 181,50")
+                .build();
+    }
+
+    private MvcTestResult sendIn(byte[] pdf, String fileName, String acceptLanguage) {
+        var request = mvc.post().uri(URI_PATH).multipart().file(file(pdf, fileName));
+        if (acceptLanguage != null) {
+            request.header("Accept-Language", acceptLanguage);
+        }
+        return request.exchange();
+    }
+
+    // Spec: document-api / Requirement: Mensajes de hallazgos y avisos en el idioma de la respuesta / Scenario: Aviso con página sin el detalle del OCR
+    @Test
+    void avisoConPaginaSinElDetalleDelOcr() {
+        fakes.ocr(new com.docintel.processing.FakeOcrEngine()
+                .byDefault(com.docintel.processing.OcrResult.unavailable("tesseract no encontrado")));
+        byte[] pdf = invoiceWithScannedSecondPage();
+
+        MvcTestResult spanish = sendIn(pdf, "factura.pdf", null);
+        MvcTestResult english = sendIn(pdf, "factura.pdf", "en");
+
+        assertThat(json(spanish).at("/processing/warnings")).isEqualTo(MAPPER.readTree(
+                "[{\"code\": \"OCR_UNAVAILABLE\", \"page\": 2, \"message\": \"OCR no disponible en la página 2.\"}]"));
+        assertThat(json(english).at("/processing/warnings")).isEqualTo(MAPPER.readTree(
+                "[{\"code\": \"OCR_UNAVAILABLE\", \"page\": 2, \"message\": \"OCR is not available on page 2.\"}]"));
+        assertThat(body(spanish)).doesNotContain("tesseract no encontrado");
+        assertThat(body(english)).doesNotContain("tesseract no encontrado");
+    }
+
+    // Spec: document-api / Requirement: Mensajes de hallazgos y avisos en el idioma de la respuesta / Scenario: Detalle del OCR solo en el log
+    @Test
+    @ExtendWith(OutputCaptureExtension.class)
+    void detalleDelOcrSoloEnElLog(CapturedOutput output) {
+        fakes.ocr(new com.docintel.processing.FakeOcrEngine()
+                .byDefault(com.docintel.processing.OcrResult.unavailable("tesseract no encontrado")));
+
+        MvcTestResult result = sendIn(invoiceWithScannedSecondPage(), "factura-cliente-secreto.pdf", "en");
+
+        assertThat(result.getResponse().getStatus()).isEqualTo(200);
+        assertThat(body(result)).doesNotContain("tesseract no encontrado");
+        assertThat(output.getAll()).contains("tesseract no encontrado", "OCR_UNAVAILABLE")
+                .doesNotContain("factura-cliente-secreto");
+    }
+
+    // --- Contenido que no se traduce y registro en un único idioma ---
+
+    /** Quita {@code processing.durationMillis} y la clave {@code message} de hallazgos y avisos. */
+    private static ObjectNode withoutMessages(MvcTestResult result) {
+        ObjectNode body = (ObjectNode) json(result);
+        ((ObjectNode) body.get("processing")).remove("durationMillis");
+        body.at("/validation/findings").forEach(finding -> ((ObjectNode) finding).remove("message"));
+        body.at("/processing/warnings").forEach(warning -> ((ObjectNode) warning).remove("message"));
+        return body;
+    }
+
+    // Spec: document-api / Requirement: Contenido que no se traduce / Scenario: Mismo cuerpo salvo los mensajes
+    @Test
+    void mismoCuerpoSalvoLosMensajes() throws Exception {
+        ObjectNode raw = RawFixtures.load(RawFixtures.INVOICE_F_2026_001);
+        RawFixtures.set(raw, "total", "180,00", 1, "TOTAL 181,50");
+        fakes.extractor(new FakeDocumentExtractor(raw));
+        byte[] pdf = invoiceWithScannedSecondPage();
+
+        MvcTestResult spanish = sendIn(pdf, "factura.pdf", null);
+        MvcTestResult english = sendIn(pdf, "factura.pdf", "en");
+
+        assertThat(json(english).at("/processing/warnings/0/code").stringValue()).isEqualTo("OCR_UNAVAILABLE");
+        JSONAssert.assertEquals(MAPPER.writeValueAsString(withoutMessages(spanish)),
+                MAPPER.writeValueAsString(withoutMessages(english)), JSONCompareMode.STRICT);
+        JsonNode body = json(english);
+        assertThat(body.at("/classification/reason").stringValue()).isEqualTo("Contiene 'FACTURA Nº F-2026/001'");
+        assertThat(body.at("/validation/findings/0/code").stringValue()).isEqualTo("TOTAL_INCOHERENTE");
+        assertThat(body.at("/validation/findings/0/path").stringValue()).isEqualTo("total");
+        assertThat(body.at("/extraction/fields/total"))
+                .isEqualTo(MAPPER.readTree("{\"value\": \"180.00\", \"page\": 1, \"quote\": \"TOTAL 181,50\"}"));
+    }
+
+    // Spec: document-api / Requirement: Contenido que no se traduce / Scenario: Motivo de un documento no soportado
+    @Test
+    void motivoDeUnDocumentoNoSoportado() {
+        String reason = "Contrato de arrendamiento, no es factura ni albarán";
+        fakes.classifier(FakeDocumentClassifier.returning(List.of(DocumentType.UNSUPPORTED), reason));
+
+        MvcTestResult result = sendIn(TestPdfs.nativeText("CONTRATO DE ARRENDAMIENTO DE LOCAL"), "contrato.pdf", "en");
+
+        assertThat(result.getResponse().getStatus()).isEqualTo(200);
+        JsonNode body = json(result);
+        assertThat(body.get("status").stringValue()).isEqualTo("UNSUPPORTED");
+        assertThat(body.get("outcome").stringValue()).isEqualTo("UNSUPPORTED");
+        assertThat(body.get("classification")).isEqualTo(MAPPER.readTree(
+                "{\"candidates\": [\"UNSUPPORTED\"], \"reason\": \"" + reason + "\"}"));
+    }
+
+    // Spec: document-api / Requirement: Registro en un único idioma / Scenario: Documento procesado pedido en inglés
+    @Test
+    @ExtendWith(OutputCaptureExtension.class)
+    void documentoProcesadoPedidoEnIngles(CapturedOutput output) {
+        MvcTestResult result = sendInvoiceIn("en");
+
+        assertThat(result.getResponse().getStatus()).isEqualTo(200);
+        assertThat(output.getAll()).contains("Documento procesado: resultado=EXTRACTED, estado=VALID");
     }
 }

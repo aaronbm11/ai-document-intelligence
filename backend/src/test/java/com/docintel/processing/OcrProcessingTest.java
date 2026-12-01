@@ -9,8 +9,11 @@ import java.util.List;
 import java.util.Map;
 import org.assertj.core.data.Offset;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 
 /** OCR de las páginas sin texto útil con un motor de OCR falso. */
 class OcrProcessingTest {
@@ -254,6 +257,145 @@ class OcrProcessingTest {
 
         assertThat(metadata.ocrPages()).isEqualTo(List.of());
         assertThat(metadata.fileName()).isNull();
+    }
+
+    // --- Argumentos de los avisos (add-api-i18n) ---
+
+    // Spec: pdf-text-extraction / Requirement: Argumentos de los avisos / Scenario: Aviso de OCR con su página
+    @Test
+    void avisoDeOcrConSuPagina() {
+        ocr.result(2, OcrResult.unavailable("tesseract no encontrado"));
+
+        ProcessedDocument document = processed(extractor.process(TestPdfs.threePagesWithScannedSecond(), "f.pdf"));
+
+        assertThat(document.warnings()).singleElement().satisfies(warning -> {
+            assertThat(warning.code()).isEqualTo(WarningCode.OCR_UNAVAILABLE);
+            assertThat(warning.page()).isEqualTo(2);
+            assertThat(warning.args()).containsExactly("2");
+            assertThat(warning.message()).contains("tesseract no encontrado");
+        });
+    }
+
+    // Spec: pdf-text-extraction / Requirement: Argumentos de los avisos / Scenario: Fallo del OCR por excepción
+    @Test
+    void falloDelOcrPorExcepcion() {
+        ocr.failWith(1, new IllegalStateException("fallo del motor")).text(2, "TOTAL 181,50");
+
+        ProcessedDocument document = processed(extractor.process(twoScannedPages(), "f.pdf"));
+
+        assertThat(document.warnings()).singleElement().satisfies(warning -> {
+            assertThat(warning.code()).isEqualTo(WarningCode.OCR_FAILED);
+            assertThat(warning.page()).isEqualTo(1);
+            assertThat(warning.args()).containsExactly("1");
+            assertThat(warning.args()).noneSatisfy(arg -> assertThat(arg).contains("IllegalStateException"));
+            assertThat(warning.args()).noneSatisfy(arg -> assertThat(arg).contains("fallo del motor"));
+        });
+    }
+
+    // Spec: pdf-text-extraction / Requirement: Argumentos de los avisos / Scenario: Página demasiado grande con sus límites
+    @Test
+    void paginaDemasiadoGrandeConSusLimites() {
+        byte[] pdf = TestPdfs.builder()
+                .nativePage("Factura F-2026/001")
+                .scannedPage("TOTAL 181,50", TestPdfs.MAX_PDF_PAGE)
+                .build();
+
+        ProcessedDocument document = processed(extractor.process(pdf, "f.pdf"));
+
+        assertThat(document.warnings()).singleElement().satisfies(warning -> {
+            assertThat(warning.code()).isEqualTo(WarningCode.OCR_PAGE_TOO_LARGE);
+            assertThat(warning.page()).isEqualTo(2);
+            assertThat(warning.args()).containsExactly("2", "40000000", "150");
+        });
+    }
+
+    // Spec: pdf-text-extraction / Requirement: Argumentos de los avisos / Scenario: Documento sin texto
+    @Test
+    void documentoSinTextoConSusArgumentos() {
+        ocr.byDefault(OcrResult.unavailable("no instalado"));
+
+        ProcessedDocument document = processed(extractor.process(TestPdfs.blank(2), "f.pdf"));
+
+        assertThat(document.warnings()).extracting(ProcessingWarning::code, ProcessingWarning::args)
+                .containsExactly(
+                        tuple(WarningCode.OCR_UNAVAILABLE, List.of("1")),
+                        tuple(WarningCode.OCR_UNAVAILABLE, List.of("2")),
+                        tuple(WarningCode.NO_TEXT_IN_DOCUMENT, List.of()));
+    }
+
+    // --- Registro del detalle de los avisos (add-api-i18n) ---
+
+    /** Líneas de la salida capturada con un aviso del procesado. */
+    static List<String> warningLines(CapturedOutput output) {
+        return output.getAll().lines().filter(line -> line.contains("Aviso del procesado")).toList();
+    }
+
+    // Spec: pdf-text-extraction / Requirement: Registro del detalle de los avisos / Scenario: Detalle del OCR en el log
+    @Test
+    @ExtendWith(OutputCaptureExtension.class)
+    void detalleDelOcrEnElLog(CapturedOutput output) {
+        ocr.result(2, OcrResult.unavailable("tesseract no encontrado"));
+
+        processed(extractor.process(TestPdfs.threePagesWithScannedSecond(), "factura-cliente-secreto.pdf"));
+
+        assertThat(warningLines(output)).anySatisfy(line -> assertThat(line)
+                .contains("WARN", "OCR_UNAVAILABLE", "página=2", "tesseract no encontrado"));
+        assertThat(output.getAll())
+                .doesNotContain("factura-cliente-secreto", "Factura F-2026/001", "Gracias por su confianza");
+    }
+
+    // Spec: pdf-text-extraction / Requirement: Registro del detalle de los avisos / Scenario: Detalle largo recortado
+    @Test
+    @ExtendWith(OutputCaptureExtension.class)
+    void detalleLargoRecortado(CapturedOutput output) {
+        ocr.result(1, OcrResult.failed("Failed loading language 'spa'" + "x".repeat(2000)));
+
+        processed(extractor.process(TestPdfs.builder().scannedPage("TOTAL 181,50").build(), "f.pdf"));
+
+        assertThat(output.getAll()).contains("OCR_FAILED", "Failed loading language 'spa'")
+                .doesNotContain("x".repeat(501));
+    }
+
+    // Spec: pdf-text-extraction / Requirement: Registro del detalle de los avisos / Scenario: Excepción del OCR sin su mensaje
+    @Test
+    @ExtendWith(OutputCaptureExtension.class)
+    void excepcionDelOcrSinSuMensaje(CapturedOutput output) {
+        ocr.failWith(1, new IllegalStateException("fallo con F-2026/001"));
+
+        processed(extractor.process(TestPdfs.builder().scannedPage("TOTAL 181,50").build(), "f.pdf"));
+
+        assertThat(output.getAll()).contains("OCR_FAILED", "IllegalStateException")
+                .doesNotContain("F-2026/001", "\tat ");
+    }
+
+    // Spec: pdf-text-extraction / Requirement: Registro del detalle de los avisos / Scenario: Avisos sin página ni detalle
+    @Test
+    @ExtendWith(OutputCaptureExtension.class)
+    void avisosSinPaginaNiDetalle(CapturedOutput output) {
+        ocr.byDefault(OcrResult.unavailable(null));
+
+        processed(extractor.process(TestPdfs.blank(2), "f.pdf"));
+
+        List<String> lines = warningLines(output);
+        assertThat(lines).hasSize(3).allSatisfy(line -> assertThat(line).contains("WARN").doesNotContain("detalle="));
+        assertThat(lines.get(0)).contains("OCR_UNAVAILABLE", "página=1");
+        assertThat(lines.get(1)).contains("OCR_UNAVAILABLE", "página=2");
+        assertThat(lines.get(2)).contains("NO_TEXT_IN_DOCUMENT").doesNotContain("página=");
+    }
+
+    // Spec: pdf-text-extraction / Requirement: Registro del detalle de los avisos / Scenario: Detalle de varias líneas en una sola línea
+    @Test
+    @ExtendWith(OutputCaptureExtension.class)
+    void detalleDeVariasLineasEnUnaSolaLinea(CapturedOutput output) {
+        ocr.result(1, OcrResult.failed("Error opening data file\nPlease make sure the TESSDATA_PREFIX\r\nis set"));
+
+        processed(extractor.process(TestPdfs.builder().scannedPage("TOTAL 181,50").build(), "f.pdf"));
+
+        List<String> lines = warningLines(output).stream().filter(line -> line.contains("OCR_FAILED")).toList();
+        assertThat(lines).singleElement().satisfies(line -> assertThat(line)
+                .contains("Error opening data file Please make sure the TESSDATA_PREFIX is set")
+                .doesNotContain("\r"));
+        assertThat(output.getAll().lines().filter(line -> line.contains("TESSDATA_PREFIX"))).hasSize(1);
     }
 
     private static byte[] twoScannedPages() {

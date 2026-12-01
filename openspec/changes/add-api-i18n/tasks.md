@@ -27,7 +27,7 @@ existentes, por el cambio de tipos o de recuento:
 
 ## 1. Tablas de mensajes de los Problem Details
 
-- [ ] 1.1 Completar las tablas de los `type` (decisiones 8 y 9):
+- [x] 1.1 Completar las tablas de los `type` (decisiones 8 y 9):
   - En `messages.properties`, añadir `problem.not-found.*`, `problem.method-not-allowed.*` y
     `problem.not-acceptable.*` con los textos españoles de la decisión 8, y actualizar el comentario de cabecera.
   - Crear `messages_en.properties` (UTF-8) con las 44 claves `problem.<slug>.*` de los 22 `type` y los textos
@@ -44,7 +44,7 @@ existentes, por el cambio de tipos o de recuento:
 
 ## 2. Idioma de la petición
 
-- [ ] 2.1 Crear `ApiLocaleResolver` en `document.api` y registrarlo como bean `localeResolver` en una clase que
+- [x] 2.1 Crear `ApiLocaleResolver` en `document.api` y registrarlo como bean `localeResolver` en una clase que
   implementa `WebMvcConfigurer` (decisión 5).
   - Algoritmo de la decisión 5 con `Locale.LanguageRange.parse` y `Locale.lookup` sobre `[es, en]`; `setLocale`
     lanza `UnsupportedOperationException`.
@@ -52,7 +52,7 @@ existentes, por el cambio de tipos o de recuento:
     restaurado en `finally`, para toda la tabla de la decisión 5.
   - Escenarios: `document-api` / «Idioma de la respuesta» / «Variantes de los idiomas admitidos», «Lista con pesos»,
     «Idioma no admitido o cabecera ausente» y «Cabecera mal formada».
-- [ ] 2.2 Resolver los Problem Details en el idioma de la petición (decisiones 1 y 5):
+- [x] 2.2 Resolver los Problem Details en el idioma de la petición (decisiones 1 y 5):
   - Crear `ApiMessages` (final, sin anotaciones de Spring) con `problemTitle` y `problemDetail`, resueltos sin
     argumentos.
   - `DocumentApiExceptionHandler` crea su `ApiMessages` en el constructor, lee el idioma con
@@ -71,7 +71,7 @@ existentes, por el cambio de tipos o de recuento:
     - `document-api` / «Error interno genérico» / «Excepción inesperada en el pipeline» (test actual, sin cambios).
     - `document-api` / «Errores como Problem Details» / «Falta la parte file», «Multipart mal formado en el servidor
       real» y «Petición que no es multipart» (tests actuales, sin cambios).
-- [ ] 2.3 Crear `ContentLanguageFilter` (`OncePerRequestFilter`) en `document.api` (decisión 6).
+- [x] 2.3 Crear `ContentLanguageFilter` (`OncePerRequestFilter`) en `document.api` (decisión 6).
   - Resuelve el idioma con el bean `ApiLocaleResolver`, fija `Content-Language` y añade `Vary: Accept-Language`
     antes de pasar la petición a la cadena.
   - Tests con MockMvc y tests nuevos con Tomcat real y el `HttpClient` del JDK: en `RealServerMultipartTest`
@@ -83,7 +83,7 @@ existentes, por el cambio de tipos o de recuento:
 
 ## 3. Problem Details para 404, 405 y 406
 
-- [ ] 3.1 Cubrir 404, 405 y 406 (decisión 7):
+- [x] 3.1 Cubrir 404, 405 y 406 (decisión 7):
   - En el advice, sobrescribir `handleNoResourceFoundException` y `handleNoHandlerFoundException` (`not-found`),
     `handleHttpRequestMethodNotSupported` (`method-not-allowed`, conservando `Allow`) y
     `handleHttpMediaTypeNotAcceptable` (`not-acceptable`).
@@ -106,7 +106,7 @@ existentes, por el cambio de tipos o de recuento:
 
 ## 4. Avisos del procesado con argumentos (`processing`)
 
-- [ ] 4.1 Añadir los argumentos a los avisos (decisiones 2 y 3):
+- [x] 4.1 Añadir los argumentos a los avisos (decisiones 2 y 3):
   - `WarningCode.argumentCount()` con los valores de la decisión 3.
   - `ProcessingWarning(code, page, message, args)`: rechaza `args` nulo, con elementos nulos, de otro tamaño o, en
     los avisos con página, con `args[0]` distinto de la página en decimal; guarda una copia inmutable. `message` se
@@ -118,7 +118,7 @@ existentes, por el cambio de tipos o de recuento:
     igual.
   - La API sigue devolviendo `ProcessingWarning.message` hasta la tarea 6.
   - Escenarios: `pdf-text-extraction` / «Argumentos de los avisos» / todos.
-- [ ] 4.2 Registrar cada aviso en `PdfTextExtractor` (decisión 2): una sola línea WARN en español con código, página
+- [x] 4.2 Registrar cada aviso en `PdfTextExtractor` (decisión 2): una sola línea WARN en español con código, página
   (si la hay) y detalle (si lo hay): `OcrResult.detail()` recortado a 500 caracteres y con los saltos de línea
   cambiados por espacios, o solo el nombre simple de la clase de la excepción que captura `PdfTextExtractor`. Sin
   texto de páginas, nombre de fichero, mensajes de esas excepciones ni trazas.
@@ -127,7 +127,7 @@ existentes, por el cambio de tipos o de recuento:
 
 ## 5. Hallazgos con argumentos y sus mensajes en la API
 
-- [ ] 5.1 Sustituir `Finding.message` por `args` y generar el mensaje en la API (decisiones 1, 2, 3 y 4). Va en una
+- [x] 5.1 Sustituir `Finding.message` por `args` y generar el mensaje en la API (decisiones 1, 2, 3 y 4). Va en una
   sola tarea porque al quitar `message` la API deja de compilar si no se adapta a la vez.
   - `FindingCode.argumentCount()` con los valores de la decisión 3.
   - `Finding(code, severity, path, args)` y `Finding.of(code, path, String... args)`: rechaza `args` nulo, con
@@ -153,7 +153,7 @@ existentes, por el cambio de tipos o de recuento:
 
 ## 6. Mensajes de los avisos en la API
 
-- [ ] 6.1 Generar el `message` de los avisos en la API (decisiones 2, 3 y 4):
+- [x] 6.1 Generar el `message` de los avisos en la API (decisiones 2, 3 y 4):
   - Añadir las 6 claves `warning.<CODE>` a las dos tablas con las plantillas de la decisión 3, sin el carácter `'`.
   - `ApiMessages.warning(ProcessingWarning, Locale)` resuelve `warning.<CODE>` con `args`, y
     `DocumentResponseMapper` lo usa en lugar de `ProcessingWarning.message`.
@@ -170,7 +170,7 @@ existentes, por el cambio de tipos o de recuento:
 
 ## 7. Contenido que no se traduce, logs y arquitectura
 
-- [ ] 7.1 Documentar en el Javadoc de `DocumentResponse.Classification` que `reason` es texto generado por el modelo,
+- [x] 7.1 Documentar en el Javadoc de `DocumentResponse.Classification` que `reason` es texto generado por el modelo,
   devuelto tal cual y sin traducir, y en el de `DocumentResponse.Finding` y `DocumentResponse.Warning` que `message`
   sale en el idioma de la respuesta (decisión 11).
   - Tests con MockMvc que comparan las respuestas en los dos idiomas.
@@ -178,16 +178,16 @@ existentes, por el cambio de tipos o de recuento:
     - `document-api` / «Contenido que no se traduce» / «Mismo cuerpo salvo los mensajes» y «Motivo de un documento
       no soportado».
     - `document-api` / «Registro en un único idioma» / «Documento procesado pedido en inglés».
-- [ ] 7.2 Añadir a `ArchitectureTest` la regla de la decisión 1.
+- [x] 7.2 Añadir a `ArchitectureTest` la regla de la decisión 1.
   - Escenario: `document-api` / «Traducción solo en la API» / «Regla de arquitectura de la traducción».
 
 ## 8. Cierre
 
-- [ ] 8.1 Ejecutar `env -u ANTHROPIC_API_KEY ./mvnw -o verify` desde `backend/` y comprobar:
+- [x] 8.1 Ejecutar `env -u ANTHROPIC_API_KEY ./mvnw -o verify` desde `backend/` y comprobar:
   - Que termina en verde.
   - Que cada escenario de los deltas tiene al menos un test con su comentario `// Spec:`.
   - Que `git diff main -- backend/src/test/java/com/docintel/document/api` no cambia ninguna aserción de texto
     español existente.
-- [ ] 8.2 Anotar en `docs/bitacora.md` las decisiones del cambio: idioma por `Accept-Language`, argumentos canónicos,
+- [x] 8.2 Anotar en `docs/bitacora.md` las decisiones del cambio: idioma por `Accept-Language`, argumentos canónicos,
   `Finding` sin mensaje, aviso sin detalle técnico en la API pero con él en el log, 404/405/406 y `reason` sin traducir.
-- [ ] 8.3 Ejecutar `openspec validate add-api-i18n --strict` y comprobar que pasa.
+- [x] 8.3 Ejecutar `openspec validate add-api-i18n --strict` y comprobar que pasa.

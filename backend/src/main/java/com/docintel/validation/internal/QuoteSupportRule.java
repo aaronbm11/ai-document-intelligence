@@ -20,9 +20,7 @@ public final class QuoteSupportRule<R extends Record> implements ValidationRule<
         List<Finding> findings = new ArrayList<>();
         FieldPaths.leaves(result).forEach((path, field) -> {
             if (field.isPresent() && !isSupported(field, pageTexts)) {
-                findings.add(Finding.of(FindingCode.SIN_RESPALDO, path,
-                        "La cita no aparece en la página indicada: \"" + field.quote() + "\" (página "
-                                + field.page() + ")"));
+                findings.add(Finding.of(FindingCode.SIN_RESPALDO, path));
             }
         });
         return findings;

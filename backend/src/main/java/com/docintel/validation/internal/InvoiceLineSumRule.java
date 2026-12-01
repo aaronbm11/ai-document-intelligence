@@ -35,7 +35,6 @@ public final class InvoiceLineSumRule implements ValidationRule<InvoiceExtractio
             return List.of();
         }
         return List.of(Finding.of(FindingCode.SUMA_LINEAS_INCOHERENTE, "taxableBase",
-                "La suma de las líneas (" + sum.toPlainString() + ") no coincide con la base imponible ("
-                        + taxableBase.toPlainString() + ")"));
+                sum.toPlainString(), taxableBase.toPlainString()));
     }
 }

@@ -33,8 +33,7 @@ final class RuleInputs {
         return inputs.entrySet().stream()
                 .filter(entry -> !entry.getValue().isPresent() && !flaggedPaths.contains(entry.getKey()))
                 .findFirst()
-                .map(entry -> Finding.of(FindingCode.REGLA_NO_EVALUABLE, entry.getKey(),
-                        "No se puede comprobar la coherencia: falta este dato"));
+                .map(entry -> Finding.of(FindingCode.REGLA_NO_EVALUABLE, entry.getKey()));
     }
 
     /** Igualdad con tolerancia de ±0,01 inclusive; nunca {@code equals}, que compara la escala. */

@@ -13,8 +13,7 @@ public final class FormatIssueRule<R extends ExtractionResult> implements Valida
     @Override
     public List<Finding> apply(R result, Map<Integer, String> pageTexts, Set<String> flaggedPaths) {
         return result.formatIssues().stream()
-                .map(issue -> Finding.of(FindingCode.FORMATO_INVALIDO, issue.path(),
-                        "Valor con formato no válido: \"" + issue.rawValue() + "\""))
+                .map(issue -> Finding.of(FindingCode.FORMATO_INVALIDO, issue.path(), issue.rawValue()))
                 .toList();
     }
 }
