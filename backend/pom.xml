@@ -32,8 +32,10 @@
 		<json-schema-validator.version>3.0.9</json-schema-validator.version>
 		<pdfbox.version>3.0.8</pdfbox.version>
 		<jbig2-imageio.version>3.0.5</jbig2-imageio.version>
-		<!-- Tests con Tesseract real (etiqueta ocr): excluidos por defecto; el perfil ocr los incluye. -->
-		<excludedGroups>ocr</excludedGroups>
+		<anthropic-java.version>3.15.0</anthropic-java.version>
+		<!-- Tests con Tesseract real (etiqueta ocr) y con el LLM real (etiqueta llm): excluidos por defecto;
+		     el perfil ocr incluye los de OCR y el perfil llm la prueba real. -->
+		<excludedGroups>ocr,llm</excludedGroups>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -59,6 +61,17 @@
 		</dependency>
 
 		<dependency>
+			<groupId>com.anthropic</groupId>
+			<artifactId>anthropic-java</artifactId>
+			<version>${anthropic-java.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>com.networknt</groupId>
+			<artifactId>json-schema-validator</artifactId>
+			<version>${json-schema-validator.version}</version>
+		</dependency>
+
+		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-test</artifactId>
 			<scope>test</scope>
@@ -67,12 +80,6 @@
 			<groupId>com.tngtech.archunit</groupId>
 			<artifactId>archunit-junit5</artifactId>
 			<version>${archunit.version}</version>
-			<scope>test</scope>
-		</dependency>
-		<dependency>
-			<groupId>com.networknt</groupId>
-			<artifactId>json-schema-validator</artifactId>
-			<version>${json-schema-validator.version}</version>
 			<scope>test</scope>
 		</dependency>
 	</dependencies>
@@ -94,11 +101,18 @@
 	</build>
 
 	<profiles>
-		<!-- ./mvnw -Pocr verify: ejecuta también los tests con Tesseract real (etiqueta ocr). -->
+		<!-- ./mvnw -Pocr verify: ejecuta también los tests con Tesseract real (etiqueta ocr); nunca la prueba real del LLM. -->
 		<profile>
 			<id>ocr</id>
 			<properties>
-				<excludedGroups></excludedGroups>
+				<excludedGroups>llm</excludedGroups>
+			</properties>
+		</profile>
+		<!-- ./mvnw -Pllm -Dgroups=llm test: prueba real con Claude (cuesta dinero; solo con confirmación del usuario). -->
+		<profile>
+			<id>llm</id>
+			<properties>
+				<excludedGroups>ocr</excludedGroups>
 			</properties>
 		</profile>
 	</profiles>
