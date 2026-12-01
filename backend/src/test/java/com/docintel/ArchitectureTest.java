@@ -6,11 +6,17 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
+import java.text.MessageFormat;
 import java.util.List;
+import java.util.ResourceBundle;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.FieldSource;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.context.support.MessageSourceAccessor;
+import org.springframework.web.servlet.LocaleResolver;
 
 /** Reglas de arquitectura del monolito modular. */
 class ArchitectureTest {
@@ -135,6 +141,24 @@ class ArchitectureTest {
                 .that().resideInAPackage("com.docintel.document..")
                 .should().dependOnClassesThat().resideInAPackage("com.docintel.extraction.adapter..")
                 .because("el pipeline solo conoce los puertos DocumentClassifier y DocumentExtractor")
+                .check(productionClasses);
+    }
+
+    // Spec: document-api / Requirement: Traducción solo en la API / Scenario: Regla de arquitectura de la traducción
+    @Test
+    void laTraduccionSoloViveEnDocumentApi() {
+        noClasses()
+                .that().resideOutsideOfPackage("com.docintel.document.api..")
+                // areAssignableTo cubre también las implementaciones y los envoltorios (ResourceBundleMessageSource,
+                // AcceptHeaderLocaleResolver, PropertyResourceBundle…), no solo las interfaces.
+                .should().dependOnClassesThat().areAssignableTo(MessageSource.class)
+                .orShould().dependOnClassesThat().areAssignableTo(MessageSourceAccessor.class)
+                .orShould().dependOnClassesThat().areAssignableTo(LocaleResolver.class)
+                .orShould().dependOnClassesThat().areAssignableTo(ResourceBundle.class)
+                .orShould().dependOnClassesThat().resideInAPackage("org.springframework.context.i18n..")
+                .orShould().dependOnClassesThat().areAssignableTo(LocaleContextHolder.class)
+                .orShould().dependOnClassesThat().areAssignableTo(MessageFormat.class)
+                .because("validation, processing, extraction y el núcleo de document no conocen idiomas ni plantillas")
                 .check(productionClasses);
     }
 }

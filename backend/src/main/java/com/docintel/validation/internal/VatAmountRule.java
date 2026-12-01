@@ -34,8 +34,7 @@ public final class VatAmountRule implements ValidationRule<InvoiceExtraction> {
             BigDecimal amount = tax.amount().value();
             if (!RuleInputs.withinTolerance(expected, amount)) {
                 findings.add(Finding.of(FindingCode.CUOTA_IVA_INCOHERENTE, prefix + "amount",
-                        "La cuota (" + amount.toPlainString() + ") no coincide con base × tipo / 100 ("
-                                + expected.toPlainString() + ")"));
+                        amount.toPlainString(), expected.toPlainString()));
             }
         }
         return findings;

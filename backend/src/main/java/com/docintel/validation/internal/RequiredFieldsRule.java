@@ -28,7 +28,7 @@ public final class RequiredFieldsRule<R> implements ValidationRule<R> {
         List<Finding> findings = new ArrayList<>();
         requiredFields.apply(result).forEach((path, field) -> {
             if (!field.isPresent() && !flaggedPaths.contains(path)) {
-                findings.add(Finding.of(FindingCode.CAMPO_OBLIGATORIO_AUSENTE, path, "Falta el campo obligatorio"));
+                findings.add(Finding.of(FindingCode.CAMPO_OBLIGATORIO_AUSENTE, path));
             }
         });
         return findings;

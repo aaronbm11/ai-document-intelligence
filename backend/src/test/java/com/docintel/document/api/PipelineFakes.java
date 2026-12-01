@@ -50,6 +50,10 @@ public final class PipelineFakes {
                 DocumentPipelineProperties.defaults());
     }
 
+    public void ocr(FakeOcrEngine value) {
+        ocr = value;
+    }
+
     public FakeDocumentClassifier classifier() {
         return classifier;
     }

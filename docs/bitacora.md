@@ -563,6 +563,69 @@ estable**.
   Clasificar con Haiku supone menos del 0,5 % del total.
 - **Jar real con curl:** 422, 400, 415, 413 y 503 correctos. No quedan temporales del multipart en disco.
 
+## 2026-12-02 · Cambio 6: `add-api-i18n` (spec)
+
+**Objetivo:** que la API responda en castellano o inglés según `Accept-Language`, usando el `MessageSource` de
+Spring con `messages.properties` (es, por defecto) y `messages_en.properties`. El frontend queda fuera y tendrá sus
+traducciones en su propio cambio.
+
+**Decisiones del usuario:**
+1. **Se traduce todo lo que es nuestro:** los Problem Details y también los mensajes de los hallazgos de
+   validación y de los avisos del procesado. La API genera esos mensajes a partir del código y sus datos, para que
+   un cliente en inglés no reciba un JSON medio en español.
+2. **404, 405 y 406** pasan a tener Problem Details propios en los dos idiomas (quedó pendiente en el cambio 5).
+3. **El motivo que escribe Claude al clasificar no se traduce:** es evidencia para quien revisa y suele citar el
+   propio documento. Se devuelve tal cual y los prompts no cambian.
+4. **El detalle técnico del OCR sale de la respuesta y va al log**, donde lo registra `PdfTextExtractor`.
+5. **Argumentos canónicos** en los mensajes de los dos idiomas (`180.00`, `2026-11-27`), iguales a los del JSON. El
+   formato local queda para el frontend.
+6. **Se elimina `Finding.message`:** el texto se genera solo en la API, a partir de una única fuente (los ficheros
+   de mensajes).
+
+**Diseño:**
+- **Resolución del idioma:** un `ApiLocaleResolver` propio con `Locale.LanguageRange.parse` y `Locale.lookup`. Se
+  descarta `AcceptHeaderLocaleResolver` porque, ante una cabecera mal formada, usa el idioma de la JVM.
+- **Cabeceras:** todas las respuestas llevan `Content-Language` y `Vary: Accept-Language`.
+- **Dominio sin idiomas:** el dominio expone códigos y argumentos, y la API resuelve los textos con `finding.<CODE>`
+  y `warning.<CODE>`. Una regla ArchUnit deja `MessageSource` solo en `document.api`.
+
+**Revisión de la spec: aprobada a la primera.** El revisor ejecutó con Java la tabla de resolución de idioma y
+recalculó los argumentos a mano. Dejó 9 mejoras, todas aplicadas, entre ellas:
+- la lista completa de los tests existentes que se tocan;
+- un 413 real en inglés;
+- el detalle del OCR en una sola línea de log;
+- `always-use-message-format=false` fijado.
+
+**Resultado:** 16 requisitos, 70 escenarios y 14 tareas.
+
+**Implementación:** 742 tests (743 con `-Pocr`), frente a 681 antes del cambio. 70 de 70 escenarios cubiertos.
+- **Piezas nuevas:**
+  - `ApiLocaleResolver`, declarado como bean `localeResolver` en `ApiWebConfiguration`;
+  - `ContentLanguageFilter`, que añade `Content-Language` y `Vary`;
+  - `ApiMessages`, que resuelve los textos con `MessageSource`;
+  - `messages_en.properties`.
+- **Jar real con curl:** 422 en inglés (`Content-Language: en`) y en castellano sin cabecera; 405 con `Allow:
+  POST`; 404 y 406 con nuestros Problem Details.
+- **Detalle de Spring:** fuera del `DispatcherServlet` (por ejemplo, al llamar al handler directamente en un test
+  unitario) nadie rellena `LocaleContextHolder`, así que el test tiene que fijarlo él.
+- La tarea 8.2 (esta bitácora) la hace la sesión principal, porque el implementer no escribe en `docs/`.
+
+**Revisión de código: aprobada sin bloqueos.** El revisor probó el `ApiLocaleResolver` con 31 cabeceras raras
+(vacías, de 20 000 caracteres, con pesos imposibles…); ninguna lanza una excepción. Se aplicaron sus 3 mejoras:
+1. Regla ArchUnit con `areAssignableTo`, que también detecta implementaciones y envoltorios.
+2. Documentado el caso `en-US;q=0, en` → `es`: `Locale.lookup` descarta también el idioma base.
+3. Si faltara una clave `problem.*`, se usan los textos de `internal-error` en lugar de la página `/error` de Spring.
+
+**QA: LISTO.**
+- 744 tests (745 con `-Pocr`).
+- 70 de 70 escenarios cubiertos.
+- 61 claves idénticas en las dos tablas.
+- Prueba real del jar con curl: 422, 404, 405, 406 y 413 (con un fichero de más de 10 MiB) en los dos idiomas. Las
+  cabeceras `fr` y `en;q=abc` caen en castellano. Todas las respuestas llevan `Vary` y `application/problem+json`.
+
+**Lección:** `Locale.lookup` no es intuitivo con exclusiones (`q=0`). Merece la pena probar con cabeceras reales
+cualquier pieza que dependa de la biblioteca estándar.
+
 ## Pendiente de documentar
 
 - [x] Explicación de la interfaz `DocumentExtractor` y del patrón de adaptadores.

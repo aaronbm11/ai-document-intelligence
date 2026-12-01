@@ -17,7 +17,6 @@ public final class DueDateRule implements ValidationRule<InvoiceExtraction> {
             return List.of();
         }
         return List.of(Finding.of(FindingCode.VENCIMIENTO_ANTERIOR_A_EMISION, "dueDate",
-                "El vencimiento (" + invoice.dueDate().value() + ") es anterior a la emisión ("
-                        + invoice.issueDate().value() + ")"));
+                invoice.dueDate().value().toString(), invoice.issueDate().value().toString()));
     }
 }

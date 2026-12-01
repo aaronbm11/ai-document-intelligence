@@ -106,19 +106,19 @@ class ProcessingModelTest {
 
     @Test
     void avisosConYSinPagina() {
-        assertThatCode(() -> new ProcessingWarning(WarningCode.OCR_FAILED, 1, "fallo"))
+        assertThatCode(() -> new ProcessingWarning(WarningCode.OCR_FAILED, 1, "fallo", List.of("1")))
                 .doesNotThrowAnyException();
-        assertThatCode(() -> new ProcessingWarning(WarningCode.NO_TEXT_IN_DOCUMENT, null, "sin texto"))
+        assertThatCode(() -> new ProcessingWarning(WarningCode.NO_TEXT_IN_DOCUMENT, null, "sin texto", List.of()))
                 .doesNotThrowAnyException();
-        assertThatThrownBy(() -> new ProcessingWarning(WarningCode.OCR_FAILED, null, "fallo"))
+        assertThatThrownBy(() -> new ProcessingWarning(WarningCode.OCR_FAILED, null, "fallo", List.of("1")))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new ProcessingWarning(WarningCode.NO_TEXT_IN_DOCUMENT, 1, "sin texto"))
+        assertThatThrownBy(() -> new ProcessingWarning(WarningCode.NO_TEXT_IN_DOCUMENT, 1, "sin texto", List.of()))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new ProcessingWarning(WarningCode.OCR_FAILED, 0, "fallo"))
+        assertThatThrownBy(() -> new ProcessingWarning(WarningCode.OCR_FAILED, 0, "fallo", List.of("0")))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new ProcessingWarning(WarningCode.OCR_FAILED, 1, " "))
+        assertThatThrownBy(() -> new ProcessingWarning(WarningCode.OCR_FAILED, 1, " ", List.of("1")))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new ProcessingWarning(null, 1, "x"))
+        assertThatThrownBy(() -> new ProcessingWarning(null, 1, "x", List.of("1")))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThat(WarningCode.valueOf("OCR_PAGE_TOO_LARGE")).isNotNull();
     }
@@ -156,5 +156,46 @@ class ProcessingModelTest {
         assertThatThrownBy(() -> new OcrResult(OcrStatus.SUCCESS, null, null))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> new OcrResult(null, "", null)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    // Spec: pdf-text-extraction / Requirement: Argumentos de los avisos / Scenario: Número de argumentos por código
+    @Test
+    void numeroDeArgumentosPorCodigo() {
+        assertThat(WarningCode.OCR_UNAVAILABLE.argumentCount()).isEqualTo(1);
+        assertThat(WarningCode.OCR_FAILED.argumentCount()).isEqualTo(1);
+        assertThat(WarningCode.OCR_TIMEOUT.argumentCount()).isEqualTo(1);
+        assertThat(WarningCode.OCR_NO_TEXT.argumentCount()).isEqualTo(1);
+        assertThat(WarningCode.OCR_PAGE_TOO_LARGE.argumentCount()).isEqualTo(3);
+        assertThat(WarningCode.NO_TEXT_IN_DOCUMENT.argumentCount()).isZero();
+        assertThat(WarningCode.values()).hasSize(6);
+    }
+
+    // Spec: pdf-text-extraction / Requirement: Argumentos de los avisos / Scenario: Argumentos no válidos
+    @Test
+    void argumentosNoValidos() {
+        String message = "El OCR falló en la página 3";
+        List<String> withNull = new ArrayList<>();
+        withNull.add(null);
+
+        for (List<String> args : java.util.Arrays.<List<String>>asList(
+                null, List.of(), List.of("3", "x"), withNull, List.of("4"))) {
+            assertThatThrownBy(() -> new ProcessingWarning(WarningCode.OCR_FAILED, 3, message, args))
+                    .as(String.valueOf(args))
+                    .isInstanceOf(IllegalArgumentException.class);
+        }
+        assertThatCode(() -> new ProcessingWarning(WarningCode.OCR_FAILED, 3, message, List.of("3")))
+                .doesNotThrowAnyException();
+    }
+
+    // Spec: pdf-text-extraction / Requirement: Argumentos de los avisos / Scenario: Copia inmutable de los argumentos
+    @Test
+    void copiaInmutableDeLosArgumentos() {
+        List<String> args = new ArrayList<>(List.of("3"));
+
+        ProcessingWarning warning = new ProcessingWarning(WarningCode.OCR_FAILED, 3, "El OCR falló en la página 3", args);
+        args.set(0, "9");
+
+        assertThat(warning.args()).containsExactly("3");
+        assertThatThrownBy(() -> warning.args().add("x")).isInstanceOf(UnsupportedOperationException.class);
     }
 }

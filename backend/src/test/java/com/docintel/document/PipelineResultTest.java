@@ -39,7 +39,7 @@ class PipelineResultTest {
             new ClassificationResult(List.of(DocumentType.UNSUPPORTED), "Contrato");
     private static final ValidationReport VALID = ValidationReport.of(List.of());
     private static final ValidationReport NEEDS_REVIEW =
-            ValidationReport.of(List.of(Finding.of(FindingCode.TOTAL_INCOHERENTE, "total", "total incoherente")));
+            ValidationReport.of(List.of(Finding.of(FindingCode.TOTAL_INCOHERENTE, "total", "180.00", "181.50")));
 
     private static ExtractionResult extraction(DocumentType type) {
         String fixture = type == DocumentType.INVOICE ? RawFixtures.INVOICE_F_2026_001
