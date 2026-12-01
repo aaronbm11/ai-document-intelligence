@@ -1,0 +1,140 @@
+package com.docintel.document.api;
+
+import java.util.List;
+
+/**
+ * Cuerpo JSON de la respuesta 200 de {@code POST /api/documents}. DTOs inmutables separados del dominio; los construye
+ * {@link DocumentResponseMapper}. Importes, cantidades, precios, porcentajes, pesos y costes van como cadena decimal;
+ * las fechas, como cadena ISO 8601. Las claves con {@code null} se serializan siempre.
+ *
+ * @param status {@code VALID}, {@code NEEDS_REVIEW} o {@code UNSUPPORTED}
+ * @param outcome {@code EXTRACTED}, {@code UNSUPPORTED}, {@code AMBIGUOUS} o {@code NO_TEXT}
+ * @param documentType tipo extraído, {@code UNSUPPORTED} o {@code null} (ambiguo o sin texto)
+ * @param classification clasificación, o {@code null} sin texto
+ * @param extraction extracción, o {@code null} si no se extrajo
+ * @param validation validación, o {@code null} si no se extrajo
+ * @param processing metadatos y avisos del procesado del PDF (sin el texto de las páginas)
+ * @param llm llamadas al LLM y sus totales
+ */
+public record DocumentResponse(
+        String status,
+        String outcome,
+        String documentType,
+        Classification classification,
+        Extraction extraction,
+        Validation validation,
+        Processing processing,
+        Llm llm) {
+
+    /** Clasificación: candidatos y motivo (texto libre del modelo, tal cual). */
+    public record Classification(List<String> candidates, String reason) {}
+
+    /** Campo extraído {@code { value, page, quote }}; ausente, los tres a {@code null}. */
+    public record Field<T>(T value, Integer page, String quote) {}
+
+    /** Extracción: tipo, campos del tipo e incidencias de formato. */
+    public record Extraction(String type, Fields fields, List<FormatIssue> formatIssues) {}
+
+    /** Campos de una factura o de un albarán. */
+    public sealed interface Fields permits InvoiceFields, DeliveryNoteFields {}
+
+    /** Campos de una factura, con los nombres de {@code InvoiceExtraction}. */
+    public record InvoiceFields(
+            Field<String> number,
+            Field<String> series,
+            Field<String> issueDate,
+            Field<String> dueDate,
+            Field<String> taxableBase,
+            Field<String> total,
+            Field<String> currency,
+            Field<String> paymentMethod,
+            InvoiceParty issuer,
+            InvoiceParty recipient,
+            List<InvoiceLine> lines,
+            List<TaxEntry> taxBreakdown,
+            TaxEntry withholding) implements Fields {}
+
+    /** Emisor o receptor de una factura. */
+    public record InvoiceParty(Field<String> name, Field<String> taxId, Field<String> address) {}
+
+    /** Línea de una factura. */
+    public record InvoiceLine(
+            Field<String> description, Field<String> quantity, Field<String> unitPrice, Field<String> amount) {}
+
+    /** Entrada del desglose de IVA o retención: base, porcentaje e importe. */
+    public record TaxEntry(Field<String> base, Field<String> rate, Field<String> amount) {}
+
+    /** Campos de un albarán, con los nombres de {@code DeliveryNoteExtraction}. */
+    public record DeliveryNoteFields(
+            Field<String> number,
+            Field<String> date,
+            Field<String> deliveryAddress,
+            Field<String> orderReference,
+            Field<String> relatedInvoiceNumber,
+            Field<String> carrier,
+            Field<Integer> packageCount,
+            Field<String> totalWeight,
+            Field<String> weightUnit,
+            Field<Boolean> receiptSignaturePresent,
+            Field<String> total,
+            Field<String> currency,
+            DeliveryNoteParty supplier,
+            DeliveryNoteParty customer,
+            List<DeliveryNoteLine> lines) implements Fields {}
+
+    /** Proveedor o cliente de un albarán. */
+    public record DeliveryNoteParty(Field<String> name, Field<String> taxId) {}
+
+    /** Línea de un albarán. */
+    public record DeliveryNoteLine(
+            Field<String> articleCode,
+            Field<String> description,
+            Field<String> quantity,
+            Field<String> unit,
+            Field<String> unitPrice,
+            Field<String> amount) {}
+
+    /** Incidencia de formato: valor bruto que no se pudo normalizar. */
+    public record FormatIssue(String path, String rawValue, Integer page, String quote) {}
+
+    /** Validación: decisión y hallazgos, en orden. */
+    public record Validation(String decision, List<Finding> findings) {}
+
+    /** Hallazgo de la validación. */
+    public record Finding(String code, String severity, String path, String message) {}
+
+    /** Procesado del PDF. */
+    public record Processing(
+            String fileName,
+            long sizeBytes,
+            int pageCount,
+            List<Integer> ocrPages,
+            List<Page> pages,
+            List<Warning> warnings,
+            long durationMillis) {}
+
+    /** Página procesada, sin su texto. */
+    public record Page(int number, String source, Integer ocrDpi) {}
+
+    /** Aviso del procesado; {@code page} es {@code null} en {@code NO_TEXT_IN_DOCUMENT}. */
+    public record Warning(String code, Integer page, String message) {}
+
+    /** Uso del LLM: llamadas en orden y totales. */
+    public record Llm(
+            List<LlmCall> calls,
+            long totalInputTokens,
+            long totalOutputTokens,
+            long totalLatencyMillis,
+            String totalEstimatedCostUsd) {}
+
+    /** Llamada al LLM con su etapa y sus metadatos. */
+    public record LlmCall(
+            String stage,
+            String provider,
+            String model,
+            String promptVersion,
+            long inputTokens,
+            long outputTokens,
+            long latencyMillis,
+            String estimatedCostUsd) {}
+}

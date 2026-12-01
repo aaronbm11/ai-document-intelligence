@@ -473,6 +473,96 @@ cuerpo de la petición enviada.
 - La sesión se cortó por el límite de uso justo después de la llamada. El orquestador comprobó en los informes de
   surefire que ya se había hecho, y no la repitió.
 
+## 2026-12-02 · Cambio 5: `add-document-pipeline-api` (spec)
+
+Es el flujo completo: PDF → texto (PDFBox/OCR) → **clasificación con Claude** → extracción → validación → JSON.
+Se expone con `POST /api/documents` (multipart) y la respuesta es síncrona, sin persistencia todavía.
+
+**Diseño:**
+- **Clasificador:** puerto `DocumentClassifier` y adaptador `ClaudeDocumentClassifier`, que reutiliza el cliente,
+  los errores y el coste del extractor. Usa un esquema pequeño (`candidates` y `reason`) y el prompt
+  `prompts/classification/v1.md`. Para clasificar basta un extracto del documento: las 2 primeras páginas con
+  texto, con un máximo de 4 000 caracteres por página.
+- **Pipeline:** `DocumentPipeline` en el módulo `document`, sin Spring. Tiene tres salidas: `Rejected`, `Failed`
+  (con etapa y motivo) y `Completed`. Si no hay texto, no se llama al LLM. Acumula tokens, latencia y coste.
+- **API:** el JSON de respuesta lleva los importes como cadena para no perder precisión. Los errores siguen RFC
+  9457 (Problem Details), con `type` `urn:docintel:problem:<slug>`. Un documento no soportado, ambiguo o sin
+  texto devuelve un **200 con su estado**: no es un error HTTP.
+
+**Decisiones del usuario:**
+1. **Clasificar en este mismo cambio**, con Claude, para que la aplicación funcione de principio a fin.
+2. **Sin persistencia:** la respuesta es directa. PostgreSQL llegará en el siguiente cambio.
+3. **Sin confianza numérica en la clasificación.** La que declara un LLM está mal calibrada: un «0,9» generado no
+   es una probabilidad medida, y el umbral habría que inventarlo. La duda se sigue expresando con varios
+   candidatos, que mandan el documento a `NEEDS_REVIEW`. Se podrá medir en la evaluación y añadirla después con
+   un umbral basado en datos.
+4. **Haiku 5.5 para clasificar** (unos 0,0002 $ frente a 0,009 $ con Opus). Elegir entre tres tipos es sencillo y,
+   si duda, el documento va a revisión.
+5. **Códigos HTTP:**
+   - 415 si la petición no es multipart;
+   - 400 si el multipart está roto;
+   - 422 si el fichero no es un PDF procesable;
+   - 413 si es demasiado grande;
+   - 502, 503 o 504 si falla el proveedor, con `Retry-After` cuando se puede reintentar.
+6. **Protección de coste en la demo,** ya que no hay autenticación: el servidor solo escucha en `127.0.0.1` y el
+   `detail` de los errores del proveedor es un texto fijo; el detalle real solo va al log.
+
+**Petición del usuario: soporte de castellano e inglés**, en los mensajes de la API y en el frontend. Se decide
+hacerlo en un **cambio propio, después del cambio 5**:
+- la API usará `Accept-Language` y ficheros de mensajes es/en;
+- el frontend nacerá ya con las traducciones es/en en su propio cambio.
+
+Para no tener que reescribir nada después, el cambio 5 define ya cada texto de error con una **clave de mensaje
+estable**.
+
+**Revisión de la spec: 2 rondas.**
+1. **Ronda 1: bloqueada por dos motivos.**
+   - **Fuga de detalles internos.** El `detail` de un PDF ilegible copiaba el mensaje del lector, que incluye el
+     nombre de la excepción («… IOException»). Los tests solo comprobaban que no estuviera vacío, así que la fuga
+     habría pasado. Se cambia por textos fijos para cada rechazo.
+   - **Un test que no probaba lo que decía.** MockMvc no analiza el cuerpo multipart, así que el test de «multipart
+     mal formado» habría pasado por otro camino. Con Tomcat real, la `MultipartException` habría dado un 500. Ahora
+     se mapea explícitamente a 400 y se prueba con el servidor arrancado (`RANDOM_PORT`).
+   - **Lección (Spring):** MockMvc simula la capa MVC, pero no el contenedor de servlets. Los límites de subida y el
+     análisis del multipart solo se prueban con el servidor real.
+   - **Preparación para la i18n:** los textos de error se guardan en `messages.properties` y se resuelven con el
+     `MessageSource` de Spring.
+2. **Ronda 2: aprobada.**
+
+**Resultado:** 33 requisitos, 97 escenarios y 20 tareas.
+
+## 2026-12-02 · Cambio 5: implementación, revisión y QA
+
+**Implementación:** 20 tareas y 680 tests.
+- **Spring Boot 4.2:** `spring-boot-starter-web` está obsoleto en favor de `spring-boot-starter-webmvc`, y las
+  anotaciones de test (`@WebMvcTest`…) se han movido a `org.springframework.boot.webmvc.test.autoconfigure`.
+- **Código compartido:** el código común del extractor se sacó a `ClaudeMessageCaller` para reutilizarlo en el
+  clasificador. Los tests del cambio 4 no cambiaron sus aserciones.
+- **Arranque real con curl:** solo escucha en `127.0.0.1`. Probados 422, 400, 415 y 503 (sin clave, sin red).
+
+**Revisión de código: APROBADA a la primera**, con dos huecos que decidió el usuario:
+1. **404/405/406 salían con el formato por defecto de Spring, en inglés**, aunque el requisito decía «toda
+   respuesta de error». Se precisó el requisito para que cubra solo los casos de la tabla. Esos tres códigos se
+   añadirán en el cambio de i18n.
+2. **El PDF pasaba por disco:** con `fileSizeThreshold=0`, Tomcat escribía la factura en un temporal. Se
+   añadió la tarea 9.4, que fija el umbral igual al tamaño máximo, así que el PDF se queda en memoria.
+
+**QA: OK.**
+- Tests: 681, y 682 con `-Pocr`.
+- Escenarios: los 97 del cambio tienen test (96 pasan y 1 se salta a propósito, la prueba real de extracción).
+  En regresión pasan 306 de 307.
+- **Primera llamada real al clasificador**, autorizada por el usuario: factura `F-2026/001` clasificada como
+  `[INVOICE]`.
+
+  | Modelo | Tokens de entrada | Tokens de salida | Latencia | Coste |
+  |---|---|---|---|---|
+  | `claude-haiku-5-5` | 1075 | 92 | 3,2 s | **0,00015 USD** |
+
+  La API aceptó el esquema de clasificación.
+- **Coste estimado de un documento completo:** 0,00015 $ de clasificación más unos 0,031 $ de extracción.
+  Clasificar con Haiku supone menos del 0,5 % del total.
+- **Jar real con curl:** 422, 400, 415, 413 y 503 correctos. No quedan temporales del multipart en disco.
+
 ## Pendiente de documentar
 
 - [x] Explicación de la interfaz `DocumentExtractor` y del patrón de adaptadores.

@@ -13,9 +13,9 @@ import tools.jackson.databind.node.JsonNodeFactory;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * Esquema de salida que se envía a la API, derivado en memoria de {@code schemas/<tipo>.schema.json}: copia del
- * esquema local sin las claves {@code $schema}, {@code title} y {@code minimum} en ningún nivel. Los esquemas locales
- * siguen siendo la única fuente de verdad.
+ * Esquema de salida que se envía a la API, derivado en memoria de {@code schemas/<tipo>.schema.json} (extracción) o de
+ * {@code schemas/classification.schema.json} (clasificación): copia del esquema local sin las claves {@code $schema},
+ * {@code title} y {@code minimum} en ningún nivel. Los esquemas locales siguen siendo la única fuente de verdad.
  */
 final class ClaudeOutputSchema {
 
@@ -28,6 +28,9 @@ final class ClaudeOutputSchema {
     private static final Map<DocumentType, String> RESOURCES = Map.of(
             DocumentType.INVOICE, "schemas/invoice.schema.json",
             DocumentType.DELIVERY_NOTE, "schemas/delivery-note.schema.json");
+
+    /** Esquema local de la clasificación. */
+    static final String CLASSIFICATION_RESOURCE = "schemas/classification.schema.json";
 
     private static final JsonMapper MAPPER = JsonMapper.builder().build();
 
@@ -43,6 +46,15 @@ final class ClaudeOutputSchema {
         if (resource == null) {
             throw new IllegalArgumentException("solo hay esquema para INVOICE y DELIVERY_NOTE: " + type);
         }
+        return deriveFrom(resource);
+    }
+
+    /** Esquema de clasificación derivado (copia nueva en cada llamada). */
+    static ObjectNode deriveClassification() {
+        return deriveFrom(CLASSIFICATION_RESOURCE);
+    }
+
+    private static ObjectNode deriveFrom(String resource) {
         return (ObjectNode) strip(loadLocal(resource));
     }
 

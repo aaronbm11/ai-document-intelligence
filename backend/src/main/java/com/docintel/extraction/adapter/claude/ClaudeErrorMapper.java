@@ -59,9 +59,9 @@ final class ClaudeErrorMapper {
             int status = service.statusCode();
             String errorType = service.errorType().map(ErrorType::asString).orElse("desconocido");
             StringBuilder message = new StringBuilder("La API de Anthropic respondió HTTP ")
-                    .append(status).append(" (").append(ClaudeDocumentExtractor.truncate(errorType)).append(')');
+                    .append(status).append(" (").append(ClaudeMessageCaller.truncate(errorType)).append(')');
             service.apiMessage().filter(text -> !text.isBlank())
-                    .ifPresent(text -> message.append(": ").append(ClaudeDocumentExtractor.truncate(text)));
+                    .ifPresent(text -> message.append(": ").append(ClaudeMessageCaller.truncate(text)));
             return failure(reasonForStatus(status), message.toString(), exception, apiKey);
         }
         if (exception instanceof AnthropicInvalidDataException) {
@@ -78,7 +78,7 @@ final class ClaudeErrorMapper {
     private static Failure failure(ExtractionFailureReason reason, String message, RuntimeException original,
             String apiKey) {
         return new Failure(reason, mask(message, apiKey), original.getClass().getName(),
-                ClaudeDocumentExtractor.truncate(mask(original.getMessage(), apiKey)));
+                ClaudeMessageCaller.truncate(mask(original.getMessage(), apiKey)));
     }
 
     /** Sustituye por {@code ***} cada aparición de la clave (si la hay) en un texto externo. */
