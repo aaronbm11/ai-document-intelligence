@@ -377,6 +377,102 @@ en las tareas, se pide también recorrerlas todas para comprobar que ninguna usa
 **Pendiente menor:** quedan caracteres invisibles literales en ficheros del cambio 1 (`Spaces`, `AmountParser` y dos
 tests). Unificarlo en un cambio de limpieza.
 
+## 2026-12-01 · Cambio 4: `add-claude-extractor` (spec)
+
+Es el primer adaptador real del puerto `DocumentExtractor`: `ClaudeDocumentExtractor`, en
+`extraction.adapter.claude`, con el SDK oficial `anthropic-java`.
+
+**Cómo funciona una extracción**
+1. Se recibe el tipo de documento y el texto de cada página.
+2. Se carga el prompt versionado (`prompts/invoice/v1.md`). Este prompt pide `null` cuando falta un dato, prohíbe
+   inferir y exige citas literales.
+3. El texto del documento va delimitado con `<document>` y `<page number="N">`, y se trata como dato no confiable.
+   Si el propio texto trae esas etiquetas, su `<` se neutraliza para que no pueda cerrar el bloque.
+4. Se envía a la API una **salida estructurada** con un esquema JSON derivado en memoria de
+   `schemas/*.schema.json`. No hay una segunda copia del esquema.
+5. La respuesta se valida en Java y pasa por el normalizador y las validaciones de siempre, incluida la
+   comprobación de citas.
+6. Se registran proveedor, modelo (el que devuelve la API), versión del prompt, tokens, latencia y coste
+   (`BigDecimal`).
+
+**Parámetros:** Claude Opus 5.5 con `effort: low`. En este modelo el pensamiento no se puede desactivar: se regula
+con el esfuerzo, que por defecto es `medium`. `max_tokens` es 16000. El modelo y los precios son configurables, de
+cara a comparar modelos más adelante.
+
+**Decisiones del usuario (todas siguen la recomendación del autor):**
+1. **Rechazo del modelo:** se trata como el fallo `REFUSED`, no reintentable, y el documento va a revisión. No se
+   usa el fallback de servidor: está en beta, sin API Java documentada, y cambiaría el modelo que responde, lo que
+   estorba en la comparación de modelos.
+2. **Fallos:** se lanza la excepción tipada `ExtractionFailedException`, con 10 motivos, cada uno marcado como
+   reintentable o no. La interfaz del puerto no cambia. Ninguna excepción del SDK sale del adaptador.
+3. **Prueba real:** se incluye un test real opcional (`@Tag("llm")`, perfil `-Pllm`). Queda excluido por defecto y
+   solo se ejecuta con confirmación, porque cuesta dinero.
+4. **Sin clave de API:** la aplicación arranca igual y el extractor falla con `NOT_CONFIGURED` sin hacer ninguna
+   llamada.
+
+**Aislamiento:** el SDK usa Jackson 2 y el proyecto usa Jackson 3. Las dos dependencias quedan confinadas al
+adaptador mediante reglas ArchUnit.
+
+**Tests:** usan un servidor HTTP falso (el `HttpServer` del JDK) con respuestas sintéticas, y también comprueban el
+cuerpo de la petición enviada.
+
+**Revisión de la spec: 3 rondas.**
+1. **Primera ronda.** La regla «un fallo lleva metadatos si hubo respuesta del proveedor» chocaba con los
+   escenarios: un 429 o un cuerpo corrupto son respuestas, pero no traen consumo de tokens. Se precisó la regla:
+   solo llevan metadatos los fallos con un mensaje interpretable que incluya `usage`, como una respuesta truncada o
+   rechazada, que sí se cobran.
+   - Mejoras incorporadas en esta ronda:
+     - requisito «Registro sin datos del documento»;
+     - `getCause()` nulo en todas las excepciones;
+     - valores límite de la configuración;
+     - fusión de precios campo a campo.
+2. **Segunda ronda.** La lista cerrada de lo que se puede registrar no incluía el mensaje de error de la API, que el
+   diseño sí usaba. Tras dos rondas bloqueadas, la regla del proyecto obliga a preguntar al usuario.
+   - **Decisión del usuario:** incluir el mensaje de la API, recortado a 300 caracteres. Es más útil para depurar y
+     describe la petición, no el contenido de la factura.
+3. **Tercera ronda.** Aprobada.
+
+**Resultado:** 19 requisitos, 77 escenarios y 18 tareas.
+
+## 2026-12-01 · Cambio 4: implementación, revisión y QA
+
+**Implementación:** SDK `anthropic-java` 3.15.0, la última estable, no la 3.3.0 de la documentación. Trae Jackson
+2.21 y OkHttp 4.12, y no hay conflictos con Spring Boot 4.2 ni con Jackson 3. Al final quedaron 523 tests.
+- **Hallazgo del SDK:** en la versión 3.x, `apiKey()` envía `Authorization: Bearer`. Se fuerza `X-Api-Key` y el SDK
+  deja de añadir la cabecera Bearer; el revisor lo comprobó con `javap`.
+
+**Revisión de código. Primera vuelta: CAMBIOS REQUERIDOS**, por otro fallo de seguridad real.
+- Una clave con un carácter de control (por ejemplo, un `.env` guardado con CRLF) hacía que OkHttp lanzara
+  `IllegalArgumentException("Unexpected char 0x0d … in X-Api-Key value: <clave>")`. OkHttp solo oculta el valor de
+  `Authorization`, `Cookie` y unas pocas cabeceras más. El adaptador copiaba ese mensaje en el WARN: **la clave
+  completa acababa en el log**. El revisor lo reprodujo con una clave falsa.
+- **Corrección en dos capas:**
+  - la configuración rechaza las claves que no sean ASCII visible, sin mostrarlas;
+  - toda salida externa pasa por un enmascarado que sustituye la clave por `***`.
+- **Otras mejoras de esa vuelta:**
+  - el nombre del campo obligatorio que falta aparece en el error;
+  - los nombres de propiedad desconocidos no se copian al log;
+  - `base-url` con credenciales no aparece en los mensajes;
+  - `effort` solo admite valores exactos;
+  - tests de varios bloques `text` y de `redacted_thinking`.
+- **Resultado:** 539 tests y segunda vuelta APROBADA.
+- **Lección:** las librerías de terceros también escriben datos sensibles en sus mensajes de error. Hay que
+  enmascarar en la frontera, no fiarse de ellas.
+
+**QA: OK.**
+- Builds: el normal da 539 tests y el de `-Pocr` da 540.
+- Escenarios: 77 de 77 del cambio, y en regresión 232 de 232.
+- **Primera llamada real a Claude**, autorizada por el usuario: extracción de la factura sintética `F-2026/001`.
+
+  | Modelo | Tokens de entrada | Tokens de salida | Latencia | Coste |
+  |---|---|---|---|---|
+  | `claude-opus-5-5`, `effort low` | 2380 | 1083 | 17,8 s | **0,031 USD** |
+
+- La API **aceptó el esquema derivado**: el riesgo del límite de 16 uniones no se materializó para la factura. El
+  esquema del albarán todavía no se ha probado en real; queda para el cambio de evaluación.
+- La sesión se cortó por el límite de uso justo después de la llamada. El orquestador comprobó en los informes de
+  surefire que ya se había hecho, y no la repitió.
+
 ## Pendiente de documentar
 
 - [x] Explicación de la interfaz `DocumentExtractor` y del patrón de adaptadores.
