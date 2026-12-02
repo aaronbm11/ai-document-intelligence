@@ -626,6 +626,52 @@ recalculó los argumentos a mano. Dejó 9 mejoras, todas aplicadas, entre ellas:
 **Lección:** `Locale.lookup` no es intuitivo con exclusiones (`q=0`). Merece la pena probar con cabeceras reales
 cualquier pieza que dependa de la biblioteca estándar.
 
+## 2026-12-02 · Cambio 7: `add-persistence-docker` (spec)
+
+**Objetivo:** guardar en PostgreSQL los documentos procesados y levantar la demo completa con `docker compose up`.
+
+**Decisiones del usuario:**
+- **Sin empresas, NIF ni MCP.** El usuario propuso guardar empresas por NIF para un futuro servidor MCP y luego lo
+  descartó: irá en otro proyecto, con una idea que encaje mejor. Antes se aclaró que el NIF no siempre está en el
+  documento: el del emisor es obligatorio en las facturas, el del destinatario no siempre, y un albarán puede no
+  llevar ninguno.
+- **Duplicados:** con el mismo SHA-256 se devuelve el documento guardado, sin volver a llamar al LLM.
+- **Rechazos y fallos del LLM:** no se guardan.
+- **ORM:** Spring Data JPA + Hibernate, con Flyway para las migraciones y `ddl-auto=validate`.
+
+**Diseño:**
+- **Tablas:**
+  - `document`: los metadatos en columnas y el resultado en `jsonb`, con un formato propio y versionado.
+  - `document_content`: el PDF en `bytea`, separado y sin asociación JPA, para no cargarlo al consultar.
+  - `llm_call`: una fila por llamada al LLM.
+- **API:**
+  - `POST /api/documents`: 201 con `Location` si el documento es nuevo, 200 si es un duplicado.
+  - `GET /api/documents/{id}`, con los mensajes en el idioma de la petición.
+  - Un id inexistente da 404 `document-not-found`.
+- **Arquitectura:** un `DocumentService` sin Spring, con un puerto de repositorio. No hay ninguna transacción
+  abierta durante la llamada al LLM.
+- **Docker Compose:**
+  - imagen del backend multietapa con Tesseract y usuario no root;
+  - el backend escucha en `0.0.0.0` dentro del contenedor y se publica en `127.0.0.1:8080`;
+  - la clave llega solo en tiempo de ejecución.
+- **Prueba de humo** (`scripts/smoke-compose.sh`): usa un proyecto de Compose aparte, un fichero de entorno temporal
+  y la clave vacía, que comprueba dentro del contenedor. No puede gastar dinero ni tocar el `.env`.
+- **Desarrollo:** `./mvnw spring-boot:test-run` arranca la aplicación con un PostgreSQL de Testcontainers.
+
+**Revisión de la spec:**
+- **Ronda 1, bloqueada (4 bloqueos):**
+  1. un requisito de i18n seguía hablando de «la respuesta 200»;
+  2. un test de configuración se rompía sin tarea que lo previera;
+  3. un escenario de Compose no era determinista;
+  4. la limpieza del script tras un fallo no se podía probar.
+- **Ronda 2, aprobada.** Entre las mejoras aplicadas están estas trampas de JPA:
+  - `save` con id asignado hace `merge` (un UPDATE silencioso), así que se usa `Persistable` o `persist`;
+  - la excepción de duplicado tiene que ser unchecked para que `@Transactional` haga rollback;
+  - un `@OneToOne` no es perezoso sin instrumentar el bytecode;
+  - los tipos que `ddl-auto=validate` rechaza.
+
+**Resultado:** 33 requisitos, 88 escenarios y 17 tareas.
+
 ## Pendiente de documentar
 
 - [x] Explicación de la interfaz `DocumentExtractor` y del patrón de adaptadores.
