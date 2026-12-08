@@ -2,14 +2,17 @@ package com.docintel.document.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.docintel.PostgresTestcontainer;
 import jakarta.servlet.MultipartConfigElement;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.testcontainers.context.ImportTestcontainers;
 import org.springframework.context.ApplicationContext;
 import org.springframework.core.env.Environment;
 
 /** Contexto completo con la configuración por defecto, sin clave y sin llamadas al LLM. */
+@ImportTestcontainers(PostgresTestcontainer.class)
 @SpringBootTest(properties = "docintel.extraction.claude.api-key=")
 class MultipartLimitsTest {
 

@@ -1,0 +1,38 @@
+# Demo local de AI Document Intelligence: PostgreSQL + backend.
+# Uso: cp .env.example .env, rellena los valores y ejecuta docker compose up --build.
+# Las variables se interpolan desde .env (o desde el shell, que tiene prioridad). No se usa env_file: así una variable
+# del shell puede sustituir a la de .env, y la prueba de humo fuerza la clave vacía.
+services:
+  postgres:
+    image: postgres:17.12-alpine
+    environment:
+      POSTGRES_DB: "${POSTGRES_DB:?falta POSTGRES_DB (cópiala de .env.example a .env)}"
+      POSTGRES_USER: "${POSTGRES_USER:?falta POSTGRES_USER (cópiala de .env.example a .env)}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?falta POSTGRES_PASSWORD (defínela en .env)}"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - "pgdata:/var/lib/postgresql/data"
+    # Sin ports: PostgreSQL solo es accesible desde la red interna de Compose.
+
+  backend:
+    build: ./backend
+    ports:
+      # Solo en la interfaz de bucle local: la API no tiene autenticación y cada documento nuevo puede costar dinero.
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SERVER_ADDRESS: "0.0.0.0"
+      SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres:5432/${POSTGRES_DB:?falta POSTGRES_DB}"
+      SPRING_DATASOURCE_USERNAME: "${POSTGRES_USER:?falta POSTGRES_USER}"
+      SPRING_DATASOURCE_PASSWORD: "${POSTGRES_PASSWORD:?falta POSTGRES_PASSWORD}"
+      # Vacía si no está definida: la aplicación arranca y el procesado con LLM responde 503.
+      ANTHROPIC_API_KEY: "${ANTHROPIC_API_KEY:-}"
+
+volumes:
+  pgdata:

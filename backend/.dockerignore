@@ -1,0 +1,7 @@
+# Fuera del contexto de construcción de la imagen: secretos, resultados de compilación y metadatos del IDE y de git.
+.env
+.env.*
+target/
+.git/
+.idea/
+*.iml

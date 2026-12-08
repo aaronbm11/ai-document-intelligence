@@ -40,6 +40,7 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
  * <ul>
  *   <li>Falta la parte {@code file} o multipart mal formado: 400 {@code invalid-request}.
  *   <li>Ruta inexistente: 404 {@code not-found}.
+ *   <li>Documento inexistente o id que no es un UUID: 404 {@code document-not-found}.
  *   <li>Método no admitido: 405 {@code method-not-allowed}, con la cabecera {@code Allow}.
  *   <li>{@code Accept} sin {@code application/json}: 406 {@code not-acceptable}.
  *   <li>Petición que no es {@code multipart/form-data}: 415 {@code unsupported-media-type}.
@@ -132,6 +133,11 @@ public class DocumentApiExceptionHandler extends ResponseEntityExceptionHandler 
         ProblemDetail problem = problem(HttpStatus.UNPROCESSABLE_CONTENT, "file-" + kebab(ex.code().name()), request);
         problem.setProperty("code", ex.code().name());
         return respond(problem, new HttpHeaders());
+    }
+
+    @ExceptionHandler(DocumentNotFoundException.class)
+    ResponseEntity<ProblemDetail> handleDocumentNotFound(DocumentNotFoundException ex, WebRequest request) {
+        return respond(problem(HttpStatus.NOT_FOUND, "document-not-found", request), new HttpHeaders());
     }
 
     @ExceptionHandler(LlmFailureException.class)

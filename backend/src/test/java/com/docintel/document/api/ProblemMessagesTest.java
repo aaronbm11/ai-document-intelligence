@@ -24,7 +24,7 @@ class ProblemMessagesTest {
     // Spec: document-api / Requirement: Tablas de mensajes es y en
     @Test
     void cadaClaveDeLaTablaExisteYNoEstaEnBlanco() {
-        assertThat(ProblemTexts.BY_SLUG).hasSize(22);
+        assertThat(ProblemTexts.BY_SLUG).hasSize(23);
         assertThat(ProblemTexts.EN.keySet()).containsExactlyElementsOf(ProblemTexts.BY_SLUG.keySet());
         assertThat(ES.stringPropertyNames()).isEqualTo(EN.stringPropertyNames());
         assertTexts(ES, ProblemTexts.BY_SLUG);
@@ -97,10 +97,10 @@ class ProblemMessagesTest {
     // Spec: document-api / Requirement: Tablas de mensajes es y en / Scenario: Mismas claves y ningún texto en blanco
     @Test
     void mismasClavesYNingunTextoEnBlanco() {
-        int expectedSize = 2 * 22 + FindingCode.values().length + WarningCode.values().length;
+        int expectedSize = 2 * 23 + FindingCode.values().length + WarningCode.values().length;
 
         assertThat(ES.stringPropertyNames()).isEqualTo(EN.stringPropertyNames()).hasSize(expectedSize);
-        assertThat(expectedSize).isEqualTo(61);
+        assertThat(expectedSize).isEqualTo(63);
         for (Properties table : new Properties[] {ES, EN}) {
             table.stringPropertyNames().forEach(key -> assertThat(table.getProperty(key)).as(key).isNotBlank());
         }
@@ -109,7 +109,7 @@ class ProblemMessagesTest {
     // Spec: document-api / Requirement: Tablas de mensajes es y en / Scenario: Una clave por cada type y por cada código
     @Test
     void unaClavePorCadaTypeYPorCadaCodigo() {
-        assertThat(ProblemTexts.BY_SLUG).hasSize(22);
+        assertThat(ProblemTexts.BY_SLUG).hasSize(23);
         assertThat(FindingCode.values()).hasSize(11);
         assertThat(WarningCode.values()).hasSize(6);
         assertThat(new TreeSet<>(ES.stringPropertyNames())).isEqualTo(expectedKeys());

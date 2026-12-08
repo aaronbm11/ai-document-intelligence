@@ -18,7 +18,7 @@
 
 ## 1. Base de datos y esquema
 
-- [ ] 1.1 Añadir PostgreSQL, Flyway y JPA, con la migración inicial (decisiones 1, 9 y 10):
+- [x] 1.1 Añadir PostgreSQL, Flyway y JPA, con la migración inicial (decisiones 1, 9 y 10):
   - **`pom.xml`:**
     - `spring-boot-starter-data-jpa`, `spring-boot-starter-flyway`, `org.flywaydb:flyway-database-postgresql` y
       `org.postgresql:postgresql` (runtime);
@@ -39,19 +39,19 @@
   - Test `SchemaMigrationTest`, con contexto completo y el contenedor compartido.
   - Escenarios: `document-persistence` / «Esquema creado por Flyway» / «Migración sobre una base vacía» y
     «Configuración de JPA».
-- [ ] 1.2 Crear en test `PostgresTestcontainerConfiguration` y `TestBackendApplication` (decisión 12):
+- [x] 1.2 Crear en test `PostgresTestcontainerConfiguration` y `TestBackendApplication` (decisión 12):
   - la aplicación se lanza con `./mvnw spring-boot:test-run` contra el contenedor de `PostgresTestcontainer`;
   - sin escenario propio: es una herramienta de desarrollo;
   - comprobar a mano que arranca y que `POST /api/documents` con un fichero que no es PDF responde 422.
 
 ## 2. Núcleo: tipos, puerto y servicio (sin Spring)
 
-- [ ] 2.1 Crear en `com.docintel.document` los tipos y el puerto de la decisión 4:
+- [x] 2.1 Crear en `com.docintel.document` los tipos y el puerto de la decisión 4:
   - `StoredDocument`, `NewDocument` (con su validación y la copia del contenido), `DuplicateDocumentException` y la
     interfaz `DocumentRepository`;
   - test unitario `NewDocumentTest`.
   - Escenarios: `document-persistence` / «Documento nuevo válido» / «Valores no válidos» y «Copia del contenido».
-- [ ] 2.2 Crear `DocumentService` y `SubmissionResult` (`Created`, `Duplicate`, `Rejected` y `Failed`) en
+- [x] 2.2 Crear `DocumentService` y `SubmissionResult` (`Created`, `Duplicate`, `Rejected` y `Failed`) en
   `com.docintel.document` (decisiones 4 y 6):
   - Pasos de `submit` y log según la decisión 4.
   - Crear en test `InMemoryDocumentRepository`, que imita el puerto:
@@ -70,7 +70,7 @@
 
 ## 3. Adaptador JPA
 
-- [ ] 3.1 Crear el adaptador en `com.docintel.document.persistence` (decisiones 1, 2, 3 y 5):
+- [x] 3.1 Crear el adaptador en `com.docintel.document.persistence` (decisiones 1, 2, 3 y 5):
   - **Entidades JPA** `DocumentEntity`, `DocumentContentEntity` y `LlmCallEntity`, más las interfaces de Spring Data.
   - **`ResultJsonCodec`** con sus records del formato v1:
     - usa un `JsonMapper` de Jackson 3 propio y estricto;
@@ -108,7 +108,7 @@
 
 ## 4. API
 
-- [ ] 4.1 Subir documentos a través de `DocumentService` (decisiones 4, 6, 7 y 9):
+- [x] 4.1 Subir documentos a través de `DocumentService` (decisiones 4, 6, 7 y 9):
   - **Bean.** `DocumentConfiguration` crea `DocumentService` con `Clock.systemUTC()` y `UUID::randomUUID`.
   - **`DocumentConfigurationTest`:** el `ApplicationContextRunner` añade
     `withBean(DocumentRepository.class, InMemoryDocumentRepository::new)` y comprueba también
@@ -145,7 +145,7 @@
       un duplicado), «Motivo de un documento no soportado» (con 201) y «Extensiones de los errores sin traducir»
       (test actual, sin cambios).
     - «Subida de un documento ya guardado» / «La misma factura con otro nombre» y «Duplicado pedido en otro idioma».
-- [ ] 4.2 Añadir `GET /api/documents/{id}` y el `type` `document-not-found` (decisión 7):
+- [x] 4.2 Añadir `GET /api/documents/{id}` y el `type` `document-not-found` (decisión 7):
   - **`@GetMapping("/{id}")`** con `produces = application/json` y la variable de ruta como `String`. Un id que no es
     un UUID, o un documento inexistente, lanza una excepción propia que el advice convierte en 404
     `document-not-found`.
@@ -165,12 +165,12 @@
 
 ## 5. Contexto completo con PostgreSQL
 
-- [ ] 5.1 Ampliar `EndToEndWithFakeApiTest` (decisiones 6 y 9):
+- [x] 5.1 Ampliar `EndToEndWithFakeApiTest` (decisiones 6 y 9):
   - tras la subida, comprobar con `JdbcTemplate` las filas de `document` y `llm_call`;
   - después, una segunda subida y un `GET`, comprobando que el servidor falso sigue con 2 peticiones.
   - Escenarios: `document-api` / «Extremo a extremo con el servidor falso» / «Factura de principio a fin» y «Segunda
     subida y consulta sin llamar al servidor falso».
-- [ ] 5.2 Comprobar en el contexto completo qué no se guarda y que no hay transacción durante el LLM (decisión 5):
+- [x] 5.2 Comprobar en el contexto completo qué no se guarda y que no hay transacción durante el LLM (decisión 5):
   - **`NoApiKeyTest`:** vaciar las tablas en `@BeforeEach` y comprobar que tras el 503 `document` está vacía.
   - **`NoTransactionDuringLlmTest`:**
     - un `@TestConfiguration` con un `DocumentClassifier` `@Primary` que anota
@@ -181,7 +181,7 @@
 
 ## 6. Arquitectura
 
-- [ ] 6.1 Añadir a `ArchitectureTest` las reglas de la persistencia y actualizar el Javadoc de
+- [x] 6.1 Añadir a `ArchitectureTest` las reglas de la persistencia y actualizar el Javadoc de
   `com.docintel.document.package-info` con `DocumentService`, el puerto y el paquete `document.persistence`:
   - `jakarta.persistence..`, `org.springframework.data..`, `org.springframework.dao..`,
     `org.springframework.transaction..` y `org.hibernate..` solo se usan en `document.persistence`;
@@ -193,7 +193,7 @@
 
 ## 7. Demo con Docker Compose
 
-- [ ] 7.1 Crear los ficheros de despliegue (decisión 10):
+- [x] 7.1 Crear los ficheros de despliegue (decisión 10):
   - `backend/Dockerfile`, `backend/.dockerignore`, `compose.yaml` en la raíz y `.env.example`;
   - `.gitignore` ya ignora `.env` y deja pasar `.env.example`: comprobarlo, sin cambiarlo.
   - Test estático `LocalDeploymentFilesTest` en `backend/src/test/java/com/docintel/`:
@@ -210,7 +210,7 @@
     - «Orden de arranque y conexión a la base de datos» / «Dependencia y conexión en compose.yaml».
     - «Secretos fuera del repositorio y de la imagen» / «.env.example y .gitignore».
     - «Prueba de humo sin LLM real» / «Sin nombres de contenedor fijos».
-- [ ] 7.2 Crear `scripts/smoke/factura.pdf` y `scripts/smoke/blanco.pdf` y el test que los comprueba
+- [x] 7.2 Crear `scripts/smoke/factura.pdf` y `scripts/smoke/blanco.pdf` y el test que los comprueba
   (decisión 11):
   - `factura.pdf` tiene las líneas de `fixtures/raw/invoice-f-2026-001.page1.txt`; `blanco.pdf` es 1 página en
     blanco.
@@ -221,7 +221,7 @@
   - El test compara el texto extraído, no los bytes.
   - Test `SmokePdfsTest`, con `PdfTextExtractor` y un `FakeOcrEngine` que responde sin texto.
   - Escenario: `local-deployment` / «Prueba de humo sin LLM real» / «PDF de la prueba de humo».
-- [ ] 7.3 Crear `scripts/smoke-compose.sh` (bash, ejecutable) según la decisión 11:
+- [x] 7.3 Crear `scripts/smoke-compose.sh` (bash, ejecutable) según la decisión 11:
   - todas las órdenes con `docker compose -f compose.yaml -p docintel-smoke --env-file "$TMP_ENV"`;
   - `$TMP_ENV`, creado con `mktemp`, con `POSTGRES_DB=docintel`, `POSTGRES_USER=docintel`, una `POSTGRES_PASSWORD`
     aleatoria y `ANTHROPIC_API_KEY=sk-ant-ficticia-0000`, mientras el shell exporta `ANTHROPIC_API_KEY=` vacía; el
@@ -234,7 +234,7 @@
   - un comentario `# Spec:` en cada comprobación.
   - Ejecutarlo dos veces con Docker en marcha y dejar las salidas en el informe de la tarea (no cuesta dinero):
     1. una ejecución completa con éxito;
-    2. otra con `timeout -s INT 60 scripts/smoke-compose.sh`, que la interrumpe después de `up` (la imagen ya está
+    2. otra con `timeout -s INT 12 scripts/smoke-compose.sh`, que la interrumpe con la demo ya lanzada (la imagen ya está
        en caché por la primera).
     Tras cada una, `docker ps -a --filter label=com.docker.compose.project=docintel-smoke -q` y
     `docker volume ls -q --filter name=docintel-smoke_pgdata` no devuelven nada. La ejecución interrumpida tiene que
@@ -254,7 +254,7 @@
 
 ## 8. Documentación y cierre
 
-- [ ] 8.1 Crear un `README.md` mínimo en la raíz (pendiente de confirmar por el usuario), en español:
+- [x] 8.1 Crear un `README.md` mínimo en la raíz (pendiente de confirmar por el usuario), en español:
   - qué es el proyecto, en 2 líneas;
   - requisitos: Docker con Compose v2 y, para desarrollar, Java 21;
   - `cp .env.example .env` y qué variable rellenar;
@@ -264,7 +264,7 @@
   - el aviso de que, con clave, cada documento nuevo cuesta dinero;
   - que `./mvnw verify` necesita Docker y cómo lanzar `scripts/smoke-compose.sh`;
   - desarrollo sin Compose: `./mvnw spring-boot:test-run` con `TestBackendApplication` y un PostgreSQL efímero.
-- [ ] 8.2 Ejecutar `env -u ANTHROPIC_API_KEY ./mvnw verify` desde `backend/`, con Docker en marcha, y comprobar:
+- [x] 8.2 Ejecutar `env -u ANTHROPIC_API_KEY ./mvnw verify` desde `backend/`, con Docker en marcha, y comprobar:
   - que termina en verde;
   - que cada escenario de los tres deltas tiene al menos un test con su comentario `// Spec:` o `# Spec:`;
   - que `git diff main -- backend/src/test`, en los métodos de test que ya existían, solo contiene lo siguiente
@@ -279,7 +279,7 @@
       (tarea 4.1);
     - los recuentos 22 → 23 y 61 → 63 de `ProblemMessagesTest` y el `type` nuevo de `ProblemTexts` (tarea 4.2);
     - las ampliaciones de `EndToEndWithFakeApiTest` (tarea 5.1) y `NoApiKeyTest` (tarea 5.2).
-- [ ] 8.3 Anotar en `docs/bitacora.md` las decisiones del cambio. Lo hace la sesión principal, no el implementer:
+- [x] 8.3 Anotar en `docs/bitacora.md` las decisiones del cambio. Lo hace la sesión principal, no el implementer:
   - modelo híbrido con `jsonb`;
   - formato propio y versionado;
   - texto de las páginas guardado;
@@ -288,4 +288,4 @@
   - 201/200 y `document-not-found`;
   - Docker obligatorio en los tests;
   - la demo con Compose.
-- [ ] 8.4 Ejecutar `openspec validate add-persistence-docker --strict` y comprobar que pasa.
+- [x] 8.4 Ejecutar `openspec validate add-persistence-docker --strict` y comprobar que pasa.
