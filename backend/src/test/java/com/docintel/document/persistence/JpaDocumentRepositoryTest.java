@@ -7,12 +7,19 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.docintel.PostgresTestcontainer;
+import com.docintel.document.DocumentContent;
+import com.docintel.document.DocumentPage;
 import com.docintel.document.DocumentRepository;
+import com.docintel.document.DocumentStatus;
+import com.docintel.document.DocumentSummary;
 import com.docintel.document.DuplicateDocumentException;
+import com.docintel.document.LlmCallSummary;
 import com.docintel.document.NewDocument;
 import com.docintel.document.PersistenceFixtures;
 import com.docintel.document.PipelineFixtures;
+import com.docintel.document.PipelineOutcome;
 import com.docintel.document.PipelineResult;
+import com.docintel.document.PipelineStage;
 import com.docintel.document.StoredDocument;
 import com.docintel.extraction.DocumentType;
 import com.docintel.extraction.ExtractionMetadata;
@@ -21,12 +28,15 @@ import com.docintel.extraction.FakeDocumentExtractor;
 import com.docintel.extraction.InvoiceExtraction;
 import com.docintel.extraction.RawFixtures;
 import com.docintel.processing.TestPdfs;
+import com.docintel.review.ReviewStatus;
 import java.math.BigDecimal;
 import java.security.MessageDigest;
 import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -156,6 +166,8 @@ class JpaDocumentRepositoryTest {
         assertThat(row.get("document_type")).isEqualTo("INVOICE");
         assertThat(((Timestamp) row.get("created_at")).toInstant()).isEqualTo(CREATED_AT);
         assertThat(((Number) row.get("result_format_version")).intValue()).isEqualTo(1);
+        assertThat(row.get("review_status")).isEqualTo("NOT_REQUIRED");
+        assertThat(row.get("review_version")).isEqualTo(0);
         byte[] content = jdbc.queryForObject("SELECT content FROM document_content WHERE document_id = ?",
                 byte[].class, ID_1);
         assertThat(content).isEqualTo(pdf);
@@ -175,6 +187,7 @@ class JpaDocumentRepositoryTest {
         assertThat(row.get("document_type")).isNull();
         assertThat(row.get("status")).isEqualTo("NEEDS_REVIEW");
         assertThat(row.get("outcome")).isEqualTo("AMBIGUOUS");
+        assertThat(row.get("review_status")).isEqualTo("PENDING");
     }
 
     // --- Formato del resultado guardado ---
@@ -442,5 +455,87 @@ class JpaDocumentRepositoryTest {
                 .isNotInstanceOf(DuplicateDocumentException.class);
 
         assertThat(count("document")).isEqualTo(1);
+    }
+
+    // --- Lista y PDF ---
+
+    private DocumentPage list(ReviewStatus status, int page, int size) {
+        RecordingStatementInspector.clear();
+        return repository.list(Optional.ofNullable(status), page, size);
+    }
+
+    /** Las 3 sentencias de una página llena: los documentos, el total y las llamadas, todas juntas. */
+    private static void assertThreeStatements() {
+        List<String> statements = RecordingStatementInspector.statements();
+        assertThat(statements).hasSize(3);
+        assertThat(statements).filteredOn(sql -> sql.contains("llm_call")).hasSize(1);
+    }
+
+    // Spec: document-persistence / Requirement: Llamadas al LLM en la lista / Scenario: Páginas, modelos y número de consultas
+    @Test
+    void paginasModelosYNumeroDeConsultas() {
+        UUID invoiceId = UUID.fromString("99999999-9999-9999-9999-999999999999");
+        Instant older = Instant.parse("2026-12-02T10:00:00Z");
+        byte[] blank = TestPdfs.blank(2);
+        repository.save(new NewDocument(ID_2, sha256(blank), older, blank, blank(blank)));
+        byte[] contract = TestPdfs.nativeText("CONTRATO DE ARRENDAMIENTO DE LOCAL");
+        ExtractionMetadata m = PipelineFixtures.CLASSIFICATION_METADATA;
+        PipelineResult.Completed unsupported = PersistenceFixtures.completed(PipelineFixtures.pipeline(
+                FakeDocumentClassifier.returning(DocumentType.UNSUPPORTED).withMetadata(new ExtractionMetadata(
+                        m.provider(), "claude-haiku-4-5", m.promptVersion(), m.inputTokens(), m.outputTokens(),
+                        m.latencyMillis(), m.estimatedCostUsd())),
+                PersistenceFixtures.invoiceExtractor()), contract, "contrato.pdf");
+        repository.save(new NewDocument(ID_1, sha256(contract), older, contract, unsupported));
+        byte[] invoice = PipelineFixtures.invoicePdf();
+        repository.save(new NewDocument(invoiceId, sha256(invoice), Instant.parse("2026-12-03T10:00:00Z"), invoice,
+                PersistenceFixtures.completeInvoice(invoice)));
+
+        DocumentPage first = list(null, 0, 2);
+        assertThreeStatements();
+        DocumentPage second = list(null, 1, 2);
+        assertThat(RecordingStatementInspector.statements()).hasSizeLessThanOrEqualTo(3);
+        DocumentPage third = list(null, 2, 2);
+        assertThat(RecordingStatementInspector.statements()).noneMatch(sql -> sql.contains("llm_call"));
+        DocumentPage single = list(null, 0, 1);
+        assertThreeStatements();
+
+        assertThat(first.items()).extracting(DocumentSummary::id).containsExactly(invoiceId, ID_1);
+        assertThat(second.items()).extracting(DocumentSummary::id).containsExactly(ID_2);
+        assertThat(third.items()).isEmpty();
+        assertThat(List.of(first, second, third)).extracting(DocumentPage::totalItems).containsOnly(3L);
+        assertThat(single.items()).containsExactly(first.items().getFirst());
+        assertThat(first.items().get(0).calls()).containsExactly(
+                new LlmCallSummary(PipelineStage.CLASSIFICATION, "anthropic", "claude-haiku-5-5"),
+                new LlmCallSummary(PipelineStage.EXTRACTION, "anthropic", "claude-opus-5-5"));
+        assertThat(first.items().get(1).calls()).containsExactly(
+                new LlmCallSummary(PipelineStage.CLASSIFICATION, "anthropic", "claude-haiku-4-5"));
+        assertThat(second.items().getFirst().calls()).isEmpty();
+    }
+
+    // Spec: document-persistence / Requirement: Lista y PDF sin leer el resultado / Scenario: Consultas sin el resultado
+    @Test
+    void consultasSinElResultado() {
+        byte[] invoice = PipelineFixtures.invoicePdf();
+        save(ID_1, invoice, PersistenceFixtures.completeInvoice(invoice));
+        byte[] blank = TestPdfs.blank(2);
+        save(ID_2, blank, blank(blank));
+
+        DocumentPage page = list(ReviewStatus.PENDING, 0, 20);
+        List<String> listStatements = RecordingStatementInspector.statements();
+        RecordingStatementInspector.clear();
+        DocumentContent content = repository.findContent(ID_1).orElseThrow();
+        List<String> contentStatements = RecordingStatementInspector.statements();
+
+        assertThat(page.items()).containsExactly(new DocumentSummary(ID_2, "blanco.pdf", CREATED_AT, 2,
+                DocumentStatus.NEEDS_REVIEW, PipelineOutcome.NO_TEXT, null, ReviewStatus.PENDING, List.of()));
+        assertThat(page.totalItems()).isEqualTo(1);
+        assertThat(content.content()).isEqualTo(invoice);
+        assertThat(content.fileName()).isEqualTo("factura.pdf");
+        assertThat(listStatements).isNotEmpty().noneMatch(sql -> sql.contains("document_content"));
+        assertThat(contentStatements).isNotEmpty();
+        // La columna, con su alias («d1_0.result»), y no result_format_version.
+        assertThat(java.util.stream.Stream.concat(listStatements.stream(), contentStatements.stream()))
+                .noneMatch(sql -> sql.matches("(?is).*\\bresult\\b.*"));
+        assertThat(repository.findContent(UUID.fromString("3f2b8c1e-0000-4000-8000-000000000000"))).isEmpty();
     }
 }

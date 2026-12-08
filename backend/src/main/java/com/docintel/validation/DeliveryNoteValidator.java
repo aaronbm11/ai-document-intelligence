@@ -13,6 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.SequencedMap;
+import java.util.Set;
 
 /**
  * Validador de albaranes. Orden fijo: incidencias de formato y obligatorios, incluidas las cantidades de cada línea
@@ -21,13 +22,26 @@ import java.util.SequencedMap;
  */
 public final class DeliveryNoteValidator {
 
-    private final RulePipeline<DeliveryNoteExtraction> pipeline = new RulePipeline<>(
-            List.of(new FormatIssueRule<>(), new RequiredFieldsRule<>(DeliveryNoteValidator::requiredFields)),
-            List.of(new DeliveryNoteLinesRule(), new TaxIdRule<>(), new QuoteSupportRule<>(),
-                    new DeliveryNoteValuedTotalRule()));
-
     public ValidationReport validate(DeliveryNoteExtraction note, Map<Integer, String> pageTexts) {
-        return ValidationReport.of(pipeline.run(note, pageTexts));
+        return validate(note, pageTexts, Set.of());
+    }
+
+    /**
+     * Valida un albarán con campos corregidos por una persona.
+     *
+     * @param correctedPaths rutas de los campos corregidos, que no necesitan cita; el resto de reglas se les aplica
+     * igual
+     */
+    public ValidationReport validate(DeliveryNoteExtraction note, Map<Integer, String> pageTexts,
+            Set<String> correctedPaths) {
+        return ValidationReport.of(pipeline(correctedPaths).run(note, pageTexts));
+    }
+
+    private static RulePipeline<DeliveryNoteExtraction> pipeline(Set<String> correctedPaths) {
+        return new RulePipeline<>(
+                List.of(new FormatIssueRule<>(), new RequiredFieldsRule<>(DeliveryNoteValidator::requiredFields)),
+                List.of(new DeliveryNoteLinesRule(), new TaxIdRule<>(), new QuoteSupportRule<>(correctedPaths),
+                        new DeliveryNoteValuedTotalRule()));
     }
 
     private static SequencedMap<String, ExtractedField<?>> requiredFields(DeliveryNoteExtraction note) {

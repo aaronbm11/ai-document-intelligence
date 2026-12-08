@@ -1,10 +1,11 @@
 package com.docintel.document.api;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * Cuerpo JSON de un documento: respuesta 201 o 200 de {@code POST /api/documents} y 200 de
- * {@code GET /api/documents/{id}}. DTOs inmutables separados del dominio; los construye
+ * {@code GET /api/documents/{id}} y de las rutas de revisión. DTOs inmutables separados del dominio; los construye
  * {@link DocumentResponseMapper}. Importes, cantidades, precios, porcentajes, pesos y costes van como cadena decimal;
  * las fechas, como cadena ISO 8601. Las claves con {@code null} se serializan siempre.
  *
@@ -13,10 +14,11 @@ import java.util.List;
  * @param outcome {@code EXTRACTED}, {@code UNSUPPORTED}, {@code AMBIGUOUS} o {@code NO_TEXT}
  * @param documentType tipo extraído, {@code UNSUPPORTED} o {@code null} (ambiguo o sin texto)
  * @param classification clasificación, o {@code null} sin texto
- * @param extraction extracción, o {@code null} si no se extrajo
- * @param validation validación, o {@code null} si no se extrajo
+ * @param extraction extracción original, o {@code null} si no se extrajo
+ * @param validation validación original, o {@code null} si no se extrajo
  * @param processing metadatos y avisos del procesado del PDF (sin el texto de las páginas)
  * @param llm llamadas al LLM y sus totales
+ * @param review revisión, con los datos actuales
  */
 public record DocumentResponse(
         String id,
@@ -27,7 +29,8 @@ public record DocumentResponse(
         Extraction extraction,
         Validation validation,
         Processing processing,
-        Llm llm) {
+        Llm llm,
+        Review review) {
 
     /**
      * Clasificación: candidatos y motivo. {@code reason} es texto generado por el modelo y se devuelve tal cual, sin
@@ -151,4 +154,27 @@ public record DocumentResponse(
             long outputTokens,
             long latencyMillis,
             String estimatedCostUsd) {}
+
+    /**
+     * Revisión: estado, versión que hay que enviar en la siguiente acción, rutas corregidas, extracción y validación
+     * actuales ({@code null} si no se extrajo) e historial.
+     */
+    public record Review(
+            String status,
+            int version,
+            List<String> correctedPaths,
+            Extraction extraction,
+            Validation validation,
+            List<ReviewAction> history) {}
+
+    /**
+     * Acción del historial. {@code reviewer} y {@code reason} se devuelven tal como se escribieron; nadie comprueba el
+     * nombre. {@code changes} está vacía en las aprobaciones y los rechazos.
+     */
+    public record ReviewAction(
+            int version, String type, String reviewer, String reason, String createdAt, List<ReviewChange> changes) {}
+
+    /** Cambio aplicado; {@code removedEntry} solo lleva datos en {@code REMOVE}. */
+    public record ReviewChange(
+            String op, String path, String previousValue, String newValue, Map<String, String> removedEntry) {}
 }

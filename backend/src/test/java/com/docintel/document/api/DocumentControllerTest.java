@@ -13,6 +13,7 @@ import com.docintel.extraction.FakeDocumentExtractor;
 import com.docintel.extraction.RawFixtures;
 import com.docintel.processing.ProcessingProperties;
 import com.docintel.processing.TestPdfs;
+import com.docintel.review.ReviewService;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
@@ -63,6 +64,11 @@ class DocumentControllerTest {
         @Bean
         DocumentService documentService(PipelineFakes fakes, ProcessingProperties processing) {
             return fakes.service(processing);
+        }
+
+        @Bean
+        ReviewService reviewService(PipelineFakes fakes) {
+            return fakes.reviewService();
         }
     }
 
@@ -159,6 +165,7 @@ class DocumentControllerTest {
                 .isEqualTo(MediaType.APPLICATION_JSON);
         ObjectNode actual = (ObjectNode) json(result);
         actual.remove("id");
+        actual.remove("review");
         ObjectNode expected = (ObjectNode) MAPPER.readTree(
                 TestResources.read("document-api/invoice-f-2026-001.response.json"));
         ObjectNode processing = (ObjectNode) actual.get("processing");
@@ -662,6 +669,20 @@ class DocumentControllerTest {
         return request.exchange();
     }
 
+    /** {@code DELETE /api/documents}, un método que la colección no admite. */
+    private MvcTestResult delete(String acceptLanguage) {
+        var request = mvc.delete().uri(URI_PATH);
+        if (acceptLanguage != null) {
+            request.header("Accept-Language", acceptLanguage);
+        }
+        return request.exchange();
+    }
+
+    /** Métodos de la cabecera {@code Allow}. */
+    private static List<String> allowedMethods(MvcTestResult result) {
+        return List.of(result.getResponse().getHeader("Allow").split("\\s*,\\s*"));
+    }
+
     private MvcTestResult sendInvoiceAcceptingXml(String acceptLanguage) {
         var request = mvc.post().uri(URI_PATH).multipart().file(file(PipelineFixtures.invoicePdf(), "factura.pdf"))
                 .accept(MediaType.APPLICATION_XML);
@@ -699,12 +720,12 @@ class DocumentControllerTest {
     // Spec: document-api / Requirement: Errores como Problem Details / Scenario: Método no permitido
     @Test
     void metodoNoPermitido() {
-        MvcTestResult result = get(URI_PATH, null);
+        MvcTestResult result = delete(null);
 
         JsonNode problem = assertSpanishProblem(result, 405, "method-not-allowed", URI_PATH);
         assertThat(problem.get("title").stringValue()).isEqualTo("Método no permitido");
         assertThat(problem.get("detail").stringValue()).isEqualTo("El método HTTP no está permitido en esta ruta.");
-        assertThat(result.getResponse().getHeader("Allow")).isEqualTo("POST");
+        assertThat(allowedMethods(result)).containsExactlyInAnyOrder("GET", "POST");
     }
 
     // Spec: document-api / Requirement: Errores como Problem Details / Scenario: Formato de respuesta no admitido sin llamar al LLM
@@ -722,7 +743,7 @@ class DocumentControllerTest {
     // Spec: document-api / Requirement: Errores como Problem Details / Scenario: Ningún error sale con el formato por defecto de Spring
     @Test
     void ningunErrorSaleConElFormatoPorDefectoDeSpring() {
-        for (MvcTestResult result : List.of(get("/api/inexistente", null), get(URI_PATH, null),
+        for (MvcTestResult result : List.of(get("/api/inexistente", null), delete(null),
                 sendInvoiceAcceptingXml(null))) {
             String body = body(result);
 
@@ -736,7 +757,7 @@ class DocumentControllerTest {
     @Test
     void errores404405Y406EnIngles() {
         MvcTestResult notFound = get("/api/inexistente", "en");
-        MvcTestResult notAllowed = get(URI_PATH, "en");
+        MvcTestResult notAllowed = delete("en");
         MvcTestResult notAcceptable = sendInvoiceAcceptingXml("en");
 
         JsonNode first = assertProblemEn(notFound, 404, "not-found", "/api/inexistente");
@@ -745,13 +766,13 @@ class DocumentControllerTest {
         JsonNode second = assertProblemEn(notAllowed, 405, "method-not-allowed", URI_PATH);
         assertThat(second.get("title").stringValue()).isEqualTo("Method not allowed");
         assertThat(second.get("detail").stringValue()).isEqualTo("The HTTP method is not allowed on this path.");
-        assertThat(notAllowed.getResponse().getHeader("Allow")).isEqualTo("POST");
+        assertThat(allowedMethods(notAllowed)).containsExactlyInAnyOrder("GET", "POST");
         JsonNode third = assertProblemEn(notAcceptable, 406, "not-acceptable", URI_PATH);
         assertThat(third.get("title").stringValue()).isEqualTo("Response format not acceptable");
         assertThat(third.get("detail").stringValue()).isEqualTo("The API can only respond with application/json.");
         assertThat(fakes.classifier().invocationCount()).isZero();
 
-        List<MvcTestResult> spanish = List.of(get("/api/inexistente", null), get(URI_PATH, null),
+        List<MvcTestResult> spanish = List.of(get("/api/inexistente", null), delete(null),
                 sendInvoiceAcceptingXml(null));
         List<MvcTestResult> english = List.of(notFound, notAllowed, notAcceptable);
         for (int i = 0; i < english.size(); i++) {
@@ -914,6 +935,7 @@ class DocumentControllerTest {
         ObjectNode body = (ObjectNode) json(result);
         ((ObjectNode) body.get("processing")).remove("durationMillis");
         body.at("/validation/findings").forEach(finding -> ((ObjectNode) finding).remove("message"));
+        body.at("/review/validation/findings").forEach(finding -> ((ObjectNode) finding).remove("message"));
         body.at("/processing/warnings").forEach(warning -> ((ObjectNode) warning).remove("message"));
         return body;
     }
@@ -1128,7 +1150,7 @@ class DocumentControllerTest {
         assertThat(result.getResponse().getHeader("Content-Language")).isEqualTo("en");
     }
 
-    // Spec: document-api / Requirement: Métodos de la ruta de un documento / Scenario: Método no permitido en un documento
+    // Spec: document-api / Requirement: Métodos de las rutas de documentos / Scenario: Método no permitido en un documento
     @Test
     void metodoNoPermitidoEnUnDocumento() {
         String path = "/api/documents/" + UNKNOWN_ID;
@@ -1139,7 +1161,7 @@ class DocumentControllerTest {
         }
     }
 
-    // Spec: document-api / Requirement: Métodos de la ruta de un documento / Scenario: Formato no admitido en la consulta
+    // Spec: document-api / Requirement: Métodos de las rutas de documentos / Scenario: Formato no admitido en la consulta
     @Test
     void formatoNoAdmitidoEnLaConsulta() {
         MvcTestResult created = sendInvoice();
@@ -1150,12 +1172,69 @@ class DocumentControllerTest {
         assertSpanishProblem(result, 406, "not-acceptable", location(created));
     }
 
-    // Spec: document-api / Requirement: Métodos de la ruta de un documento / Scenario: La colección sigue sin GET
+    // Spec: document-api / Requirement: Métodos de las rutas de documentos / Scenario: Métodos de la colección
     @Test
-    void laColeccionSigueSinGet() {
-        MvcTestResult result = getIn(URI_PATH, null);
+    void metodosDeLaColeccion() {
+        MvcTestResult put = mvc.put().uri(URI_PATH).exchange();
+        MvcTestResult get = getIn(URI_PATH, null);
 
-        assertSpanishProblem(result, 405, "method-not-allowed", URI_PATH);
-        assertThat(result.getResponse().getHeader("Allow")).isEqualTo("POST");
+        assertSpanishProblem(put, 405, "method-not-allowed", URI_PATH);
+        assertThat(allowedMethods(put)).containsExactlyInAnyOrder("GET", "POST");
+        assertThat(get.getResponse().getStatus()).isEqualTo(200);
+    }
+
+    // --- Campo review (add-human-review) ---
+
+    // Spec: document-review / Requirement: Estado inicial de la revisión / Scenario: Estado inicial de cada resultado
+    @Test
+    void estadoInicialDeCadaResultado() {
+        JsonNode valid = json(sendInvoice());
+        ObjectNode raw = RawFixtures.load(RawFixtures.INVOICE_F_2026_001);
+        RawFixtures.set(raw, "total", "180,00", 1, "TOTAL 181,50");
+        fakes.extractor(new FakeDocumentExtractor(raw));
+        // Otro PDF con el mismo texto y una línea más: con los mismos bytes sería un duplicado.
+        JsonNode doubtful = json(send(TestPdfs.nativeText(
+                PipelineFixtures.fixtureText(RawFixtures.INVOICE_F_2026_001) + "\nCopia"), "dudosa.pdf"));
+        fakes.classifier(FakeDocumentClassifier.returning(DocumentType.UNSUPPORTED));
+        JsonNode contract = json(send(TestPdfs.nativeText("CONTRATO DE ARRENDAMIENTO DE LOCAL"), "contrato.pdf"));
+        fakes.classifier(FakeDocumentClassifier.returning(DocumentType.INVOICE, DocumentType.DELIVERY_NOTE));
+        JsonNode ambiguous = json(send(TestPdfs.nativeText("ALBARÁN-FACTURA Nº 77"), "dudoso.pdf"));
+        JsonNode blank = json(send(TestPdfs.blank(2), "blanco.pdf"));
+
+        List<JsonNode> bodies = List.of(valid, doubtful, contract, ambiguous, blank);
+        assertThat(bodies).extracting(body -> body.at("/review/status").stringValue())
+                .containsExactly("NOT_REQUIRED", "PENDING", "NOT_REQUIRED", "PENDING", "PENDING");
+        assertThat(bodies).allSatisfy(body -> {
+            assertThat(body.at("/review/version").intValue()).isZero();
+            assertThat(body.at("/review/history")).isEqualTo(MAPPER.readTree("[]"));
+        });
+    }
+
+    // Spec: document-api / Requirement: Revisión en la respuesta de un documento / Scenario: Documento sin revisar
+    @Test
+    void documentoSinRevisar() {
+        JsonNode body = json(sendInvoice());
+
+        assertThat(List.copyOf(body.propertyNames()).getLast()).isEqualTo("review");
+        JsonNode review = body.get("review");
+        assertThat(review.propertyNames()).containsExactly("status", "version", "correctedPaths", "extraction",
+                "validation", "history");
+        assertThat(review.get("status").stringValue()).isEqualTo("NOT_REQUIRED");
+        assertThat(review.get("version").intValue()).isZero();
+        assertThat(review.get("correctedPaths")).isEqualTo(MAPPER.readTree("[]"));
+        assertThat(review.get("extraction").isObject()).isTrue();
+        assertThat(review.get("extraction")).isEqualTo(body.get("extraction"));
+        assertThat(review.get("validation").isObject()).isTrue();
+        assertThat(review.get("validation")).isEqualTo(body.get("validation"));
+        assertThat(review.get("history")).isEqualTo(MAPPER.readTree("[]"));
+    }
+
+    // Spec: document-api / Requirement: Revisión en la respuesta de un documento / Scenario: Documento sin extracción
+    @Test
+    void documentoSinExtraccion() {
+        JsonNode body = json(send(TestPdfs.blank(2), "blanco.pdf"));
+
+        assertThat(body.get("review")).isEqualTo(MAPPER.readTree("{\"status\": \"PENDING\", \"version\": 0,"
+                + " \"correctedPaths\": [], \"extraction\": null, \"validation\": null, \"history\": []}"));
     }
 }

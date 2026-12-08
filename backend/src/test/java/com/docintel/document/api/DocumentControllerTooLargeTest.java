@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.docintel.document.DocumentService;
 import com.docintel.processing.ProcessingProperties;
+import com.docintel.review.ReviewService;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import org.junit.jupiter.api.Test;
@@ -40,6 +41,11 @@ class DocumentControllerTooLargeTest {
         @Bean
         DocumentService documentService(PipelineFakes fakes, ProcessingProperties processing) {
             return fakes.service(processing);
+        }
+
+        @Bean
+        ReviewService reviewService(PipelineFakes fakes) {
+            return fakes.reviewService();
         }
     }
 

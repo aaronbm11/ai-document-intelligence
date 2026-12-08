@@ -29,15 +29,77 @@ curl -i -F "file=@factura.pdf" http://127.0.0.1:8080/api/documents
 curl -i http://127.0.0.1:8080/api/documents/<id>
 ```
 
+### Revisar un documento
+
+Cada documento tiene un estado de revisión: `NOT_REQUIRED`, `PENDING`, `APPROVED` o `REJECTED`. Los datos originales del
+LLM no cambian nunca: los corregidos, su validación y el historial están en el campo `review` de la respuesta. Ninguna de
+estas rutas llama al LLM.
+
+```bash
+# Lista de documentos pendientes (sin reviewStatus, todos; page empieza en 0 y size va de 1 a 100)
+curl -i "http://127.0.0.1:8080/api/documents?reviewStatus=PENDING&page=0&size=20"
+
+# PDF original
+curl -o documento.pdf http://127.0.0.1:8080/api/documents/<id>/content
+
+# Corregir: SET cambia un campo (o lo vacía con null), ADD añade una línea y REMOVE la borra
+curl -i -H "Content-Type: application/json" \
+  -d '{"version": 0, "reviewer": "Ana López", "changes": [{"op": "SET", "path": "total", "value": "181.50"}]}' \
+  http://127.0.0.1:8080/api/documents/<id>/review/corrections
+
+# Aprobar: el motivo solo es obligatorio si la validación actual no es VALID
+curl -i -H "Content-Type: application/json" \
+  -d '{"version": 1, "reviewer": "Ana López"}' \
+  http://127.0.0.1:8080/api/documents/<id>/review/approval
+
+# Rechazar: el motivo es siempre obligatorio
+curl -i -H "Content-Type: application/json" \
+  -d '{"version": 1, "reviewer": "Ana López", "reason": "Factura duplicada"}' \
+  http://127.0.0.1:8080/api/documents/<id>/review/rejection
+```
+
+`version` es el `review.version` que estabas viendo. Si otra persona ha revisado el documento entretanto, la respuesta es
+409 y hay que volver a cargarlo. Un documento aprobado o rechazado ya no admite cambios.
+
+> **Aviso:** la demo no tiene usuarios ni contraseñas. **Nadie comprueba el nombre de `reviewer`**: es lo que escribe
+> quien hace la petición, no una firma.
+
+### Parar
+
 Parar: `docker compose down`. Parar y **borrar los datos** (el volumen de PostgreSQL): `docker compose down -v`.
+
+### Actualizar una demo con datos
+
+Al arrancar una versión nueva, la base de datos se actualiza sola y no hay vuelta atrás: la imagen anterior a la revisión
+humana no puede guardar documentos después de la migración. Antes de actualizar, haz una copia con la demo en marcha:
+
+```bash
+docker compose exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' > ~/docintel-copia.sql
+```
+
+> **Aviso:** la copia contiene las facturas y sus datos. Guárdala fuera del proyecto y no la subas al repositorio.
+
+Para restaurarla hace falta una base de datos vacía. `down -v` **borra los datos actuales**: comprueba antes, con
+`tail`, que la copia está completa: tiene que salir `PostgreSQL database dump complete`.
+
+```bash
+tail -5 ~/docintel-copia.sql
+docker compose down -v
+docker compose up -d --wait postgres    # solo la base de datos, vacía y sin que el backend cree las tablas
+docker compose exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 --single-transaction -U "$POSTGRES_USER" "$POSTGRES_DB"' < ~/docintel-copia.sql
+docker compose up --build -d
+```
+
+La última orden arranca la versión del código que tengas descargada. Para volver a la anterior, cambia antes a su commit.
 
 ## Tests y prueba de humo
 
 - `cd backend && ./mvnw verify`: necesita Docker en marcha, porque los tests usan PostgreSQL con Testcontainers.
   Ningún test llama al LLM real.
 - `scripts/smoke-compose.sh`: arranca la demo con su propio proyecto (`docintel-smoke`) y su propio fichero de entorno,
-  sin leer tu `.env` y con la clave vacía (no cuesta dinero). Comprueba los errores, un documento guardado que
-  sobrevive al reinicio y los secretos, y lo borra todo al terminar. Necesita `curl`, `jq` y el puerto 8080 libre.
+  sin leer tu `.env` y con la clave vacía (no cuesta dinero). Comprueba los errores, un documento guardado y
+  rechazado que sobrevive al reinicio y los secretos, y lo borra todo al terminar. Usa el puerto 18080, así que se puede
+  lanzar con la demo en marcha. Necesita `curl`, `jq` y ese puerto libre.
 
 Testcontainers encuentra Docker Desktop en Linux sin configuración (`~/.docker/desktop/docker.sock`). Con otro
 socket, define `DOCKER_HOST` (por ejemplo, `DOCKER_HOST=unix:///ruta/docker.sock ./mvnw verify`).

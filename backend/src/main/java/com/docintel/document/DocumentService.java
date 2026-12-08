@@ -1,5 +1,6 @@
 package com.docintel.document;
 
+import com.docintel.review.ReviewStatus;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
@@ -68,6 +69,16 @@ public final class DocumentService {
     /** Documento guardado con ese id, o vacío si no existe. */
     public Optional<StoredDocument> find(UUID id) {
         return repository.findById(Objects.requireNonNull(id, "id"));
+    }
+
+    /** Página de la lista de documentos, los más recientes primero, con un filtro opcional por estado de revisión. */
+    public DocumentPage list(Optional<ReviewStatus> reviewStatus, int page, int size) {
+        return repository.list(Objects.requireNonNull(reviewStatus, "reviewStatus"), page, size);
+    }
+
+    /** PDF original del documento con ese id, o vacío si no existe. */
+    public Optional<DocumentContent> findContent(UUID id) {
+        return repository.findContent(Objects.requireNonNull(id, "id"));
     }
 
     private SubmissionResult save(String sha256, byte[] content, PipelineResult.Completed completed) {

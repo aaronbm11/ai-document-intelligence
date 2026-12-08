@@ -3,6 +3,7 @@
 #
 # - Usa su propio proyecto (docintel-smoke, con su propio volumen) y su propio fichero de entorno temporal: nunca lee
 #   el .env del usuario ni toca los datos de su demo.
+# - Publica su propio puerto, el 18080 (scripts/smoke/compose.smoke.yaml): se puede lanzar con la demo en marcha.
 # - Nunca llama al LLM real: exporta ANTHROPIC_API_KEY vacía (el shell tiene prioridad en la interpolación sobre el
 #   fichero de entorno, que lleva una clave ficticia) y comprueba dentro del contenedor que la clave está vacía antes
 #   de enviar ningún PDF. Si el forzado fallara, la clave ficticia daría un 401 gratuito, no un gasto.
@@ -10,7 +11,7 @@
 # - Sale con un código distinto de 0 si falla cualquier comprobación.
 #
 # Uso, desde cualquier sitio y con Docker en marcha: scripts/smoke-compose.sh
-# Requisitos: Docker con Compose v2, curl, jq y openssl. El puerto 8080 de 127.0.0.1 debe estar libre.
+# Requisitos: Docker con Compose v2, curl, jq y openssl. El puerto 18080 de 127.0.0.1 debe estar libre.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -20,7 +21,10 @@ cd "$(dirname "$0")/.."
 exec 3>&1 4>&2
 
 PROJECT=docintel-smoke
-BASE_URL=http://127.0.0.1:8080
+# Spec: local-deployment / Requirement: Puerto propio de la prueba de humo / Scenario: Prueba de humo con la demo en marcha
+# Todo el script usa este puerto: con el 8080 ocupado termina igual y no toca a quien lo usa.
+PORT=18080
+BASE_URL="http://127.0.0.1:${PORT}"
 SMOKE_DIR=scripts/smoke
 
 # Clave vacía en el shell: tiene prioridad sobre la clave ficticia del fichero de entorno.
@@ -42,7 +46,7 @@ fi
 
 # Todas las órdenes de Compose pasan por aquí, siempre con el proyecto y el fichero de entorno propios.
 compose() {
-    docker compose -f compose.yaml -p "$PROJECT" --env-file "$TMP_ENV" "$@"
+    docker compose -f compose.yaml -f "$SMOKE_DIR/compose.smoke.yaml" -p "$PROJECT" --env-file "$TMP_ENV" "$@"
 }
 
 # Spec: local-deployment / Requirement: Prueba de humo sin LLM real / Scenario: Limpieza al terminar
@@ -76,6 +80,11 @@ post_file() {
     curl -s -o "$WORK_DIR/body.json" -w '%{http_code}' -F "file=@$1;filename=$(basename "$1")" "$BASE_URL/api/documents"
 }
 
+# POST de un JSON a una ruta; igual que post_file.
+post_json() {
+    curl -s -o "$WORK_DIR/body.json" -w '%{http_code}' -H 'Content-Type: application/json' -d "$2" "$BASE_URL$1"
+}
+
 get_path() {
     curl -s -o "$WORK_DIR/body.json" -w '%{http_code}' "$BASE_URL$1"
 }
@@ -98,8 +107,8 @@ wait_backend() {
 # Restos de una ejecución anterior.
 compose down -v --remove-orphans >/dev/null 2>&1 || true
 
-if (exec 3<>/dev/tcp/127.0.0.1/8080) 2>/dev/null; then
-    fail "el puerto 127.0.0.1:8080 está ocupado; para lo que lo use (¿la demo?) y vuelve a lanzar la prueba"
+if (exec 3<>"/dev/tcp/127.0.0.1/${PORT}") 2>/dev/null; then
+    fail "el puerto 127.0.0.1:${PORT} está ocupado; para lo que lo use y vuelve a lanzar la prueba"
 fi
 
 # Spec: local-deployment / Requirement: Servicio PostgreSQL / Scenario: Falta la contraseña de la base de datos
@@ -121,10 +130,10 @@ compose exec -T backend sh -c 'test -z "$ANTHROPIC_API_KEY"' \
 ok "la clave está vacía dentro del contenedor"
 
 # Spec: local-deployment / Requirement: Red de la demo / Scenario: Puerto publicado solo en local
-[ "$(compose port backend 8080)" = "127.0.0.1:8080" ] || fail "el puerto publicado no es 127.0.0.1:8080"
+[ "$(compose port backend 8080)" = "127.0.0.1:${PORT}" ] || fail "el puerto publicado no es 127.0.0.1:${PORT}"
 [ "$(get_path /api/inexistente)" = "404" ] || fail "/api/inexistente no responde 404"
 [ "$(body .type)" = "urn:docintel:problem:not-found" ] || fail "/api/inexistente no tiene el type not-found"
-ok "puerto publicado en 127.0.0.1:8080 y 404 not-found"
+ok "puerto publicado en 127.0.0.1:${PORT} y 404 not-found"
 
 # Spec: local-deployment / Requirement: Imagen del backend / Scenario: Tesseract y usuario en el contenedor
 LANGS="$(compose exec -T backend tesseract --list-langs 2>&1 || true)"
@@ -151,6 +160,17 @@ DOC_ID="$(body .id)"
 [ "$(body '.llm.calls | length')" = "0" ] || fail "blanco.pdf tiene llamadas al LLM"
 ok "blanco.pdf: 201 NO_TEXT sin llamadas, id=${DOC_ID}"
 
+# Spec: local-deployment / Requirement: Revisión en la prueba de humo / Scenario: Rechazo de un documento en blanco
+[ "$(get_path '/api/documents?reviewStatus=PENDING')" = "200" ] || fail "la lista de pendientes no responde 200"
+[ "$(body "[.items[] | select(.id == \"${DOC_ID}\")] | length")" = "1" ] || fail "blanco.pdf no está entre los pendientes"
+[ "$(curl -s -o "$WORK_DIR/content.pdf" -w '%{http_code}' "$BASE_URL/api/documents/${DOC_ID}/content")" = "200" ] \
+    || fail "la descarga del PDF no responde 200"
+cmp -s "$WORK_DIR/content.pdf" "$SMOKE_DIR/blanco.pdf" || fail "el PDF descargado no es igual a blanco.pdf"
+REJECTION='{"version": 0, "reviewer": "Prueba de humo", "reason": "Página en blanco"}'
+[ "$(post_json "/api/documents/${DOC_ID}/review/rejection" "$REJECTION")" = "200" ] || fail "el rechazo no responde 200"
+[ "$(body .review.status)" = "REJECTED" ] || fail "el documento rechazado no está en REJECTED"
+ok "documento pendiente en la lista, PDF idéntico y rechazo guardado"
+
 echo "Recreando los contenedores (down sin -v y up -d)..."
 compose down >/dev/null 2>&1 || fail "down ha fallado"
 compose up -d >/dev/null 2>&1 || fail "up -d ha fallado"
@@ -158,9 +178,12 @@ wait_backend
 [ "$(get_path "/api/documents/${DOC_ID}")" = "200" ] || fail "GET del documento tras reiniciar no responde 200"
 [ "$(body .id)" = "$DOC_ID" ] || fail "GET devuelve otro id"
 [ "$(body .outcome)" = "NO_TEXT" ] || fail "GET no tiene outcome NO_TEXT"
+# Último paso de «Rechazo de un documento en blanco».
+[ "$(body .review.status)" = "REJECTED" ] || fail "el rechazo no sobrevive a recrear los contenedores"
+[ "$(body .review.version)" = "1" ] || fail "la versión de la revisión no es 1 tras recrear los contenedores"
 [ "$(post_file "$SMOKE_DIR/blanco.pdf")" = "200" ] || fail "volver a subir blanco.pdf no responde 200"
 [ "$(body .id)" = "$DOC_ID" ] || fail "el duplicado devuelve otro id"
-ok "tras recrear los contenedores: GET 200 con el mismo id y duplicado 200"
+ok "tras recrear los contenedores: GET 200 con el mismo id y el rechazo, y duplicado 200"
 
 # Spec: local-deployment / Requirement: Secretos fuera del repositorio y de la imagen / Scenario: Imagen y logs sin secretos
 IMAGE="$(compose images -q backend | head -1)"

@@ -9,6 +9,8 @@ import com.docintel.document.DocumentService;
 import com.docintel.document.InMemoryDocumentRepository;
 import com.docintel.extraction.adapter.claude.config.ClaudeConfiguration;
 import com.docintel.processing.config.ProcessingConfiguration;
+import com.docintel.review.InMemoryReviewRepository;
+import com.docintel.review.ReviewRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
@@ -17,7 +19,8 @@ class DocumentConfigurationTest {
 
     private final ApplicationContextRunner runner = new ApplicationContextRunner().withUserConfiguration(
             ProcessingConfiguration.class, ClaudeConfiguration.class, DocumentConfiguration.class)
-            .withBean(DocumentRepository.class, InMemoryDocumentRepository::new);
+            .withBean(DocumentRepository.class, InMemoryDocumentRepository::new)
+            .withBean(ReviewRepository.class, InMemoryReviewRepository::new);
 
     // Spec: document-pipeline / Requirement: Configuración del extracto / Scenario: Valores por defecto del extracto
     @Test

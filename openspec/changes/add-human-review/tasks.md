@@ -12,13 +12,13 @@
 
 ## 1. Lógica de la revisión, sin Spring
 
-- [ ] 1.1 Rutas corregidas en la validación (decisión 4):
+- [x] 1.1 Rutas corregidas en la validación (decisión 4):
   - `InvoiceValidator` y `DeliveryNoteValidator` ganan `validate(extracción, textos, rutasCorregidas)`; el de dos
     argumentos equivale a pasar un conjunto vacío. `QuoteSupportRule` se salta esas rutas.
   - Test nuevo en `QuoteSupportValidationTest`; los que ya existen no cambian.
   - Escenarios: `field-validation` / «Respaldo de cada campo con su cita» / «Campo corregido por una persona». Los otros
     ocho ya tienen test.
-- [ ] 1.2 Tipos de `com.docintel.review` (decisión 1) y `review.internal.ExtractionEditor` (decisiones 4 y 5):
+- [x] 1.2 Tipos de `com.docintel.review` (decisión 1) y `review.internal.ExtractionEditor` (decisiones 4 y 5):
   - `ExtractionEditor` aplica `SET`, `ADD` y `REMOVE` sobre una extracción, sus rutas corregidas y sus incidencias, y
     devuelve los datos nuevos con los `AppliedChange`, o los errores.
   - Reglas de texto y formatos canónicos, con sus límites. Rutas comparadas por lista e índice, no por prefijo.
@@ -28,7 +28,7 @@
     del servicio, en 1.3.
   - Regla nueva en `ArchitectureTest`.
   - Escenarios: «Independencia del módulo review» / «Reglas de arquitectura de review».
-- [ ] 1.3 `ReviewService` (decisiones 2, 3, 6 y 10), con las comprobaciones en el orden 2 a 6 de la decisión 8:
+- [x] 1.3 `ReviewService` (decisiones 2, 3, 6 y 10), con las comprobaciones en el orden 2 a 6 de la decisión 8:
   - En test, `InMemoryReviewRepository`, que comprueba la versión como el de verdad.
   - `ReviewServiceTest`, sin Spring, con las fixtures de `RawFixtures`, reloj fijo y `OutputCaptureExtension`.
   - Escenarios, todos los de estos requisitos:
@@ -41,12 +41,12 @@
 
 ## 2. Persistencia
 
-- [ ] 2.1 Fichero de datos de V1, **antes de crear V2**:
+- [x] 2.1 Fichero de datos de V1, **antes de crear V2**:
   - `src/test/resources/db/v1-documents.sql`, con `INSERT` en `document`, `document_content` y `llm_call` de los cuatro
     documentos del escenario «Base de datos con documentos de V1».
   - Se genera una sola vez con el código actual y un PostgreSQL de Testcontainers, nunca con datos de la demo, y después
     queda fijo.
-- [ ] 2.2 Migración `V2__add_document_review.sql` (decisión 7), sin tocar `V1`:
+- [x] 2.2 Migración `V2__add_document_review.sql` (decisión 7), sin tocar `V1`:
   - `DocumentEntity` gana `review_status` y `review_version`, y `save` fija el estado inicial.
   - Test `MigrationFromV1Test`, con contenedor propio: aplica V1 con `target("1")`, carga el fichero de 2.1, arranca la
     aplicación y comprueba los estados, las versiones y los `md5`. La parte HTTP del escenario se añade en 3.3.
@@ -55,13 +55,13 @@
     - `JpaDocumentRepositoryTest`: las dos columnas nuevas en «Factura guardada» y «Documento ambiguo sin nombre»;
     - `MismatchedSchemaTest`: solo el comentario, porque ya aplica todas las migraciones.
   - Escenarios: `document-persistence` / «Esquema creado por Flyway» y «Datos del documento guardado» (todos).
-- [ ] 2.3 `JpaReviewRepository` en `document.persistence` (decisiones 6 y 7):
+- [x] 2.3 `JpaReviewRepository` en `document.persistence` (decisiones 6 y 7):
   - `ReviewActionEntity`, el formato JSON de `changes` y el `UPDATE` condicionado a la versión.
   - Bean `ReviewService` en `DocumentConfiguration`. `DocumentConfigurationTest` añade un `ReviewRepository` en memoria.
   - Test `JpaReviewRepositoryTest`. El de las dos acciones simultáneas no usa esperas fijas: consulta `pg_stat_activity`
     hasta ver los dos bloqueos, con un límite de tiempo.
   - Escenarios: `document-persistence` / «Acciones de revisión guardadas» (los dos).
-- [ ] 2.4 Lista y PDF en `DocumentRepository` y `DocumentService` (decisión 8):
+- [x] 2.4 Lista y PDF en `DocumentRepository` y `DocumentService` (decisión 8):
   - `DocumentSummary`, con sus llamadas (etapa, proveedor y modelo), la página de resultados y las 3 consultas de la lista;
     lectura del contenido y del nombre.
   - `InMemoryDocumentRepository` implementa los métodos nuevos: guarda el contenido, ordena los ids como texto,
@@ -73,12 +73,12 @@
 
 ## 3. API
 
-- [ ] 3.1 Textos de los 7 `type` y de los 6 `review-error` en `messages.properties` y `messages_en.properties`
+- [x] 3.1 Textos de los 7 `type` y de los 6 `review-error` en `messages.properties` y `messages_en.properties`
   (decisión 8):
   - Tests que cambian: `ProblemTexts` (7 `type` más y los textos de `review-error`) y `ProblemMessagesTest` (23 → 30,
     63 → 83, las claves nuevas y las plantillas sin `'`).
   - Escenarios: `document-api` / «Tablas de mensajes es y en» (todos).
-- [ ] 3.2 Campo `review` en la respuesta:
+- [x] 3.2 Campo `review` en la respuesta:
   - `DocumentResponse` y `DocumentResponseMapper` lo añaden al final; `DocumentController` lo lee de `ReviewService`.
   - `PipelineFakes` crea el `ReviewService` de la API de prueba y `reset()` lo vacía.
   - Tests que cambian:
@@ -92,7 +92,7 @@
       extracción»;
     - `document-api` / «Endpoint de procesamiento de documentos», «Contenido que no se traduce», «Consulta de un documento
       guardado» y «Extremo a extremo con el servidor falso» (todos).
-- [ ] 3.3 `ReviewController` con las tres rutas, y sus errores 404, 409, 415 y 422 en `DocumentApiExceptionHandler`
+- [x] 3.3 `ReviewController` con las tres rutas, y sus errores 404, 409, 415 y 422 en `DocumentApiExceptionHandler`
   (decisión 8):
   - DTO de entrada con `value` como `JsonNode`. El 415 elige `json-required` si la ruta admite JSON.
   - `ReviewControllerTest`, con `@WebMvcTest` de los dos controladores y `PipelineFakes`.
@@ -103,7 +103,7 @@
     - `document-api` / «Errores de la revisión» / «Errores por campo en los dos idiomas», «Conflictos» y «Cuerpo que no es
       JSON y documento inexistente»;
     - `document-persistence` / «Migración de los documentos ya guardados» / «Base de datos con documentos de V1».
-- [ ] 3.4 Forma estricta del cuerpo (decisión 8):
+- [x] 3.4 Forma estricta del cuerpo (decisión 8):
   - `spring-boot-starter-validation` en `pom.xml`, sin versión propia.
   - Interfaz `ReviewRequest`, conversor JSON estricto registrado en `ApiWebConfiguration`, anotaciones de Bean Validation
     en los DTO y `@Valid` en el controlador.
@@ -111,20 +111,20 @@
   - Tests nuevos en `ReviewControllerTest`. Ningún test existente cambia.
   - Escenarios: `document-api` / «Forma del cuerpo de la revisión» (todos) y «Errores de la revisión» / «Prioridad entre
     errores».
-- [ ] 3.5 `GET /api/documents` (decisión 8). Los parámetros se reciben como texto y se validan a mano:
+- [x] 3.5 `GET /api/documents` (decisión 8). Los parámetros se reciben como texto y se validan a mano:
   - Tests que cambian en `DocumentControllerTest`, porque `GET /api/documents` deja de dar 405: `metodoNoPermitido`,
     `ningunErrorSaleConElFormatoPorDefectoDeSpring` y `errores404405Y406EnIngles` usan `DELETE`, con `Allow` `GET` y
     `POST`; `laColeccionSigueSinGet` pasa a ser «Métodos de la colección».
   - Escenarios: `document-api` / «Lista de documentos», «Modelos de IA en la lista», «Errores como Problem Details»,
     «Problem Details en inglés» y «Métodos de las rutas de documentos» (todos). Este último sustituye a «Métodos de la ruta de un documento»: los
     comentarios `// Spec:` de sus otros dos tests cambian de requisito.
-- [ ] 3.6 `GET /api/documents/{id}/content` y el saneado del nombre (decisión 9):
+- [x] 3.6 `GET /api/documents/{id}/content` y el saneado del nombre (decisión 9):
   - Test unitario del saneado y tests de la ruta con MockMvc.
   - Escenarios: `document-api` / «Descarga del PDF» y «Nombre saneado del PDF» (todos).
 
 ## 4. Prueba de humo
 
-- [ ] 4.1 Puerto propio (decisión 11), sin tocar `compose.yaml`:
+- [x] 4.1 Puerto propio (decisión 11), sin tocar `compose.yaml`:
   - Crear `scripts/smoke/compose.smoke.yaml` y cambiar en `scripts/smoke-compose.sh` la función `compose`, `BASE_URL`, la
     comprobación del puerto libre, la del puerto publicado y el comentario inicial.
   - Se mantienen el proyecto `docintel-smoke`, la clave vacía y `--env-file` en todas las llamadas.
@@ -133,13 +133,13 @@
     con otro proceso, por ejemplo `python3 -m http.server 8080 --bind 127.0.0.1` en un directorio vacío.
   - Escenarios: `local-deployment` / «Puerto propio de la prueba de humo», «Red de la demo» y «Clave del LLM en tiempo de
     ejecución» (todos). Los de «Prueba de humo sin LLM real» no cambian y tienen que seguir pasando.
-- [ ] 4.2 Ampliar `scripts/smoke-compose.sh`: lista de pendientes, descarga comparada con `cmp` y rechazo antes de recrear
+- [x] 4.2 Ampliar `scripts/smoke-compose.sh`: lista de pendientes, descarga comparada con `cmp` y rechazo antes de recrear
   los contenedores, y comprobación del rechazo después.
   - Escenarios: `local-deployment` / «Revisión en la prueba de humo» / «Rechazo de un documento en blanco».
 
 ## 5. Documentación y cierre
 
-- [ ] 5.1 Actualizar `README.md` y `document/package-info.java`. En el README:
+- [x] 5.1 Actualizar `README.md` y `document/package-info.java`. En el README:
   - un `curl` de la lista, del PDF y de cada acción;
   - el aviso de que nadie comprueba el nombre de quien revisa;
   - antes de actualizar una demo con datos, una copia con la demo en marcha:
@@ -149,14 +149,14 @@
   - cómo restaurar esa copia en una base de datos vacía, probado con un proyecto de Compose aparte y nunca con la demo del
     usuario;
   - que la prueba de humo usa el puerto 18080 y se puede lanzar con la demo en marcha.
-- [ ] 5.2 Ejecutar `env -u ANTHROPIC_API_KEY ./mvnw verify` y comprobar:
+- [x] 5.2 Ejecutar `env -u ANTHROPIC_API_KEY ./mvnw verify` y comprobar:
   - que termina en verde y que cada escenario de los cinco deltas tiene un test que lo cita;
   - que `V1__create_document_tables.sql` y `compose.yaml` no han cambiado;
   - que la única dependencia nueva de `pom.xml` es `spring-boot-starter-validation`;
   - que, en los tests que ya existían, `git diff main -- backend/src/test` solo contiene los cambios listados en las
     tareas 2.2, 2.3, 2.4, 3.1, 3.2, 3.3 y 3.5, además de métodos nuevos.
-- [ ] 5.3 Anotar en `docs/bitacora.md` las decisiones del cambio. Lo hace la sesión principal.
-- [ ] 5.4 Ejecutar `openspec validate add-human-review --strict` y comprobar que pasa.
+- [x] 5.3 Anotar en `docs/bitacora.md` las decisiones del cambio. Lo hace la sesión principal.
+- [x] 5.4 Ejecutar `openspec validate add-human-review --strict` y comprobar que pasa.
 
 ## Al archivar (sesión principal)
 

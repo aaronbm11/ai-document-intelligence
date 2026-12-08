@@ -27,14 +27,15 @@ class SchemaMigrationTest {
     @Test
     void migracionSobreUnaBaseVacia() {
         List<Map<String, Object>> history = jdbc.queryForList(
-                "SELECT version, success FROM flyway_schema_history WHERE version IS NOT NULL");
-        assertThat(history).hasSize(1);
-        assertThat(history.getFirst().get("version")).isEqualTo("1");
-        assertThat(history.getFirst().get("success")).isEqualTo(true);
+                "SELECT version, success FROM flyway_schema_history WHERE version IS NOT NULL"
+                        + " ORDER BY installed_rank");
+        assertThat(history).hasSize(2);
+        assertThat(history).extracting(row -> row.get("version")).containsExactly("1", "2");
+        assertThat(history).extracting(row -> row.get("success")).containsExactly(true, true);
 
         List<String> tables = jdbc.queryForList("SELECT table_name FROM information_schema.tables"
                 + " WHERE table_schema = current_schema() AND table_type = 'BASE TABLE'", String.class);
-        assertThat(tables).contains("document", "document_content", "llm_call");
+        assertThat(tables).contains("document", "document_content", "llm_call", "review_action");
 
         Integer unique = jdbc.queryForObject("SELECT count(*) FROM information_schema.table_constraints tc"
                 + " JOIN information_schema.constraint_column_usage ccu"

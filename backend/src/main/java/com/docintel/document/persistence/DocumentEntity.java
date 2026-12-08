@@ -11,7 +11,8 @@ import org.hibernate.type.SqlTypes;
 
 /**
  * Fila de {@code document}: metadatos en columnas y el resultado completo en {@code result} (jsonb, formato propio
- * versionado de {@link ResultJsonCodec}). No tiene asociaciones: el PDF ({@link DocumentContentEntity}) y las
+ * versionado de {@link ResultJsonCodec}), que no cambia nunca. El estado y la versión de la revisión solo los cambia
+ * {@link DocumentEntityRepository#updateReview}. No tiene asociaciones: el PDF ({@link DocumentContentEntity}) y las
  * llamadas al LLM ({@link LlmCallEntity}) comparten el id y se leen con consultas propias. Se guarda siempre con
  * {@code EntityManager.persist}, nunca con {@code merge}.
  */
@@ -56,10 +57,19 @@ class DocumentEntity {
     @Column(name = "result", nullable = false)
     private String result;
 
+    @Column(name = "review_status", nullable = false, length = 20)
+    private String reviewStatus;
+
+    /** Número de acciones de revisión hechas. */
+    @Column(name = "review_version", nullable = false)
+    private int reviewVersion;
+
     protected DocumentEntity() {}
 
+    /** Fila de un documento nuevo, con la revisión en la versión 0. */
     DocumentEntity(UUID id, String sha256, String fileName, long sizeBytes, int pageCount, String status,
-            String outcome, String documentType, Instant createdAt, short resultFormatVersion, String result) {
+            String outcome, String documentType, Instant createdAt, short resultFormatVersion, String result,
+            String reviewStatus) {
         this.id = id;
         this.sha256 = sha256;
         this.fileName = fileName;
@@ -71,6 +81,8 @@ class DocumentEntity {
         this.createdAt = createdAt;
         this.resultFormatVersion = resultFormatVersion;
         this.result = result;
+        this.reviewStatus = reviewStatus;
+        this.reviewVersion = 0;
     }
 
     UUID id() {
@@ -111,5 +123,13 @@ class DocumentEntity {
 
     String result() {
         return result;
+    }
+
+    String reviewStatus() {
+        return reviewStatus;
+    }
+
+    int reviewVersion() {
+        return reviewVersion;
     }
 }

@@ -749,6 +749,26 @@ de verdad, no los configurados ahora. Como mucho 3 consultas por página, sin N+
 
 **Lección:** las conversiones automáticas del JSON no son inofensivas cuando el dato protege algo, como una versión.
 
+**Implementación:** 926 tests (927 con `-Pocr`), frente a 806 antes del cambio. Todos los escenarios con traza.
+- **Migración `V2`:** se prueba con un volcado real de `V1`, generado antes de crearla.
+- **Copia y restauración:** probadas con un proyecto de Compose aparte, también volviendo a la versión anterior.
+- **La prueba de humo** se ejecuta en el puerto 18080, con la demo del usuario en marcha y sin tocarla.
+
+**Revisión de código: aprobada sin bloqueos.** El revisor hizo pruebas propias:
+- 400 secuencias aleatorias de correcciones, comparadas con un modelo independiente;
+- 20 rondas de 8 correcciones simultáneas: siempre gana una y las otras siete reciben 409;
+- cambió el código para que leyera y después escribiera, y comprobó que el test de carrera lo detecta.
+
+**Límite aceptado:** un motivo hecho solo con ciertos caracteres invisibles poco comunes pasa como válido. No ocurre por
+accidente, y la aplicación tampoco puede juzgar si un motivo visible tiene sentido.
+
+**QA: LISTO.** 926 tests (927 con `-Pocr`) y 115 de 115 escenarios. Además, 90 comprobaciones sobre la aplicación real, en
+un proyecto de Compose aparte y sin LLM:
+- la aplicación migra de V1 a V2 una base de datos con documentos;
+- corregir el total elimina el error y conserva el valor original. El resultado guardado es idéntico antes y después;
+- aprobar con errores o rechazar sin motivo da 422, y cualquier acción sobre un documento cerrado, 409;
+- los logs no llevan nombres, motivos ni valores.
+
 ## Pendiente de documentar
 
 - [x] Explicación de la interfaz `DocumentExtractor` y del patrón de adaptadores.

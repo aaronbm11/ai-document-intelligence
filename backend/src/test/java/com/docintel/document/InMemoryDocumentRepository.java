@@ -1,6 +1,11 @@
 package com.docintel.document;
 
+import com.docintel.extraction.DocumentType;
+import com.docintel.review.InMemoryReviewRepository;
+import com.docintel.review.ReviewRecord;
+import com.docintel.review.ReviewStatus;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -14,12 +19,23 @@ import java.util.UUID;
  * <ul>
  *   <li>{@link #raceWith(StoredDocument)}: la primera búsqueda por hash no encuentra nada y, justo antes del primer
  *       {@code save}, se guarda el documento ajeno indicado;
- *   <li>{@link #alwaysDuplicate()}: {@code save} lanza siempre la excepción y la búsqueda por hash nunca encuentra nada.
+ *   <li>{@link #alwaysDuplicate()}: {@code save} lanza siempre la excepción y la búsqueda por hash nunca encuentra
+ *       nada.
  * </ul>
+ *
+ * <p>Cada documento guardado se registra también en un {@link InMemoryReviewRepository}, de donde la lista lee su
+ * estado de revisión.
  */
 public final class InMemoryDocumentRepository implements DocumentRepository {
 
+    /** Orden de la lista; los ids se comparan como texto, porque {@code UUID.compareTo} no ordena como PostgreSQL. */
+    private static final Comparator<StoredDocument> NEWEST_FIRST = Comparator
+            .comparing(StoredDocument::createdAt, Comparator.reverseOrder())
+            .thenComparing(document -> document.id().toString());
+
     private final Map<UUID, StoredDocument> documents = new LinkedHashMap<>();
+    private final Map<UUID, byte[]> contents = new LinkedHashMap<>();
+    private final InMemoryReviewRepository reviews = new InMemoryReviewRepository();
     private StoredDocument racer;
     private boolean firstLookupMisses;
     private boolean alwaysDuplicate;
@@ -40,9 +56,16 @@ public final class InMemoryDocumentRepository implements DocumentRepository {
     /** Vacía el repositorio y quita los modos especiales. */
     public synchronized void clear() {
         documents.clear();
+        contents.clear();
+        reviews.clear();
         racer = null;
         firstLookupMisses = false;
         alwaysDuplicate = false;
+    }
+
+    /** Revisión de los documentos guardados. */
+    public InMemoryReviewRepository reviews() {
+        return reviews;
     }
 
     /** Documentos guardados, en orden de guardado. */
@@ -73,7 +96,7 @@ public final class InMemoryDocumentRepository implements DocumentRepository {
             throw new DuplicateDocumentException(document.sha256());
         }
         if (racer != null) {
-            documents.put(racer.id(), racer);
+            put(racer);
             racer = null;
         }
         if (documents.values().stream().anyMatch(stored -> stored.sha256().equals(document.sha256()))) {
@@ -82,7 +105,46 @@ public final class InMemoryDocumentRepository implements DocumentRepository {
         if (documents.containsKey(document.id())) {
             throw new IllegalStateException("id repetido: " + document.id());
         }
-        documents.put(document.id(), new StoredDocument(document.id(), document.sha256(), document.createdAt(),
-                document.result()));
+        put(new StoredDocument(document.id(), document.sha256(), document.createdAt(), document.result()));
+        contents.put(document.id(), document.content());
+    }
+
+    private void put(StoredDocument document) {
+        PipelineResult.Completed result = document.result();
+        documents.put(document.id(), document);
+        reviews.add(new ReviewRecord(document.id(), result.extraction(), result.validation(),
+                result.processing().pageTexts(),
+                ReviewStatus.initial(result.status() == DocumentStatus.NEEDS_REVIEW), 0, List.of()));
+    }
+
+    @Override
+    public synchronized DocumentPage list(Optional<ReviewStatus> reviewStatus, int page, int size) {
+        List<DocumentSummary> matching = documents.values().stream().sorted(NEWEST_FIRST)
+                .map(this::summary)
+                .filter(summary -> reviewStatus.isEmpty() || reviewStatus.get() == summary.reviewStatus())
+                .toList();
+        List<DocumentSummary> items = matching.stream().skip((long) page * size).limit(size).toList();
+        return new DocumentPage(items, page, size, matching.size());
+    }
+
+    private DocumentSummary summary(StoredDocument document) {
+        PipelineResult.Completed result = document.result();
+        DocumentType type = switch (result.outcome()) {
+            case EXTRACTED -> result.extraction().orElseThrow().type();
+            case UNSUPPORTED -> DocumentType.UNSUPPORTED;
+            case AMBIGUOUS, NO_TEXT -> null;
+        };
+        return new DocumentSummary(document.id(), result.processing().metadata().fileName(), document.createdAt(),
+                result.processing().metadata().pageCount(), result.status(), result.outcome(), type,
+                reviews.find(document.id()).orElseThrow().status(), result.usage().calls().stream()
+                        .map(call -> new LlmCallSummary(call.stage(), call.metadata().provider(),
+                                call.metadata().model()))
+                        .toList());
+    }
+
+    @Override
+    public synchronized Optional<DocumentContent> findContent(UUID id) {
+        return Optional.ofNullable(contents.get(id)).map(content -> new DocumentContent(
+                documents.get(id).result().processing().metadata().fileName(), content));
     }
 }

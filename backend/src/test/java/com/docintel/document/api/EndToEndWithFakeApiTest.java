@@ -20,6 +20,7 @@ import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.testcontainers.context.ImportTestcontainers;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -82,6 +83,7 @@ class EndToEndWithFakeApiTest {
         ObjectNode actual = (ObjectNode) DocumentControllerTest.MAPPER.readTree(body);
         String id = actual.get("id").stringValue();
         actual.remove("id");
+        actual.remove("review");
         ObjectNode expected = (ObjectNode) DocumentControllerTest.MAPPER.readTree(
                 TestResources.read("document-api/invoice-f-2026-001.response.json"));
         assertThat(actual.at("/processing/sizeBytes").longValue()).isEqualTo(pdf.length);
@@ -125,5 +127,35 @@ class EndToEndWithFakeApiTest {
         JSONAssert.assertEquals(body, DocumentControllerTest.body(fetched), JSONCompareMode.STRICT);
         assertThat(API.requests()).hasSize(2);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM document", Integer.class)).isEqualTo(1);
+    }
+
+    private MvcTestResult review(String id, String action, String body) {
+        return mvc.post().uri("/api/documents/" + id + "/review/" + action).contentType(MediaType.APPLICATION_JSON)
+                .content(body).exchange();
+    }
+
+    // Spec: document-api / Requirement: Rutas de revisión / Scenario: Revisión completa sin llamar al LLM
+    @Test
+    void revisionCompletaSinLlamarAlLlm() {
+        int requestsBefore = API.requests().size();
+        API.enqueue(ClaudeResponses.classification().response(), ClaudeResponses.invoice().response());
+        MvcTestResult created = mvc.post().uri("/api/documents").multipart()
+                .file(DocumentControllerTest.file(PipelineFixtures.invoicePdf(), "factura.pdf")).exchange();
+        assertThat(created.getResponse().getStatus()).isEqualTo(201);
+        String id = DocumentControllerTest.json(created).get("id").stringValue();
+
+        MvcTestResult correction = review(id, "corrections", "{\"version\": 0, \"reviewer\": \"Ana López\","
+                + " \"changes\": [{\"op\": \"SET\", \"path\": \"total\", \"value\": \"180.00\"}]}");
+        MvcTestResult withoutReason = review(id, "approval", "{\"version\": 1, \"reviewer\": \"Ana López\"}");
+        MvcTestResult approval = review(id, "approval", "{\"version\": 1, \"reviewer\": \"Ana López\","
+                + " \"reason\": \"El papel está mal sumado\"}");
+
+        assertThat(correction.getResponse().getStatus()).isEqualTo(200);
+        assertThat(DocumentControllerTest.json(correction).at("/review/status").stringValue()).isEqualTo("PENDING");
+        assertThat(withoutReason.getResponse().getStatus()).isEqualTo(422);
+        assertThat(approval.getResponse().getStatus()).isEqualTo(200);
+        assertThat(DocumentControllerTest.json(approval).at("/review/status").stringValue()).isEqualTo("APPROVED");
+        assertThat(API.requests()).hasSize(requestsBefore + 2);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM review_action", Integer.class)).isEqualTo(2);
     }
 }

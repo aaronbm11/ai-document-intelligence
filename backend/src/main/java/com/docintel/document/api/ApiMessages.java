@@ -1,6 +1,7 @@
 package com.docintel.document.api;
 
 import com.docintel.processing.ProcessingWarning;
+import com.docintel.review.ReviewErrorCode;
 import com.docintel.validation.Finding;
 import java.util.Locale;
 import java.util.Objects;
@@ -68,5 +69,10 @@ final class ApiMessages {
      */
     String warning(ProcessingWarning warning, Locale locale) {
         return messageSource.getMessage("warning." + warning.code().name(), warning.args().toArray(), locale);
+    }
+
+    /** Mensaje de un error de revisión: {@code review-error.<CODE>}, sin argumentos. */
+    String reviewError(ReviewErrorCode code, Locale locale) {
+        return messageSource.getMessage("review-error." + code.name(), null, locale);
     }
 }
