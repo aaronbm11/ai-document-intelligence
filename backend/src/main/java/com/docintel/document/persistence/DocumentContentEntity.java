@@ -8,7 +8,7 @@ import java.util.UUID;
 
 /**
  * Fila de {@code document_content}: el PDF original, aparte de {@link DocumentEntity} para no leerlo al consultar.
- * Solo se escribe; ninguna búsqueda del adaptador lo lee.
+ * Solo lo lee {@link DocumentEntityRepository#findContent}.
  */
 @Entity
 @Table(name = "document_content")

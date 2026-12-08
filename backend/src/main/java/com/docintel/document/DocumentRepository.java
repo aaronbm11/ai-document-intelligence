@@ -1,5 +1,6 @@
 package com.docintel.document;
 
+import com.docintel.review.ReviewStatus;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -21,4 +22,16 @@ public interface DocumentRepository {
      * @throws DuplicateDocumentException si ya hay un documento con el mismo SHA-256; no queda nada guardado
      */
     void save(NewDocument document);
+
+    /**
+     * Página de la lista de documentos: los más recientes primero y, con la misma fecha, por id ascendente como texto.
+     *
+     * @param reviewStatus estado de revisión por el que filtrar, o vacío para todos
+     * @param page número de página, desde 0; si no hay tantas, la página sale vacía
+     * @param size tamaño de página, al menos 1
+     */
+    DocumentPage list(Optional<ReviewStatus> reviewStatus, int page, int size);
+
+    /** PDF original del documento con ese id, o vacío si no existe. */
+    Optional<DocumentContent> findContent(UUID id);
 }

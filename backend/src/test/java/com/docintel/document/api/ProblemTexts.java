@@ -6,16 +6,22 @@ import java.util.Map;
 /**
  * Tablas de textos de los Problem Details ({@code slug → (title, detail)}): la española ({@link #BY_SLUG}, idioma por
  * defecto) y la inglesa ({@link #EN}), con los 22 {@code type} de la decisión 8 del diseño de {@code add-api-i18n}
- * más {@code document-not-found} (decisión 7 del diseño de {@code add-persistence-docker}).
+ * más {@code document-not-found} (decisión 7 del diseño de {@code add-persistence-docker}) y los 7 de la revisión
+ * (decisión 8 del diseño de {@code add-human-review}), que también fija los textos de {@link #REVIEW_ERRORS}.
  */
 final class ProblemTexts {
 
     record Texts(String title, String detail) {}
 
+    /** Texto de un error de revisión en los dos idiomas. */
+    record ReviewErrorTexts(String es, String en) {}
+
     /** Textos en español. */
     static final Map<String, Texts> BY_SLUG = new LinkedHashMap<>();
     /** Textos en inglés. */
     static final Map<String, Texts> EN = new LinkedHashMap<>();
+    /** Textos de {@code review-error.<CODE>}. */
+    static final Map<String, ReviewErrorTexts> REVIEW_ERRORS = new LinkedHashMap<>();
 
     static {
         put("invalid-request", "Petición no válida",
@@ -53,6 +59,18 @@ final class ProblemTexts {
         put("not-acceptable", "Formato de respuesta no admitido",
                 "La API solo puede responder con application/json.");
         put("document-not-found", "Documento no encontrado", "No existe ningún documento con ese identificador.");
+        put("invalid-json", "Cuerpo no válido", "El cuerpo debe ser un JSON con los campos y tipos de esta operación.");
+        put("invalid-parameter", "Parámetro no válido",
+                "Revisa reviewStatus (NOT_REQUIRED, PENDING, APPROVED o REJECTED), page (de 0 a 100000) "
+                        + "y size (de 1 a 100).");
+        put("json-required", "El cuerpo debe ser JSON", "La petición debe enviarse como application/json.");
+        put("review-closed", "Revisión cerrada", "El documento ya está aprobado o rechazado y no admite más cambios.");
+        put("document-without-extraction", "Documento sin datos extraídos",
+                "El documento no tiene datos extraídos: solo se puede rechazar.");
+        put("version-conflict", "El documento ha cambiado",
+                "Otra persona ha revisado el documento entretanto. Vuelve a cargarlo antes de continuar.");
+        put("invalid-review", "Revisión no válida",
+                "La revisión no se ha guardado. Los datos que hay que corregir están en errors.");
 
         en("invalid-request", "Invalid request",
                 "The request must be multipart/form-data with the PDF file in the 'file' part.");
@@ -84,6 +102,34 @@ final class ProblemTexts {
         en("method-not-allowed", "Method not allowed", "The HTTP method is not allowed on this path.");
         en("not-acceptable", "Response format not acceptable", "The API can only respond with application/json.");
         en("document-not-found", "Document not found", "There is no document with that identifier.");
+        en("invalid-json", "Invalid body", "The body must be JSON with the fields and types of this operation.");
+        en("invalid-parameter", "Invalid parameter",
+                "Check reviewStatus (NOT_REQUIRED, PENDING, APPROVED or REJECTED), page (0 to 100000) "
+                        + "and size (1 to 100).");
+        en("json-required", "The body must be JSON", "The request must be sent as application/json.");
+        en("review-closed", "Review closed", "The document is already approved or rejected and cannot be changed.");
+        en("document-without-extraction", "Document without extracted data",
+                "The document has no extracted data: it can only be rejected.");
+        en("version-conflict", "The document has changed",
+                "Someone else reviewed the document in the meantime. Reload it before continuing.");
+        en("invalid-review", "Invalid review", "The review was not saved. The data to fix is listed in errors.");
+
+        REVIEW_ERRORS.put("REQUIRED", new ReviewErrorTexts("Falta este dato.", "This value is required."));
+        REVIEW_ERRORS.put("TOO_LONG", new ReviewErrorTexts("El texto es demasiado largo.", "The text is too long."));
+        REVIEW_ERRORS.put("TOO_MANY", new ReviewErrorTexts(
+                "Hay demasiados cambios en la petición.",
+                "There are too many changes in the request."));
+        REVIEW_ERRORS.put("INVALID_CHARACTERS", new ReviewErrorTexts(
+                "El texto contiene caracteres no permitidos.",
+                "The text contains characters that are not allowed."));
+        REVIEW_ERRORS.put("UNKNOWN_PATH", new ReviewErrorTexts(
+                "La ruta no existe en este documento.",
+                "The path does not exist in this document."));
+        REVIEW_ERRORS.put("INVALID_FORMAT", new ReviewErrorTexts(
+                "Formato no válido. Usa 180.00 para números, 2026-11-27 para fechas, EUR para monedas "
+                        + "y B12345674 para NIF.",
+                "Invalid format. Use 180.00 for numbers, 2026-11-27 for dates, EUR for currencies "
+                        + "and B12345674 for tax IDs."));
     }
 
     private ProblemTexts() {}

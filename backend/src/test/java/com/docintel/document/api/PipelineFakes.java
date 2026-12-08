@@ -16,6 +16,7 @@ import com.docintel.extraction.RawFixtures;
 import com.docintel.processing.FakeOcrEngine;
 import com.docintel.processing.PdfTextExtractor;
 import com.docintel.processing.ProcessingProperties;
+import com.docintel.review.ReviewService;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -27,7 +28,7 @@ import java.util.UUID;
  * que el {@link DocumentPipeline} del contexto no guarda los fakes: en cada petición delega en los fakes actuales de
  * este soporte, que {@link #reset()} recrea en cada {@code @BeforeEach}. Por defecto montan «la factura completa».
  * El {@link DocumentService} de la API de prueba guarda en un {@link InMemoryDocumentRepository}, que {@link #reset()}
- * también vacía, así que cada test empieza sin documentos. Ningún test llama a un LLM real.
+ * también vacía, con sus revisiones, así que cada test empieza sin documentos. Ningún test llama a un LLM real.
  */
 public final class PipelineFakes {
 
@@ -66,6 +67,15 @@ public final class PipelineFakes {
     public DocumentService service(ProcessingProperties processing) {
         return new DocumentService(pipeline(processing), repository,
                 Clock.fixed(Instant.parse("2026-12-02T10:00:00Z"), ZoneOffset.UTC), UUID::randomUUID);
+    }
+
+    /**
+     * {@link ReviewService} de la API de prueba, sobre los mismos documentos y con el reloj fijo de la spec
+     * {@code document-review}.
+     */
+    public ReviewService reviewService() {
+        return new ReviewService(repository.reviews(),
+                Clock.fixed(Instant.parse("2026-12-09T09:30:00.123456789Z"), ZoneOffset.UTC));
     }
 
     public InMemoryDocumentRepository repository() {

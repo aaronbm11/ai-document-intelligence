@@ -17,8 +17,8 @@ import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /**
- * Con un contenedor PostgreSQL propio (para no romper el compartido): se aplica V1, se borra
- * {@code llm_call.prompt_version} y el contexto completo no arranca, porque Hibernate valida el esquema
+ * Con un contenedor PostgreSQL propio (para no romper el compartido): se aplican las migraciones, se
+ * borra {@code llm_call.prompt_version} y el contexto completo no arranca, porque Hibernate valida el esquema
  * ({@code ddl-auto=validate}).
  */
 class MismatchedSchemaTest {

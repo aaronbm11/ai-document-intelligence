@@ -199,4 +199,22 @@ class ArchitectureTest {
                 .isEqualTo("com.docintel.document");
         assertThat(productionClasses.get("com.docintel.document.DocumentRepository").isInterface()).isTrue();
     }
+
+    // Spec: document-review / Requirement: Independencia del módulo review / Scenario: Reglas de arquitectura de review
+    @Test
+    void reviewSoloConoceExtractionYValidation() {
+        noClasses()
+                .that().resideInAPackage("com.docintel.review..")
+                .should().dependOnClassesThat().resideInAnyPackage("org.springframework..", "jakarta..",
+                        "tools.jackson..", "com.fasterxml.jackson..", "com.anthropic..",
+                        "com.docintel.processing..", "com.docintel.document..")
+                .because("la revisión es lógica de negocio testeable sin Spring, y document es quien la usa")
+                .check(productionClasses);
+        noClasses()
+                .that().resideInAnyPackage("com.docintel.processing..", "com.docintel.extraction..",
+                        "com.docintel.validation..", "com.docintel.evaluation..")
+                .should().dependOnClassesThat().resideInAPackage("com.docintel.review..")
+                .because("solo document depende de review")
+                .check(productionClasses);
+    }
 }

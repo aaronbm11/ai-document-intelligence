@@ -10,9 +10,13 @@ import static com.docintel.validation.ValidationFixtures.invoice;
 import static com.docintel.validation.ValidationFixtures.validateInvoice;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.docintel.extraction.DocumentType;
+import com.docintel.extraction.FakeDocumentExtractor;
+import com.docintel.extraction.InvoiceExtraction;
 import com.docintel.extraction.RawFixtures;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.node.ObjectNode;
 
@@ -114,5 +118,23 @@ class QuoteSupportValidationTest {
         ValidationReport report = validateInvoice(setAbsent(invoice(), "dueDate"));
 
         assertThat(findingsAt(report, "dueDate")).isEmpty();
+    }
+
+    // Spec: field-validation / Requirement: Respaldo de cada campo con su cita / Scenario: Campo corregido por una persona
+    @Test
+    void campoCorregidoPorUnaPersona() {
+        ObjectNode raw = invoice();
+        Map<Integer, String> pages = RawFixtures.pagesFromQuotes(raw);
+        set(raw, "total", "181,50", null, null);
+        set(raw, "number", "F-2026/001", null, null);
+        var invoice = (InvoiceExtraction) new FakeDocumentExtractor(raw).extract(DocumentType.INVOICE, pages);
+
+        ValidationReport corrected = new InvoiceValidator().validate(invoice, pages, Set.of("total"));
+        ValidationReport uncorrected = new InvoiceValidator().validate(invoice, pages, Set.of());
+
+        assertThat(corrected.findings()).containsExactly(Finding.of(SIN_RESPALDO, "number"));
+        assertThat(uncorrected.findings())
+                .containsExactly(Finding.of(SIN_RESPALDO, "number"), Finding.of(SIN_RESPALDO, "total"));
+        assertThat(new InvoiceValidator().validate(invoice, pages)).isEqualTo(uncorrected);
     }
 }

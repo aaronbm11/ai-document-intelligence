@@ -15,6 +15,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.SequencedMap;
+import java.util.Set;
 
 /**
  * Validador de facturas. Orden fijo: incidencias de formato y obligatorios (primera fase); identificadores fiscales,
@@ -22,13 +23,26 @@ import java.util.SequencedMap;
  */
 public final class InvoiceValidator {
 
-    private final RulePipeline<InvoiceExtraction> pipeline = new RulePipeline<>(
-            List.of(new FormatIssueRule<>(), new RequiredFieldsRule<>(InvoiceValidator::requiredFields)),
-            List.of(new TaxIdRule<>(), new QuoteSupportRule<>(), new InvoiceLineSumRule(), new InvoiceTotalRule(),
-                    new VatAmountRule(), new DueDateRule()));
-
     public ValidationReport validate(InvoiceExtraction invoice, Map<Integer, String> pageTexts) {
-        return ValidationReport.of(pipeline.run(invoice, pageTexts));
+        return validate(invoice, pageTexts, Set.of());
+    }
+
+    /**
+     * Valida una factura con campos corregidos por una persona.
+     *
+     * @param correctedPaths rutas de los campos corregidos, que no necesitan cita; el resto de reglas se les aplica
+     * igual
+     */
+    public ValidationReport validate(InvoiceExtraction invoice, Map<Integer, String> pageTexts,
+            Set<String> correctedPaths) {
+        return ValidationReport.of(pipeline(correctedPaths).run(invoice, pageTexts));
+    }
+
+    private static RulePipeline<InvoiceExtraction> pipeline(Set<String> correctedPaths) {
+        return new RulePipeline<>(
+                List.of(new FormatIssueRule<>(), new RequiredFieldsRule<>(InvoiceValidator::requiredFields)),
+                List.of(new TaxIdRule<>(), new QuoteSupportRule<>(correctedPaths), new InvoiceLineSumRule(),
+                        new InvoiceTotalRule(), new VatAmountRule(), new DueDateRule()));
     }
 
     private static SequencedMap<String, ExtractedField<?>> requiredFields(InvoiceExtraction invoice) {

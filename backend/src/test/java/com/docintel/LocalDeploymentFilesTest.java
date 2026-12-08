@@ -3,6 +3,7 @@ package com.docintel;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
+import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -13,6 +14,11 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import org.yaml.snakeyaml.Yaml;
+import org.yaml.snakeyaml.nodes.MappingNode;
+import org.yaml.snakeyaml.nodes.Node;
+import org.yaml.snakeyaml.nodes.NodeTuple;
+import org.yaml.snakeyaml.nodes.ScalarNode;
+import org.yaml.snakeyaml.nodes.SequenceNode;
 
 /**
  * «Los ficheros de despliegue» ({@code compose.yaml}, {@code backend/Dockerfile}, {@code backend/.dockerignore},
@@ -169,5 +175,28 @@ class LocalDeploymentFilesTest {
         assertThat(services).isNotEmpty();
         services.forEach((name, definition) ->
                 assertThat((Map<String, Object>) definition).as(name).doesNotContainKey("container_name"));
+    }
+
+    // Spec: local-deployment / Requirement: Puerto propio de la prueba de humo / Scenario: Ficheros de la prueba de humo
+    @Test
+    void ficherosDeLaPruebaDeHumo() throws IOException {
+        // Como nodos y no como objetos: SnakeYAML no sabe construir la etiqueta !override de Compose.
+        Node root = new Yaml().compose(new StringReader(read("scripts/smoke/compose.smoke.yaml")));
+        Node ports = onlyValue(onlyValue(onlyValue(root, "services"), "backend"), "ports");
+        String script = read("scripts/smoke-compose.sh");
+
+        assertThat(ports.getTag().getValue()).isEqualTo("!override");
+        assertThat(((SequenceNode) ports).getValue()).singleElement().isInstanceOfSatisfying(ScalarNode.class,
+                port -> assertThat(port.getValue()).isEqualTo("127.0.0.1:18080:8080"));
+        assertThat(script).contains("-f compose.yaml -f \"$SMOKE_DIR/compose.smoke.yaml\"")
+                .doesNotContain("127.0.0.1:8080", "127.0.0.1/8080");
+    }
+
+    /** Valor de la única clave de un mapa, que tiene que ser {@code key}. */
+    private static Node onlyValue(Node map, String key) {
+        List<NodeTuple> entries = ((MappingNode) map).getValue();
+        assertThat(entries).hasSize(1);
+        assertThat(((ScalarNode) entries.getFirst().getKeyNode()).getValue()).isEqualTo(key);
+        return entries.getFirst().getValueNode();
     }
 }

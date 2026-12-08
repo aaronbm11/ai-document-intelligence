@@ -15,9 +15,11 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.HttpMediaTypeNotAcceptableException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.ServletWebRequest;
@@ -43,7 +45,13 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
  *   <li>Documento inexistente o id que no es un UUID: 404 {@code document-not-found}.
  *   <li>Método no admitido: 405 {@code method-not-allowed}, con la cabecera {@code Allow}.
  *   <li>{@code Accept} sin {@code application/json}: 406 {@code not-acceptable}.
- *   <li>Petición que no es {@code multipart/form-data}: 415 {@code unsupported-media-type}.
+ *   <li>Petición que no es {@code multipart/form-data}: 415 {@code unsupported-media-type}; en las rutas que esperan
+ *       JSON, 415 {@code json-required}.
+ *   <li>Cuerpo JSON mal formado o con otra forma: 400 {@code invalid-json}.
+ *   <li>Parámetro de la lista no válido: 400 {@code invalid-parameter}.
+ *   <li>Acción de revisión no permitida ahora: 409 {@code review-closed}, {@code document-without-extraction} o
+ *       {@code version-conflict}.
+ *   <li>Datos de una acción de revisión no válidos: 422 {@code invalid-review} con {@code errors}.
  *   <li>Fichero por encima del límite o rechazo {@code TOO_LARGE}: 413 {@code file-too-large} con {@code code}.
  *   <li>Otros rechazos del PDF: 422 {@code file-<código>} con {@code code}.
  *   <li>Fallos del LLM: 502, 503 o 504 {@code llm-<motivo>} con {@code stage}, {@code reason} y {@code retryable}, y
@@ -79,7 +87,23 @@ public class DocumentApiExceptionHandler extends ResponseEntityExceptionHandler 
     @Override
     protected ResponseEntity<Object> handleHttpMediaTypeNotSupported(HttpMediaTypeNotSupportedException ex,
             HttpHeaders headers, HttpStatusCode status, WebRequest request) {
-        return respondAny(problem(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "unsupported-media-type", request), headers);
+        String slug = ex.getSupportedMediaTypes().contains(MediaType.APPLICATION_JSON)
+                ? "json-required" : "unsupported-media-type";
+        return respondAny(problem(HttpStatus.UNSUPPORTED_MEDIA_TYPE, slug, request), headers);
+    }
+
+    /** JSON mal formado o con claves o tipos que no son los de la operación. El mensaje de Jackson repite los datos. */
+    @Override
+    protected ResponseEntity<Object> handleHttpMessageNotReadable(HttpMessageNotReadableException ex,
+            HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        return respondAny(problem(HttpStatus.BAD_REQUEST, "invalid-json", request), headers);
+    }
+
+    /** JSON sin un dato obligatorio o con uno fuera de rango. El mensaje de Bean Validation repite los datos. */
+    @Override
+    protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException ex,
+            HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        return respondAny(problem(HttpStatus.BAD_REQUEST, "invalid-json", request), headers);
     }
 
     @Override
@@ -139,6 +163,30 @@ public class DocumentApiExceptionHandler extends ResponseEntityExceptionHandler 
     ResponseEntity<ProblemDetail> handleDocumentNotFound(DocumentNotFoundException ex, WebRequest request) {
         return respond(problem(HttpStatus.NOT_FOUND, "document-not-found", request), new HttpHeaders());
     }
+
+    @ExceptionHandler(InvalidParameterException.class)
+    ResponseEntity<ProblemDetail> handleInvalidParameter(InvalidParameterException ex, WebRequest request) {
+        return respond(problem(HttpStatus.BAD_REQUEST, "invalid-parameter", request), new HttpHeaders());
+    }
+
+    @ExceptionHandler(ReviewConflictException.class)
+    ResponseEntity<ProblemDetail> handleReviewConflict(ReviewConflictException ex, WebRequest request) {
+        return respond(problem(HttpStatus.CONFLICT, ex.reason().slug(), request), new HttpHeaders());
+    }
+
+    @ExceptionHandler(InvalidReviewException.class)
+    ResponseEntity<ProblemDetail> handleInvalidReview(InvalidReviewException ex, WebRequest request) {
+        ProblemDetail problem = problem(HttpStatus.UNPROCESSABLE_CONTENT, "invalid-review", request);
+        Locale locale = LocaleContextHolder.getLocale();
+        problem.setProperty("errors", ex.errors().stream()
+                .map(error -> new FieldError(error.field(), error.code().name(),
+                        messages.reviewError(error.code(), locale)))
+                .toList());
+        return respond(problem, new HttpHeaders());
+    }
+
+    /** Elemento de {@code errors}; no lleva el valor enviado. */
+    record FieldError(String field, String code, String message) {}
 
     @ExceptionHandler(LlmFailureException.class)
     ResponseEntity<ProblemDetail> handleLlmFailure(LlmFailureException ex, WebRequest request) {

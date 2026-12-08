@@ -3,6 +3,7 @@ package com.docintel.document.api;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.docintel.processing.WarningCode;
+import com.docintel.review.ReviewErrorCode;
 import com.docintel.validation.FindingCode;
 import java.text.MessageFormat;
 import java.util.Arrays;
@@ -24,7 +25,7 @@ class ProblemMessagesTest {
     // Spec: document-api / Requirement: Tablas de mensajes es y en
     @Test
     void cadaClaveDeLaTablaExisteYNoEstaEnBlanco() {
-        assertThat(ProblemTexts.BY_SLUG).hasSize(23);
+        assertThat(ProblemTexts.BY_SLUG).hasSize(30);
         assertThat(ProblemTexts.EN.keySet()).containsExactlyElementsOf(ProblemTexts.BY_SLUG.keySet());
         assertThat(ES.stringPropertyNames()).isEqualTo(EN.stringPropertyNames());
         assertTexts(ES, ProblemTexts.BY_SLUG);
@@ -82,7 +83,7 @@ class ProblemMessagesTest {
         });
     }
 
-    /** Claves que debe tener cada tabla: 2 por cada {@code type}, una por cada código de hallazgo y de aviso. */
+    /** Claves de cada tabla: 2 por cada {@code type}, una por cada código de hallazgo, de aviso y de revisión. */
     private static Set<String> expectedKeys() {
         Set<String> keys = new TreeSet<>();
         ProblemTexts.BY_SLUG.keySet().forEach(slug -> {
@@ -91,16 +92,18 @@ class ProblemMessagesTest {
         });
         Arrays.stream(FindingCode.values()).forEach(code -> keys.add("finding." + code.name()));
         Arrays.stream(WarningCode.values()).forEach(code -> keys.add("warning." + code.name()));
+        Arrays.stream(ReviewErrorCode.values()).forEach(code -> keys.add("review-error." + code.name()));
         return keys;
     }
 
     // Spec: document-api / Requirement: Tablas de mensajes es y en / Scenario: Mismas claves y ningún texto en blanco
     @Test
     void mismasClavesYNingunTextoEnBlanco() {
-        int expectedSize = 2 * 23 + FindingCode.values().length + WarningCode.values().length;
+        int expectedSize = 2 * 30 + FindingCode.values().length + WarningCode.values().length
+                + ReviewErrorCode.values().length;
 
         assertThat(ES.stringPropertyNames()).isEqualTo(EN.stringPropertyNames()).hasSize(expectedSize);
-        assertThat(expectedSize).isEqualTo(63);
+        assertThat(expectedSize).isEqualTo(83);
         for (Properties table : new Properties[] {ES, EN}) {
             table.stringPropertyNames().forEach(key -> assertThat(table.getProperty(key)).as(key).isNotBlank());
         }
@@ -109,9 +112,15 @@ class ProblemMessagesTest {
     // Spec: document-api / Requirement: Tablas de mensajes es y en / Scenario: Una clave por cada type y por cada código
     @Test
     void unaClavePorCadaTypeYPorCadaCodigo() {
-        assertThat(ProblemTexts.BY_SLUG).hasSize(23);
+        assertThat(ProblemTexts.BY_SLUG).hasSize(30);
         assertThat(FindingCode.values()).hasSize(11);
         assertThat(WarningCode.values()).hasSize(6);
+        assertThat(ReviewErrorCode.values()).hasSize(6);
+        assertThat(ProblemTexts.REVIEW_ERRORS).hasSize(6);
+        ProblemTexts.REVIEW_ERRORS.forEach((code, texts) -> {
+            assertThat(ES.getProperty("review-error." + code)).as(code).isEqualTo(texts.es());
+            assertThat(EN.getProperty("review-error." + code)).as(code).isEqualTo(texts.en());
+        });
         assertThat(new TreeSet<>(ES.stringPropertyNames())).isEqualTo(expectedKeys());
         assertThat(new TreeSet<>(EN.stringPropertyNames())).isEqualTo(expectedKeys());
         assertTexts(ES, ProblemTexts.BY_SLUG);
@@ -128,6 +137,9 @@ class ProblemMessagesTest {
             }
             for (WarningCode code : WarningCode.values()) {
                 assertTemplate(table.getProperty("warning." + code.name()), code.argumentCount(), locale, code.name());
+            }
+            for (ReviewErrorCode code : ReviewErrorCode.values()) {
+                assertTemplate(table.getProperty("review-error." + code.name()), 0, locale, code.name());
             }
         });
     }

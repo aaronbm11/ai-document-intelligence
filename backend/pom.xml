@@ -50,6 +50,11 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-webmvc</artifactId>
 		</dependency>
+		<!-- Bean Validation de los cuerpos JSON de la revisión. -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-validation</artifactId>
+		</dependency>
 
 		<!-- Persistencia: PostgreSQL con JPA/Hibernate; el esquema lo crea Flyway (ddl-auto=validate). -->
 		<dependency>

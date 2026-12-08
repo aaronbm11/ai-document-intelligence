@@ -371,7 +371,8 @@ sin `total` no evalúa esta regla.
 ### Requirement: Respaldo de cada campo con su cita
 Todo campo con valor DEBE (MUST) tener una `quote` no vacía que aparezca en el texto de su `page`, comparando ambos
 textos tras pasarlos a minúsculas y reducir cualquier secuencia de espacios en blanco (incluidos saltos de línea,
-tabuladores y espacios duros) a un espacio. Si no, se produce `SIN_RESPALDO` (`ERROR`) en su ruta.
+tabuladores y espacios duros) a un espacio. Si no, se produce `SIN_RESPALDO` (`ERROR`) en su ruta. Los campos cuya ruta
+se indica al validar como corregida por una persona NO DEBEN producir `SIN_RESPALDO`.
 
 #### Scenario: Cita presente con distinto espaciado y mayúsculas
 - **DADO** (GIVEN) el texto de la página 1 `"FACTURA Nº F-2026/001\nTOTAL      181,50 €"`
@@ -416,6 +417,13 @@ tabuladores y espacios duros) a un espacio. Si no, se produce `SIN_RESPALDO` (`E
 - **DADO** (GIVEN) el campo `dueDate` `{ value: null, page: null, quote: null }`
 - **CUANDO** (WHEN) se valida
 - **ENTONCES** (THEN) no hay hallazgo `SIN_RESPALDO` en `dueDate`
+
+#### Scenario: Campo corregido por una persona
+- **DADO** (GIVEN) una factura válida, salvo que `total` es `{ value: 181.50, page: null, quote: null }` y `number` es
+  `{ value: "F-2026/001", page: null, quote: null }`
+- **CUANDO** (WHEN) se valida con las rutas corregidas `{total}`, y otra vez sin rutas corregidas
+- **ENTONCES** (THEN) con `{total}` hay exactamente un hallazgo: `SIN_RESPALDO` en `number`
+- **Y** sin rutas corregidas hay exactamente dos: `SIN_RESPALDO` en `number` y en `total`
 
 ### Requirement: Incidencias de formato como hallazgos
 Cada incidencia de formato del resultado normalizado DEBE (MUST) producir un hallazgo `FORMATO_INVALIDO` (`ERROR`)

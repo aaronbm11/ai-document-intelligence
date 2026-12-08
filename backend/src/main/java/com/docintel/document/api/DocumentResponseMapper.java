@@ -12,6 +12,8 @@ import com.docintel.extraction.ExtractionResult;
 import com.docintel.extraction.InvoiceExtraction;
 import com.docintel.processing.ProcessedDocument;
 import com.docintel.processing.ProcessingMetadata;
+import com.docintel.review.Review;
+import com.docintel.review.ReviewAction;
 import com.docintel.validation.ValidationReport;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -20,8 +22,8 @@ import java.util.Locale;
 import java.util.function.Function;
 
 /**
- * Mapeo explícito de un documento guardado ({@link StoredDocument}: su id y su {@link PipelineResult.Completed}) al
- * JSON de la respuesta ({@link DocumentResponse}), sin
+ * Mapeo explícito de un documento guardado ({@link StoredDocument}: su id y su {@link PipelineResult.Completed}) y de
+ * su {@link Review} al JSON de la respuesta ({@link DocumentResponse}), sin
  * anotaciones de Jackson sobre el dominio. Los decimales del documento salen con {@link BigDecimal#toPlainString()},
  * conservando su escala; los costes, además, sin ceros finales; las fechas, en ISO 8601. El texto de las páginas no se
  * incluye. Los mensajes de los hallazgos y de los avisos se generan con {@link ApiMessages} en el idioma de la
@@ -31,7 +33,8 @@ final class DocumentResponseMapper {
 
     private DocumentResponseMapper() {}
 
-    static DocumentResponse toResponse(StoredDocument document, ApiMessages messages, Locale locale) {
+    static DocumentResponse toResponse(StoredDocument document, Review review, ApiMessages messages,
+            Locale locale) {
         PipelineResult.Completed result = document.result();
         String documentType = switch (result.outcome()) {
             case EXTRACTED -> result.extraction().orElseThrow().type().name();
@@ -47,7 +50,26 @@ final class DocumentResponseMapper {
                 result.extraction().map(DocumentResponseMapper::extraction).orElse(null),
                 result.validation().map(report -> validation(report, messages, locale)).orElse(null),
                 processing(result.processing(), messages, locale),
-                llm(result.usage()));
+                llm(result.usage()),
+                review(review, messages, locale));
+    }
+
+    private static DocumentResponse.Review review(Review review, ApiMessages messages, Locale locale) {
+        return new DocumentResponse.Review(
+                review.status().name(),
+                review.version(),
+                review.correctedPaths(),
+                review.extraction().map(DocumentResponseMapper::extraction).orElse(null),
+                review.validation().map(report -> validation(report, messages, locale)).orElse(null),
+                review.history().stream().map(DocumentResponseMapper::reviewAction).toList());
+    }
+
+    private static DocumentResponse.ReviewAction reviewAction(ReviewAction action) {
+        return new DocumentResponse.ReviewAction(action.version(), action.type().name(), action.reviewer(),
+                action.reason(), action.createdAt().toString(), action.changes().stream()
+                        .map(change -> new DocumentResponse.ReviewChange(change.op().name(), change.path(),
+                                change.previousValue(), change.newValue(), change.removedEntry()))
+                        .toList());
     }
 
     private static DocumentResponse.Classification classification(ClassificationResult classification) {

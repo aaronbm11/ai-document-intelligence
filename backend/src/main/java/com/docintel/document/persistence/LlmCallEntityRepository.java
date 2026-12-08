@@ -1,5 +1,6 @@
 package com.docintel.document.persistence;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -8,4 +9,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 interface LlmCallEntityRepository extends JpaRepository<LlmCallEntity, Long> {
 
     List<LlmCallEntity> findByDocumentIdOrderByPositionAsc(UUID documentId);
+
+    /** Llamadas de varios documentos en una sola consulta, solo con las columnas de {@link LlmCallRow}. */
+    List<LlmCallRow> findByDocumentIdInOrderByDocumentIdAscPositionAsc(Collection<UUID> documentIds);
 }
