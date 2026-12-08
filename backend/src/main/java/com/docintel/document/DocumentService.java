@@ -52,13 +52,24 @@ public final class DocumentService {
      * @param fileName nombre original (informativo, puede ser nulo); no va al log
      */
     public SubmissionResult submit(byte[] content, String fileName) {
+        return submit(content, fileName, step -> {});
+    }
+
+    /**
+     * Como {@link #submit(byte[], String)}, con un aviso justo antes de empezar cada paso del procesado. Un duplicado no
+     * tiene ninguno.
+     *
+     * @param listener quien recibe los avisos, no nulo
+     */
+    public SubmissionResult submit(byte[] content, String fileName, ProgressListener listener) {
         Objects.requireNonNull(content, "content");
+        Objects.requireNonNull(listener, "listener");
         String sha256 = sha256(content);
         Optional<StoredDocument> existing = repository.findBySha256(sha256);
         if (existing.isPresent()) {
             return duplicate(existing.get());
         }
-        PipelineResult result = pipeline.process(content, fileName);
+        PipelineResult result = pipeline.process(content, fileName, listener);
         return switch (result) {
             case PipelineResult.Rejected rejected -> new SubmissionResult.Rejected(rejected);
             case PipelineResult.Failed failed -> new SubmissionResult.Failed(failed);

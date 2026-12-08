@@ -49,11 +49,19 @@ class RealServerMultipartTest {
     }
 
     private HttpResponse<String> post(String contentType, byte[] body, String acceptLanguage) throws Exception {
+        return post(contentType, body, acceptLanguage, null);
+    }
+
+    private HttpResponse<String> post(String contentType, byte[] body, String acceptLanguage, String accept)
+            throws Exception {
         HttpRequest.Builder request = HttpRequest.newBuilder(uri())
                 .header("Content-Type", contentType)
                 .POST(HttpRequest.BodyPublishers.ofByteArray(body));
         if (acceptLanguage != null) {
             request.header("Accept-Language", acceptLanguage);
+        }
+        if (accept != null) {
+            request.header("Accept", accept);
         }
         return client.send(request.build(), HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
     }
@@ -63,13 +71,17 @@ class RealServerMultipartTest {
     }
 
     private HttpResponse<String> postFile(byte[] content, String acceptLanguage) throws Exception {
+        return postFile(content, acceptLanguage, null);
+    }
+
+    private HttpResponse<String> postFile(byte[] content, String acceptLanguage, String accept) throws Exception {
         ByteArrayOutputStream body = new ByteArrayOutputStream();
         body.writeBytes(("--" + BOUNDARY + "\r\n"
                 + "Content-Disposition: form-data; name=\"file\"; filename=\"factura.pdf\"\r\n"
                 + "Content-Type: application/pdf\r\n\r\n").getBytes(StandardCharsets.US_ASCII));
         body.writeBytes(content);
         body.writeBytes(("\r\n--" + BOUNDARY + "--\r\n").getBytes(StandardCharsets.US_ASCII));
-        return post("multipart/form-data; boundary=" + BOUNDARY, body.toByteArray(), acceptLanguage);
+        return post("multipart/form-data; boundary=" + BOUNDARY, body.toByteArray(), acceptLanguage, accept);
     }
 
     private static JsonNode problem(HttpResponse<String> response) {
@@ -145,5 +157,18 @@ class RealServerMultipartTest {
         assertThat(problem.get("code").stringValue()).isEqualTo("TOO_LARGE");
         assertThat(problem.get("title").stringValue()).isEqualTo("File too large");
         assertThat(response.headers().firstValue("Content-Language")).hasValue("en");
+    }
+
+    // Spec: processing-progress / Requirement: Errores antes de abrir el flujo / Scenario: Fichero demasiado grande pidiendo el flujo
+    @Test
+    void ficheroDemasiadoGrandePidiendoElFlujo() throws Exception {
+        byte[] content = Arrays.copyOf("%PDF-".getBytes(StandardCharsets.US_ASCII), 1025);
+
+        HttpResponse<String> response = postFile(content, null, MediaType.TEXT_EVENT_STREAM_VALUE);
+
+        assertThat(response.statusCode()).isEqualTo(413);
+        JsonNode problem = problem(response);
+        assertThat(problem.get("type").stringValue()).isEqualTo("urn:docintel:problem:file-too-large");
+        assertThat(problem.get("code").stringValue()).isEqualTo("TOO_LARGE");
     }
 }

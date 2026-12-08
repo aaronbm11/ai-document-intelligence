@@ -66,6 +66,12 @@ public final class FakeDocumentClassifier implements DocumentClassifier {
         return new ClassifierOutput(classification, Optional.ofNullable(metadata));
     }
 
+    /** Proveedor y modelo de los metadatos, o vacío si no los tiene. */
+    @Override
+    public Optional<LlmModel> model() {
+        return Optional.ofNullable(metadata).map(value -> new LlmModel(value.provider(), value.model()));
+    }
+
     public int invocationCount() {
         return invocations.size();
     }

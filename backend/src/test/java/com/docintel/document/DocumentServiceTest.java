@@ -13,6 +13,7 @@ import com.docintel.extraction.ExtractionFailedException;
 import com.docintel.extraction.ExtractionFailureReason;
 import com.docintel.extraction.FakeDocumentClassifier;
 import com.docintel.extraction.FakeDocumentExtractor;
+import com.docintel.extraction.LlmModel;
 import com.docintel.extraction.RawFixtures;
 import com.docintel.processing.FakeOcrEngine;
 import com.docintel.processing.PdfTextExtractor;
@@ -20,7 +21,10 @@ import com.docintel.processing.ProcessingProperties;
 import com.docintel.processing.RejectionCode;
 import com.docintel.processing.TestPdfs;
 import java.security.MessageDigest;
+import java.util.ArrayList;
 import java.util.HexFormat;
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
@@ -223,5 +227,60 @@ class DocumentServiceTest {
 
         assertThat(service.find(ID_1)).contains(stored);
         assertThat(service.find(ID_2)).isEmpty();
+    }
+
+    /** Aviso con las invocaciones que llevan el clasificador y el extractor en ese momento. */
+    private record Notice(ProcessingStep step, int classifications, int extractions) {}
+
+    // Spec: processing-progress / Requirement: Avisos de los pasos del procesado / Scenario: Pasos de una factura
+    @Test
+    void pasosDeUnaFactura() {
+        List<Notice> notices = new ArrayList<>();
+
+        SubmissionResult result = invoiceService().submit(PipelineFixtures.invoicePdf(), "factura.pdf",
+                step -> notices.add(new Notice(step, classifier.invocationCount(), extractor.invocationCount())));
+
+        assertThat(notices).containsExactly(
+                new Notice(new ProcessingStep.PdfReading(), 0, 0),
+                new Notice(new ProcessingStep.Classification(
+                        Optional.of(new LlmModel("anthropic", "claude-haiku-5-5"))), 0, 0),
+                new Notice(new ProcessingStep.Extraction(DocumentType.INVOICE,
+                        Optional.of(new LlmModel("anthropic", "claude-opus-5-5"))), 1, 0),
+                new Notice(new ProcessingStep.Validation(), 1, 1));
+        assertThat(result).isInstanceOfSatisfying(SubmissionResult.Created.class, created ->
+                assertThat(created.document().result().status()).isEqualTo(DocumentStatus.VALID));
+    }
+
+    // Spec: processing-progress / Requirement: Avisos de los pasos del procesado / Scenario: Duplicado sin pasos
+    @Test
+    void duplicadoSinPasos() {
+        byte[] pdf = PipelineFixtures.invoicePdf();
+        DocumentService service = invoiceService();
+        service.submit(pdf, "factura.pdf");
+        List<ProcessingStep> steps = new ArrayList<>();
+
+        SubmissionResult result = service.submit(pdf, "factura.pdf", steps::add);
+
+        assertThat(result).isInstanceOf(SubmissionResult.Duplicate.class);
+        assertThat(steps).isEmpty();
+    }
+
+    // Spec: processing-progress / Requirement: Fallo de quien escucha / Scenario: Excepción en el primer aviso
+    @Test
+    @ExtendWith(OutputCaptureExtension.class)
+    void excepcionEnElPrimerAviso(CapturedOutput output) {
+        List<ProcessingStep> steps = new ArrayList<>();
+
+        SubmissionResult result = invoiceService().submit(PipelineFixtures.invoicePdf(), "factura.pdf", step -> {
+            steps.add(step);
+            throw new IllegalStateException("fallo con F-2026/001");
+        });
+
+        assertThat(result).isInstanceOfSatisfying(SubmissionResult.Created.class, created ->
+                assertThat(created.document().result().status()).isEqualTo(DocumentStatus.VALID));
+        assertThat(steps).hasSize(1);
+        assertThat(output.getAll()).containsOnlyOnce("IllegalStateException").doesNotContain("F-2026/001", "\tat ");
+        assertThat(output.getAll().lines().filter(line -> line.contains("IllegalStateException")))
+                .singleElement().asString().contains("WARN");
     }
 }

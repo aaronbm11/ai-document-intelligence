@@ -39,6 +39,9 @@ import org.slf4j.LoggerFactory;
  *       {@link PipelineResult.Failed}; cualquier otra excepción se propaga sin cambios.
  * </ul>
  *
+ * <p>Avisa a un {@link ProgressListener} justo antes de empezar cada paso, y solo de los que ocurren. Si quien escucha
+ * falla, se registra el nombre de la clase de la excepción, no recibe más avisos y el procesado sigue.
+ *
  * <p>Registra una línea de log por documento con el resultado, los códigos y los totales de tokens y coste; nunca el
  * texto de las páginas, citas, valores extraídos, el motivo de la clasificación, el nombre del fichero ni trazas.
  */
@@ -48,6 +51,7 @@ public final class DocumentPipeline {
 
     private final PdfTextExtractor pdfTextExtractor;
     private final DocumentClassifier classifier;
+    private final DocumentExtractor extractor;
     private final ExtractionService extractionService;
     private final DocumentPipelineProperties properties;
     private final InvoiceValidator invoiceValidator = new InvoiceValidator();
@@ -57,7 +61,8 @@ public final class DocumentPipeline {
             DocumentExtractor extractor, DocumentPipelineProperties properties) {
         this.pdfTextExtractor = Objects.requireNonNull(pdfTextExtractor, "pdfTextExtractor");
         this.classifier = Objects.requireNonNull(classifier, "classifier");
-        this.extractionService = new ExtractionService(Objects.requireNonNull(extractor, "extractor"));
+        this.extractor = Objects.requireNonNull(extractor, "extractor");
+        this.extractionService = new ExtractionService(extractor);
         this.properties = Objects.requireNonNull(properties, "properties");
     }
 
@@ -68,7 +73,19 @@ public final class DocumentPipeline {
      * @param fileName nombre original (informativo, puede ser nulo); no va al log
      */
     public PipelineResult process(byte[] content, String fileName) {
-        PdfProcessingOutcome processed = pdfTextExtractor.process(content, fileName);
+        return process(content, fileName, step -> {});
+    }
+
+    /**
+     * Como {@link #process(byte[], String)}, con un aviso justo antes de empezar cada paso. El resultado es el mismo.
+     *
+     * @param listener quien recibe los avisos, no nulo
+     */
+    public PipelineResult process(byte[] content, String fileName, ProgressListener listener) {
+        ProgressListener progress = new SafeListener(listener);
+        progress.onStep(new ProcessingStep.PdfReading());
+        PdfProcessingOutcome processed = pdfTextExtractor.process(content, fileName,
+                (page, pageCount) -> progress.onStep(new ProcessingStep.Ocr(page, pageCount)));
         if (processed instanceof PdfProcessingOutcome.Rejected rejected) {
             LOG.info("Documento rechazado: código={}", rejected.code());
             return new PipelineResult.Rejected(rejected.code(), rejected.message());
@@ -81,6 +98,7 @@ public final class DocumentPipeline {
 
         List<LlmCall> calls = new ArrayList<>();
         ClassificationResult classification;
+        progress.onStep(new ProcessingStep.Classification(classifier.model()));
         try {
             ClassifierOutput output = classifier.classify(ClassificationExcerpt.of(document, properties));
             if (output == null) {
@@ -93,6 +111,9 @@ public final class DocumentPipeline {
         }
 
         Map<Integer, String> pageTexts = document.pageTexts();
+        if (RoutingDecision.of(classification) instanceof RoutingDecision.Extract extract) {
+            progress.onStep(new ProcessingStep.Extraction(extract.type(), extractor.model()));
+        }
         ExtractionOutcome outcome;
         try {
             outcome = extractionService.process(classification, pageTexts);
@@ -104,6 +125,7 @@ public final class DocumentPipeline {
             case RoutingDecision.Extract extract -> {
                 ExtractionResult extraction = outcome.extraction().orElseThrow();
                 extraction.metadata().ifPresent(metadata -> calls.add(new LlmCall(PipelineStage.EXTRACTION, metadata)));
+                progress.onStep(new ProcessingStep.Validation());
                 ValidationReport validation = validate(extraction, pageTexts);
                 yield new PipelineResult.Completed(PipelineOutcome.EXTRACTED,
                         PipelineResult.Completed.statusOf(validation.decision()), document,
@@ -118,6 +140,30 @@ public final class DocumentPipeline {
                     Optional.empty(), Optional.empty(), new LlmUsage(calls));
         };
         return completed(completed);
+    }
+
+    /** Protege el procesado de quien escucha: en su primer fallo lo registra, sin mensaje, y deja de avisarle. */
+    private static final class SafeListener implements ProgressListener {
+
+        private final ProgressListener delegate;
+        private boolean failed;
+
+        private SafeListener(ProgressListener delegate) {
+            this.delegate = Objects.requireNonNull(delegate, "listener");
+        }
+
+        @Override
+        public void onStep(ProcessingStep step) {
+            if (failed) {
+                return;
+            }
+            try {
+                delegate.onStep(step);
+            } catch (RuntimeException e) {
+                failed = true;
+                LOG.warn("Fallo al avisar del progreso; el procesado sigue sin avisos: {}", e.getClass().getName());
+            }
+        }
     }
 
     private ValidationReport validate(ExtractionResult extraction, Map<Integer, String> pageTexts) {

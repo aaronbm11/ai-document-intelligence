@@ -34,6 +34,7 @@ public final class PdfTextExtractor {
     private static final byte[] PDF_SIGNATURE = "%PDF-".getBytes(StandardCharsets.US_ASCII);
     /** Longitud máxima del detalle del OCR en el log. */
     static final int MAX_LOG_DETAIL_CHARS = 500;
+    private static final OcrListener NO_OCR_LISTENER = (page, pageCount) -> {};
     private static final Logger LOG = LoggerFactory.getLogger(PdfTextExtractor.class);
 
     private final ProcessingProperties properties;
@@ -84,11 +85,25 @@ public final class PdfTextExtractor {
      * @throws IllegalArgumentException si {@code content} es nulo
      */
     public PdfProcessingOutcome process(byte[] content, String fileName) {
+        return process(content, fileName, NO_OCR_LISTENER);
+    }
+
+    /**
+     * Como {@link #process(byte[], String)}, con un aviso antes de renderizar cada página que va a pasar por el OCR. Las
+     * páginas con texto útil y las demasiado grandes no generan aviso. Una excepción de {@code ocrListener} se propaga.
+     *
+     * @param ocrListener quien recibe los avisos, no nulo
+     * @throws IllegalArgumentException si {@code content} u {@code ocrListener} son nulos
+     */
+    public PdfProcessingOutcome process(byte[] content, String fileName, OcrListener ocrListener) {
         long start = System.nanoTime();
         if (content == null) {
             throw new IllegalArgumentException("content no puede ser nulo");
         }
-        return processBytes(content, fileName, start);
+        if (ocrListener == null) {
+            throw new IllegalArgumentException("ocrListener no puede ser nulo");
+        }
+        return processBytes(content, fileName, start, ocrListener);
     }
 
     /**
@@ -111,10 +126,11 @@ public final class PdfTextExtractor {
         } catch (IOException e) {
             throw new UncheckedIOException("error al leer el contenido del fichero", e);
         }
-        return processBytes(bytes, fileName, start);
+        return processBytes(bytes, fileName, start, NO_OCR_LISTENER);
     }
 
-    private PdfProcessingOutcome processBytes(byte[] content, String fileName, long start) {
+    private PdfProcessingOutcome processBytes(
+            byte[] content, String fileName, long start, OcrListener ocrListener) {
         if (content.length > properties.maxFileSizeBytes()) {
             return reject(RejectionCode.TOO_LARGE,
                     "El fichero supera el tamaño máximo de " + properties.maxFileSizeBytes() + " bytes");
@@ -153,15 +169,15 @@ public final class PdfTextExtractor {
                 return unreadable(e);
             }
             return new PdfProcessingOutcome.Processed(
-                    buildDocument(document, nativeTexts, fileName, content.length, start));
+                    buildDocument(document, nativeTexts, fileName, content.length, start, ocrListener));
         } catch (IOException e) {
             // Solo puede venir de cerrar el documento, que se cargó entero en memoria.
             throw new UncheckedIOException("error al cerrar el documento", e);
         }
     }
 
-    private ProcessedDocument buildDocument(
-            PDDocument document, List<String> nativeTexts, String fileName, long sizeBytes, long start) {
+    private ProcessedDocument buildDocument(PDDocument document, List<String> nativeTexts, String fileName,
+            long sizeBytes, long start, OcrListener ocrListener) {
         List<ProcessedPage> pages = new ArrayList<>(nativeTexts.size());
         List<ProcessingWarning> warnings = new ArrayList<>();
         List<Integer> ocrPages = new ArrayList<>();
@@ -171,7 +187,7 @@ public final class PdfTextExtractor {
                 pages.add(new ProcessedPage(number, nativeText, TextSource.NATIVE, null));
             } else {
                 ocrPages.add(number);
-                pages.add(recognize(document, number, warnings));
+                pages.add(recognize(document, number, nativeTexts.size(), warnings, ocrListener));
             }
         }
         if (pages.stream().allMatch(page -> page.source() == TextSource.EMPTY)) {
@@ -184,7 +200,8 @@ public final class PdfTextExtractor {
     }
 
     /** OCR de una página sin texto útil; cualquier fallo deja la página {@code EMPTY} con un aviso. */
-    private ProcessedPage recognize(PDDocument document, int number, List<ProcessingWarning> warnings) {
+    private ProcessedPage recognize(PDDocument document, int number, int pageCount, List<ProcessingWarning> warnings,
+            OcrListener ocrListener) {
         PDRectangle cropBox;
         try {
             cropBox = document.getPage(number - 1).getCropBox();
@@ -204,6 +221,7 @@ public final class PdfTextExtractor {
             return empty(number, null);
         }
         int dpi = effectiveDpi.getAsInt();
+        ocrListener.onOcrPage(number, pageCount);
         BufferedImage image;
         try {
             image = pageRenderer.render(document, number - 1, dpi);

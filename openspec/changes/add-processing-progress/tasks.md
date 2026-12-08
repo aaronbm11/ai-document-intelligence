@@ -15,15 +15,15 @@
 
 ## 1. Avisos, sin Spring
 
-- [ ] 1.1 `LlmModel` y `model()` en los dos puertos y en los adaptadores de Claude (decisión 2):
+- [x] 1.1 `LlmModel` y `model()` en los dos puertos y en los adaptadores de Claude (decisión 2):
   - `FakeDocumentClassifier` y `FakeDocumentExtractor` devuelven el proveedor y el modelo de sus metadatos, o vacío.
   - Tests en `ClaudeConfigurationTest` y `ClaudeClassificationConfigurationTest`, y un `LlmModelTest` nuevo.
   - Escenarios: «Modelo que va a trabajar» (los dos).
-- [ ] 1.2 `OcrListener` y `PdfTextExtractor.process(byte[], String, OcrListener)` (decisión 2):
+- [x] 1.2 `OcrListener` y `PdfTextExtractor.process(byte[], String, OcrListener)` (decisión 2):
   - Los métodos actuales equivalen a pasar uno que no hace nada.
   - Test nuevo en `OcrProcessingTest`.
   - Escenarios: «Aviso de cada página con OCR» / «Página demasiado grande para el OCR».
-- [ ] 1.3 `ProcessingStep`, `ProgressListener` y las versiones con avisos de `DocumentPipeline.process` y
+- [x] 1.3 `ProcessingStep`, `ProgressListener` y las versiones con avisos de `DocumentPipeline.process` y
   `DocumentService.submit` (decisión 2):
   - Tests nuevos en `DocumentPipelineTest` y `DocumentServiceTest`.
   - Escenarios:
@@ -33,13 +33,13 @@
 
 ## 2. API
 
-- [ ] 2.1 Texto neutro del 406 (decisión 1):
+- [x] 2.1 Texto neutro del 406 (decisión 1):
   - `problem.not-acceptable.detail` en `messages.properties` y `messages_en.properties`.
   - Tests que cambian: `ProblemTexts` (es y en) y, en `DocumentControllerTest`, los de «Formato de respuesta no admitido sin
     llamar al LLM» y «404, 405 y 406 en inglés», que repiten el texto. `ProblemMessagesTest` no cambia: lee `ProblemTexts`.
   - Escenarios: `document-api` / «Errores como Problem Details», «Problem Details en inglés» y «Tablas de mensajes es y en»
     (todos). Ya tienen test.
-- [ ] 2.2 Flujo de eventos en `DocumentController` (decisiones 1, 3, 4 y 5):
+- [x] 2.2 Flujo de eventos en `DocumentController` (decisiones 1, 3, 4 y 5):
   - Segundo método de `POST /api/documents`, con `produces = text/event-stream`. Lee los bytes, abre el flujo y llama al
     servicio en el mismo hilo.
   - `ProgressStream` escribe los eventos y se calla si el cliente se ha ido.
@@ -55,7 +55,7 @@
     - «Un único evento final» / «Fallo después de guardar»;
     - `document-api` / «Endpoint de procesamiento de documentos» / «Factura válida», que ya tiene test;
     - `document-api` / «Elección entre JSON y flujo de eventos» (los dos).
-- [ ] 2.3 Comportamiento con el servidor real (decisiones 3 y 5), en `RealServerProgressTest`:
+- [x] 2.3 Comportamiento con el servidor real (decisiones 3 y 5), en `RealServerProgressTest`:
   - `RANDOM_PORT`, Testcontainers y clasificador y extractor `@Primary` que delegan en los de cada test.
   - Las esperas usan `CountDownLatch` o `CyclicBarrier` con un máximo de 10 s, sin pausas fijas, salvo el clasificador que
     tarda 1 s.
@@ -70,11 +70,11 @@
 
 ## 3. Prueba de humo, documentación y cierre
 
-- [ ] 3.1 Ampliar `scripts/smoke-compose.sh` con los dos flujos, después de subir `blanco.pdf` y **antes de recrear los
+- [x] 3.1 Ampliar `scripts/smoke-compose.sh` con los dos flujos, después de subir `blanco.pdf` y **antes de recrear los
   contenedores**: `factura.pdf` solo se envía al contenedor donde se ha comprobado que la clave está vacía. Ejecutarlo.
   - Escenarios: `local-deployment` / «Flujo de eventos en la prueba de humo» / «Flujo sin clave y flujo de un duplicado».
-- [ ] 3.2 Documentación:
+- [x] 3.2 Documentación:
   - `README.md`: un `curl -N` con `Accept: text/event-stream`, la tabla de eventos y qué pasa si se corta la conexión.
   - `document/package-info.java` y el Javadoc de `DocumentController`.
-- [ ] 3.3 Verificación final: `env -u ANTHROPIC_API_KEY ./mvnw verify`, `scripts/smoke-compose.sh` y
+- [x] 3.3 Verificación final: `env -u ANTHROPIC_API_KEY ./mvnw verify`, `scripts/smoke-compose.sh` y
   `openspec validate add-processing-progress --strict`.

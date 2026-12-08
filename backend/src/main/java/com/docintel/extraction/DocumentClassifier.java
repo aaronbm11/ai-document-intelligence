@@ -1,6 +1,7 @@
 package com.docintel.extraction;
 
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Contrato del clasificador de documentos. La lógica de negocio solo conoce esta interfaz; los adaptadores de
@@ -22,6 +23,13 @@ public interface DocumentClassifier {
      *     utilizable...)
      */
     ClassifierOutput classify(Map<Integer, String> pageTexts);
+
+    /**
+     * Proveedor y modelo configurados, sin llamar al proveedor, o vacío si la implementación no los conoce.
+     */
+    default Optional<LlmModel> model() {
+        return Optional.empty();
+    }
 
     /**
      * Precondiciones comunes a cualquier implementación: texto por página no nulo ni vacío, con números de página ≥ 1

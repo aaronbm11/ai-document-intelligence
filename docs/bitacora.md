@@ -797,6 +797,19 @@ después de guardar, y un test de parada que no cierre el PostgreSQL que compart
 **Forma de trabajo:** el usuario aprueba esta spec y pide hacer todo el frontend de una tirada, sin parar a aprobar los pasos
 intermedios; corregirá sobre el resultado. Las revisiones de los agentes se mantienen.
 
+**Implementación:** 966 tests (967 con `-Pocr`), según el informe del `implementer`.
+- `ProgressStream` escribe los eventos, y `ProgressListener` es la interfaz con la que avisa el pipeline.
+- Los puertos `DocumentClassifier` y `DocumentExtractor` ganan `model()`, para decir qué modelo va a trabajar.
+- Los tests del flujo usan el servidor real: el clasificador falso espera a que el test haya leído el evento anterior, así
+  que fallarían si los eventos llegaran todos juntos al final.
+
+**Revisión de código: aprobada sin bloqueos.** El revisor comparó la versión anterior y la nueva con servidores reales y la
+subida normal responde igual, salvo el texto y la cabecera `Accept` del 406. También introdujo seis fallos a propósito en una
+copia, y los tests detectaron los seis.
+
+**QA: LISTO.** 966 tests (967 con `-Pocr`) y 51 de 51 escenarios. En la aplicación real, sin LLM: los avisos del OCR llegan
+página a página, un cliente que se desconecta a mitad no impide guardar el documento, y los errores salen en es y en.
+
 ## Pendiente de documentar
 
 - [x] Explicación de la interfaz `DocumentExtractor` y del patrón de adaptadores.

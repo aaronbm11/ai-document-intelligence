@@ -44,7 +44,7 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
  *   <li>Ruta inexistente: 404 {@code not-found}.
  *   <li>Documento inexistente o id que no es un UUID: 404 {@code document-not-found}.
  *   <li>Método no admitido: 405 {@code method-not-allowed}, con la cabecera {@code Allow}.
- *   <li>{@code Accept} sin {@code application/json}: 406 {@code not-acceptable}.
+ *   <li>{@code Accept} sin ningún formato de la ruta: 406 {@code not-acceptable}.
  *   <li>Petición que no es {@code multipart/form-data}: 415 {@code unsupported-media-type}; en las rutas que esperan
  *       JSON, 415 {@code json-required}.
  *   <li>Cuerpo JSON mal formado o con otra forma: 400 {@code invalid-json}.
@@ -60,7 +60,8 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
  * </ul>
  *
  * <p>Todas las respuestas, también las de los métodos heredados que se sobrescriben, pasan por {@code respond}, que
- * fija {@code Content-Type: application/problem+json}.
+ * fija {@code Content-Type: application/problem+json}. La excepción es el flujo de eventos de una subida, que ya está
+ * abierto cuando falla el procesado: envía el Problem Details de {@link #problemOf} en su evento {@code error}.
  */
 @RestControllerAdvice
 public class DocumentApiExceptionHandler extends ResponseEntityExceptionHandler {
@@ -134,7 +135,7 @@ public class DocumentApiExceptionHandler extends ResponseEntityExceptionHandler 
     }
 
     /**
-     * {@code Accept} sin {@code application/json}: 406 {@code not-acceptable}. Lo decide el mapeo de la petición
+     * {@code Accept} sin ningún formato de la ruta: 406 {@code not-acceptable}. Lo decide el mapeo de la petición
      * ({@code produces}), antes de invocar al controlador, así que no se procesa el PDF ni se llama al LLM.
      */
     @Override
@@ -149,19 +150,30 @@ public class DocumentApiExceptionHandler extends ResponseEntityExceptionHandler 
         return respond(problem(HttpStatus.BAD_REQUEST, "invalid-request", request), new HttpHeaders());
     }
 
+    /**
+     * Problem Details de un fallo al procesar una subida, el mismo en la respuesta JSON y en el flujo de eventos. Un
+     * fallo no previsto es un {@code internal-error} y se registra aquí, solo con el nombre de su clase.
+     */
+    ProblemDetail problemOf(Exception ex, WebRequest request) {
+        return switch (ex) {
+            case DocumentRejectedException rejected -> rejected(rejected.code(), request);
+            case LlmFailureException failure -> llmFailure(failure, request);
+            case DocumentNotFoundException notFound -> problem(HttpStatus.NOT_FOUND, "document-not-found", request);
+            default -> {
+                LOG.error("Error interno al procesar la petición: {}", ex.getClass().getName());
+                yield problem(HttpStatus.INTERNAL_SERVER_ERROR, "internal-error", request);
+            }
+        };
+    }
+
     @ExceptionHandler(DocumentRejectedException.class)
     ResponseEntity<ProblemDetail> handleRejected(DocumentRejectedException ex, WebRequest request) {
-        if (ex.code() == RejectionCode.TOO_LARGE) {
-            return respond(tooLarge(request), new HttpHeaders());
-        }
-        ProblemDetail problem = problem(HttpStatus.UNPROCESSABLE_CONTENT, "file-" + kebab(ex.code().name()), request);
-        problem.setProperty("code", ex.code().name());
-        return respond(problem, new HttpHeaders());
+        return respond(problemOf(ex, request), new HttpHeaders());
     }
 
     @ExceptionHandler(DocumentNotFoundException.class)
     ResponseEntity<ProblemDetail> handleDocumentNotFound(DocumentNotFoundException ex, WebRequest request) {
-        return respond(problem(HttpStatus.NOT_FOUND, "document-not-found", request), new HttpHeaders());
+        return respond(problemOf(ex, request), new HttpHeaders());
     }
 
     @ExceptionHandler(InvalidParameterException.class)
@@ -190,23 +202,17 @@ public class DocumentApiExceptionHandler extends ResponseEntityExceptionHandler 
 
     @ExceptionHandler(LlmFailureException.class)
     ResponseEntity<ProblemDetail> handleLlmFailure(LlmFailureException ex, WebRequest request) {
-        ExtractionFailureReason reason = ex.reason();
-        ProblemDetail problem = problem(statusOf(reason), "llm-" + kebab(reason.name()), request);
-        problem.setProperty("stage", ex.stage().name());
-        problem.setProperty("reason", reason.name());
-        problem.setProperty("retryable", reason.retryable());
         HttpHeaders headers = new HttpHeaders();
-        if (reason.retryable()) {
+        if (ex.reason().retryable()) {
             headers.set(HttpHeaders.RETRY_AFTER, RETRY_AFTER_SECONDS);
         }
-        return respond(problem, headers);
+        return respond(problemOf(ex, request), headers);
     }
 
     /** Error no previsto: 500 genérico, sin detalles internos; el log solo lleva el nombre de la clase. */
     @ExceptionHandler(Exception.class)
     ResponseEntity<ProblemDetail> handleUnexpected(Exception ex, WebRequest request) {
-        LOG.error("Error interno al procesar la petición: {}", ex.getClass().getName());
-        return respond(problem(HttpStatus.INTERNAL_SERVER_ERROR, "internal-error", request), new HttpHeaders());
+        return respond(problemOf(ex, request), new HttpHeaders());
     }
 
     /** Estado HTTP de cada motivo de fallo del LLM. */
@@ -217,6 +223,24 @@ public class DocumentApiExceptionHandler extends ResponseEntityExceptionHandler 
             case AUTHENTICATION_FAILED, REQUEST_REJECTED, TRUNCATED, REFUSED, EMPTY_RESPONSE, INVALID_RESPONSE ->
                     HttpStatus.BAD_GATEWAY;
         };
+    }
+
+    private ProblemDetail rejected(RejectionCode code, WebRequest request) {
+        if (code == RejectionCode.TOO_LARGE) {
+            return tooLarge(request);
+        }
+        ProblemDetail problem = problem(HttpStatus.UNPROCESSABLE_CONTENT, "file-" + kebab(code.name()), request);
+        problem.setProperty("code", code.name());
+        return problem;
+    }
+
+    private ProblemDetail llmFailure(LlmFailureException ex, WebRequest request) {
+        ExtractionFailureReason reason = ex.reason();
+        ProblemDetail problem = problem(statusOf(reason), "llm-" + kebab(reason.name()), request);
+        problem.setProperty("stage", ex.stage().name());
+        problem.setProperty("reason", reason.name());
+        problem.setProperty("retryable", reason.retryable());
+        return problem;
     }
 
     private ProblemDetail tooLarge(WebRequest request) {

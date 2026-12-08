@@ -9,9 +9,14 @@ import com.docintel.document.DocumentPipelineProperties;
 import com.docintel.document.DocumentService;
 import com.docintel.document.InMemoryDocumentRepository;
 import com.docintel.document.PipelineFixtures;
+import com.docintel.extraction.ClassifierOutput;
+import com.docintel.extraction.DocumentClassifier;
+import com.docintel.extraction.DocumentExtractor;
 import com.docintel.extraction.DocumentType;
+import com.docintel.extraction.ExtractionResult;
 import com.docintel.extraction.FakeDocumentClassifier;
 import com.docintel.extraction.FakeDocumentExtractor;
+import com.docintel.extraction.LlmModel;
 import com.docintel.extraction.RawFixtures;
 import com.docintel.processing.FakeOcrEngine;
 import com.docintel.processing.PdfTextExtractor;
@@ -21,6 +26,8 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -55,9 +62,37 @@ public final class PipelineFakes {
     public DocumentPipeline pipeline(ProcessingProperties processing) {
         return new DocumentPipeline(
                 new PdfTextExtractor(processing, request -> ocr.recognize(request)),
-                pageTexts -> classifier.classify(pageTexts),
-                (type, pageTexts) -> extractor.extract(type, pageTexts),
+                new CurrentClassifier(),
+                new CurrentExtractor(),
                 DocumentPipelineProperties.defaults());
+    }
+
+    /** Delega en el clasificador actual, también su modelo. */
+    private final class CurrentClassifier implements DocumentClassifier {
+
+        @Override
+        public ClassifierOutput classify(Map<Integer, String> pageTexts) {
+            return classifier.classify(pageTexts);
+        }
+
+        @Override
+        public Optional<LlmModel> model() {
+            return classifier.model();
+        }
+    }
+
+    /** Delega en el extractor actual, también su modelo. */
+    private final class CurrentExtractor implements DocumentExtractor {
+
+        @Override
+        public ExtractionResult extract(DocumentType type, Map<Integer, String> pageTexts) {
+            return extractor.extract(type, pageTexts);
+        }
+
+        @Override
+        public Optional<LlmModel> model() {
+            return extractor.model();
+        }
     }
 
     /**

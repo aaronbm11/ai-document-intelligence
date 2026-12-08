@@ -8,6 +8,7 @@ import com.docintel.extraction.DocumentType;
 import com.docintel.extraction.ExtractionFailedException;
 import com.docintel.extraction.ExtractionFailureReason;
 import com.docintel.extraction.ExtractionMetadata;
+import com.docintel.extraction.LlmModel;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -76,6 +77,12 @@ public final class ClaudeDocumentClassifier implements DocumentClassifier, AutoC
     /** Configuración propia de la clasificación. */
     ClaudeClassificationProperties classification() {
         return classification;
+    }
+
+    /** El modelo configurado para clasificar; no necesita la clave. */
+    @Override
+    public Optional<LlmModel> model() {
+        return Optional.of(new LlmModel(ClaudeMessageCaller.PROVIDER, classification.model()));
     }
 
     @Override

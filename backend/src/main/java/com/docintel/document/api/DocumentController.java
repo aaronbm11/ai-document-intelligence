@@ -6,6 +6,8 @@ import com.docintel.document.StoredDocument;
 import com.docintel.document.SubmissionResult;
 import com.docintel.review.Review;
 import com.docintel.review.ReviewService;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.net.URI;
 import java.util.Objects;
@@ -22,10 +24,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.multipart.MultipartFile;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
- * API REST síncrona de documentos, a través de {@link DocumentService} y, para el campo {@code review} de las
+ * API REST de documentos, a través de {@link DocumentService} y, para el campo {@code review} de las
  * respuestas, de {@link ReviewService}. Las acciones de revisión están en {@link ReviewController}.
  *
  * <ul>
@@ -33,6 +37,10 @@ import org.springframework.web.multipart.MultipartFile;
  *       documento nuevo responde 201 con {@code Location: /api/documents/{id}}; uno ya guardado (mismo SHA-256), 200
  *       con el documento guardado y sin volver a procesarlo. Un PDF rechazado o un fallo del LLM se traducen a
  *       excepciones propias que {@link DocumentApiExceptionHandler} convierte en Problem Details.
+ *   <li>La misma subida, si {@code Accept} prefiere {@code text/event-stream}, responde 200 con un flujo de eventos: un
+ *       {@code step} al empezar cada paso y, al final, un único {@code document} o {@code error}. Sin {@code Accept}, o
+ *       si admite cualquier formato, responde con JSON. El flujo se escribe en el hilo de la petición
+ *       ({@link ProgressStream}) y, si el cliente se desconecta, el procesado termina y guarda el documento.
  *   <li>{@code GET /api/documents/{id}} devuelve el documento guardado con el mismo cuerpo; un id que no es un UUID o
  *       que no existe da 404 {@code document-not-found}.
  *   <li>{@code GET /api/documents} devuelve la lista paginada, con un filtro opcional por estado de revisión.
@@ -41,7 +49,7 @@ import org.springframework.web.multipart.MultipartFile;
  *
  * <p>Los mensajes de la respuesta salen en el idioma de la petición ({@link LocaleContextHolder#getLocale()},
  * resuelto por {@link ApiLocaleResolver}), generados a partir de los códigos y argumentos guardados. El controlador
- * no abre transacciones ni registra nada en el log.
+ * no abre transacciones ni registra nada en el log; los errores del flujo los registra el advice.
  */
 @RestController
 @RequestMapping("/api/documents")
@@ -52,11 +60,16 @@ public class DocumentController {
     private final DocumentService service;
     private final ReviewService reviewService;
     private final ApiMessages messages;
+    private final DocumentApiExceptionHandler errors;
+    private final JsonMapper mapper;
 
-    public DocumentController(DocumentService service, ReviewService reviewService, MessageSource messageSource) {
+    public DocumentController(DocumentService service, ReviewService reviewService, MessageSource messageSource,
+            DocumentApiExceptionHandler errors, JsonMapper mapper) {
         this.service = Objects.requireNonNull(service, "service");
         this.reviewService = Objects.requireNonNull(reviewService, "reviewService");
         this.messages = new ApiMessages(Objects.requireNonNull(messageSource, "messageSource"));
+        this.errors = Objects.requireNonNull(errors, "errors");
+        this.mapper = Objects.requireNonNull(mapper, "mapper");
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
@@ -70,6 +83,39 @@ public class DocumentController {
             case SubmissionResult.Duplicate duplicate -> ResponseEntity.ok()
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(response(duplicate.document()));
+            case SubmissionResult.Rejected rejected -> throw new DocumentRejectedException(rejected.result().code());
+            case SubmissionResult.Failed failed ->
+                    throw new LlmFailureException(failed.result().stage(), failed.result().reason());
+        };
+    }
+
+    /**
+     * Subida con avisos. Lo que falla antes de abrir el flujo pasa por el advice, con su código HTTP. Después,
+     * cualquier fallo, también un {@link Error} de Java, va en el evento {@code error}. El evento final se genera
+     * entero antes de escribirlo, así que nunca hay dos.
+     */
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public void processWithProgress(@RequestPart("file") MultipartFile file, WebRequest request,
+            HttpServletResponse response) throws IOException {
+        byte[] content = file.getBytes();
+        ProgressStream stream = ProgressStream.open(response, mapper);
+        ProgressStream.Event last;
+        try {
+            last = finalEvent(service.submit(content, file.getOriginalFilename(), stream), stream);
+        } catch (Exception e) {
+            last = stream.error(errors.problemOf(e, request));
+        } catch (Error e) {
+            // Igual que DispatcherServlet con la respuesta JSON, para que el error y su registro sean los mismos.
+            last = stream.error(errors.problemOf(new ServletException(e), request));
+        }
+        stream.send(last);
+    }
+
+    private ProgressStream.Event finalEvent(SubmissionResult result, ProgressStream stream) {
+        return switch (result) {
+            case SubmissionResult.Created created ->
+                    stream.document(PATH + created.document().id(), response(created.document()));
+            case SubmissionResult.Duplicate duplicate -> stream.document(null, response(duplicate.document()));
             case SubmissionResult.Rejected rejected -> throw new DocumentRejectedException(rejected.result().code());
             case SubmissionResult.Failed failed ->
                     throw new LlmFailureException(failed.result().stage(), failed.result().reason());

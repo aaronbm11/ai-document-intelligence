@@ -14,6 +14,7 @@ import com.docintel.extraction.ExtractionMetadata;
 import com.docintel.extraction.FakeDocumentClassifier;
 import com.docintel.extraction.FakeDocumentExtractor;
 import com.docintel.extraction.InvoiceExtraction;
+import com.docintel.extraction.LlmModel;
 import com.docintel.extraction.RawFixtures;
 import com.docintel.processing.ProcessingWarning;
 import com.docintel.processing.RejectionCode;
@@ -25,8 +26,10 @@ import com.docintel.validation.Finding;
 import com.docintel.validation.FindingCode;
 import com.docintel.validation.ValidationDecision;
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.test.system.CapturedOutput;
@@ -412,5 +415,53 @@ class DocumentPipelineTest {
         Map<Integer, String> extracted = extractor.invocations().getFirst().pageTexts();
         assertThat(extracted).containsOnlyKeys(1);
         assertThat(extracted.get(1)).hasSizeGreaterThan(4000);
+    }
+
+    private static final Optional<LlmModel> UNKNOWN = Optional.empty();
+
+    /** Pasos avisados al procesar el PDF; comprueba además que el resultado es completado, rechazado o fallido. */
+    private static List<ProcessingStep> steps(FakeDocumentClassifier classifier, FakeDocumentExtractor extractor,
+            byte[] pdf, Class<? extends PipelineResult> expected) {
+        List<ProcessingStep> steps = new ArrayList<>();
+        PipelineResult result = PipelineFixtures.pipeline(classifier, extractor).process(pdf, "f.pdf", steps::add);
+        assertThat(result).isInstanceOf(expected);
+        return steps;
+    }
+
+    // Spec: processing-progress / Requirement: Avisos de los pasos del procesado / Scenario: Documentos que no pasan por todos los pasos
+    @Test
+    void documentosQueNoPasanPorTodosLosPasos() {
+        FakeDocumentExtractor timeout =
+                FakeDocumentExtractor.failingWith(failure(ExtractionFailureReason.TIMEOUT, null));
+
+        assertThat(steps(invoiceClassifier, invoiceExtractor(), PipelineFixtures.zipLikeBytes(),
+                PipelineResult.Rejected.class)).containsExactly(new ProcessingStep.PdfReading());
+        assertThat(steps(FakeDocumentClassifier.returning(DocumentType.UNSUPPORTED), invoiceExtractor(),
+                TestPdfs.nativeText("CONTRATO DE ARRENDAMIENTO DE LOCAL"), PipelineResult.Completed.class))
+                .containsExactly(new ProcessingStep.PdfReading(), new ProcessingStep.Classification(UNKNOWN));
+        assertThat(steps(FakeDocumentClassifier.returning(DocumentType.INVOICE, DocumentType.DELIVERY_NOTE),
+                invoiceExtractor(), TestPdfs.nativeText("ALBARÁN-FACTURA Nº 77"), PipelineResult.Completed.class))
+                .containsExactly(new ProcessingStep.PdfReading(), new ProcessingStep.Classification(UNKNOWN));
+        assertThat(steps(invoiceClassifier, timeout, PipelineFixtures.invoicePdf(), PipelineResult.Failed.class))
+                .containsExactly(new ProcessingStep.PdfReading(), new ProcessingStep.Classification(UNKNOWN),
+                        new ProcessingStep.Extraction(DocumentType.INVOICE, UNKNOWN));
+    }
+
+    // Spec: processing-progress / Requirement: Aviso de cada página con OCR / Scenario: Una página escaneada entre páginas nativas
+    @Test
+    void avisoDeUnaPaginaEscaneadaEntrePaginasNativas() {
+        assertThat(steps(FakeDocumentClassifier.returning(DocumentType.UNSUPPORTED), invoiceExtractor(),
+                TestPdfs.threePagesWithScannedSecond(), PipelineResult.Completed.class))
+                .containsExactly(new ProcessingStep.PdfReading(), new ProcessingStep.Ocr(2, 3),
+                        new ProcessingStep.Classification(UNKNOWN));
+    }
+
+    // Spec: processing-progress / Requirement: Aviso de cada página con OCR / Scenario: Páginas en blanco sin LLM
+    @Test
+    void avisosDePaginasEnBlancoSinLlm() {
+        assertThat(steps(invoiceClassifier, invoiceExtractor(), TestPdfs.blank(2), PipelineResult.Completed.class))
+                .containsExactly(new ProcessingStep.PdfReading(), new ProcessingStep.Ocr(1, 2),
+                        new ProcessingStep.Ocr(2, 2));
+        assertThat(invoiceClassifier.invocationCount()).isZero();
     }
 }

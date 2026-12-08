@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import tools.jackson.databind.JsonNode;
 
 /**
@@ -68,6 +69,12 @@ public final class FakeDocumentExtractor implements DocumentExtractor {
         ExtractionResult result = normalizer.normalize(type, rawOutput);
         lastResult = metadata == null ? result : result.withMetadata(metadata);
         return lastResult;
+    }
+
+    /** Proveedor y modelo de los metadatos, o vacío si no los tiene. */
+    @Override
+    public Optional<LlmModel> model() {
+        return Optional.ofNullable(metadata).map(value -> new LlmModel(value.provider(), value.model()));
     }
 
     public int invocationCount() {

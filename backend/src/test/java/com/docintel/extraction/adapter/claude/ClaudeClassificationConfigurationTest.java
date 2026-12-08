@@ -3,6 +3,7 @@ package com.docintel.extraction.adapter.claude;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.docintel.extraction.DocumentClassifier;
+import com.docintel.extraction.LlmModel;
 import com.docintel.extraction.adapter.claude.config.ClaudeConfiguration;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
@@ -66,5 +67,18 @@ class ClaudeClassificationConfigurationTest {
                     assertThat(properties.maxTokens()).isEqualTo(4096);
                     assertThat(properties.effort()).isEqualTo(ClaudeProperties.Effort.MEDIUM);
                 });
+    }
+
+    // Spec: processing-progress / Requirement: Modelo que va a trabajar / Scenario: Modelos configurados de Claude
+    @Test
+    void modeloConfiguradoSinClave() {
+        runner.withPropertyValues(PREFIX + "api-key=").run(context -> assertThat(context.getBean(DocumentClassifier.class).model())
+                .contains(new LlmModel("anthropic", "claude-haiku-5-5")));
+        runner.withPropertyValues(
+                        PREFIX + "api-key=",
+                        PREFIX + "model=claude-sonnet-5-5",
+                        PREFIX + "classification.model=claude-opus-5-5")
+                .run(context -> assertThat(context.getBean(DocumentClassifier.class).model())
+                        .contains(new LlmModel("anthropic", "claude-opus-5-5")));
     }
 }

@@ -85,6 +85,25 @@ post_json() {
     curl -s -o "$WORK_DIR/body.json" -w '%{http_code}' -H 'Content-Type: application/json' -d "$2" "$BASE_URL$1"
 }
 
+# POST de un fichero pidiendo el flujo de eventos; deja los nombres en events.txt y los datos, uno por línea, en
+# data.jsonl, y devuelve el código HTTP.
+post_stream() {
+    curl -s --max-time 60 -o "$WORK_DIR/stream.txt" -w '%{http_code}' -H 'Accept: text/event-stream' \
+        -F "file=@$1;filename=$(basename "$1")" "$BASE_URL/api/documents"
+    sed -n 's/^event: //p' "$WORK_DIR/stream.txt" > "$WORK_DIR/events.txt"
+    sed -n 's/^data: //p' "$WORK_DIR/stream.txt" > "$WORK_DIR/data.jsonl"
+}
+
+# Nombres de los eventos del último flujo, separados por espacios.
+events() {
+    paste -sd ' ' "$WORK_DIR/events.txt"
+}
+
+# Expresión de jq sobre la lista con los datos de los eventos del último flujo.
+event_data() {
+    jq -rs "$1" "$WORK_DIR/data.jsonl"
+}
+
 get_path() {
     curl -s -o "$WORK_DIR/body.json" -w '%{http_code}' "$BASE_URL$1"
 }
@@ -170,6 +189,22 @@ REJECTION='{"version": 0, "reviewer": "Prueba de humo", "reason": "Página en bl
 [ "$(post_json "/api/documents/${DOC_ID}/review/rejection" "$REJECTION")" = "200" ] || fail "el rechazo no responde 200"
 [ "$(body .review.status)" = "REJECTED" ] || fail "el documento rechazado no está en REJECTED"
 ok "documento pendiente en la lista, PDF idéntico y rechazo guardado"
+
+# Spec: local-deployment / Requirement: Flujo de eventos en la prueba de humo / Scenario: Flujo sin clave y flujo de un duplicado
+# Antes de recrear los contenedores: factura.pdf solo se envía a aquel en el que se ha comprobado que la clave está vacía.
+[ "$(post_stream "$SMOKE_DIR/factura.pdf")" = "200" ] || fail "el flujo de factura.pdf no responde 200"
+[ "$(events)" = "step step error" ] || fail "el flujo de factura.pdf no tiene exactamente step, step y error"
+[ "$(event_data '.[0].step')" = "PDF_READING" ] || fail "el primer paso de factura.pdf no es PDF_READING"
+[ "$(event_data '.[1].step')" = "CLASSIFICATION" ] || fail "el segundo paso de factura.pdf no es CLASSIFICATION"
+[ "$(event_data '.[1].model')" = "claude-haiku-5-5" ] || fail "el modelo de CLASSIFICATION no es claude-haiku-5-5"
+[ "$(event_data '.[2].status')" = "503" ] || fail "el error del flujo de factura.pdf no tiene status 503"
+[ "$(event_data '.[2].type')" = "urn:docintel:problem:llm-not-configured" ] \
+    || fail "el error del flujo de factura.pdf no es llm-not-configured"
+[ "$(post_stream "$SMOKE_DIR/blanco.pdf")" = "200" ] || fail "el flujo de blanco.pdf no responde 200"
+[ "$(events)" = "document" ] || fail "el flujo del duplicado no tiene un único evento document"
+[ "$(event_data '.[0].created')" = "false" ] || fail "el flujo del duplicado no tiene created false"
+[ "$(event_data '.[0].document.id')" = "$DOC_ID" ] || fail "el flujo del duplicado devuelve otro id"
+ok "flujo de eventos: factura.pdf sin clave acaba en error 503 y blanco.pdf en su documento guardado"
 
 echo "Recreando los contenedores (down sin -v y up -d)..."
 compose down >/dev/null 2>&1 || fail "down ha fallado"
