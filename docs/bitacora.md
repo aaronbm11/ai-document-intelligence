@@ -810,6 +810,31 @@ copia, y los tests detectaron los seis.
 **QA: LISTO.** 966 tests (967 con `-Pocr`) y 51 de 51 escenarios. En la aplicación real, sin LLM: los avisos del OCR llegan
 página a página, un cliente que se desconecta a mitad no impide guardar el documento, y los errores salen en es y en.
 
+## 2026-12-08 · Cambio 10: `add-web-ui` (spec)
+
+**Objetivo:** la interfaz web completa en React, para probar todo el flujo desde el navegador: subir un PDF, ver el procesado
+en directo, consultar la lista, y revisar cada documento con el PDF al lado.
+
+Las decisiones del usuario sobre alcance, aspecto, carga y estilos están en la entrada del cambio 9.
+
+**Revisión de la spec, ronda 1: bloqueada** por cuatro casos que permitían guardar un dato equivocado o aprobar sin verlo:
+- si se pierde la respuesta al guardar una línea nueva, repetir la guardaba dos veces;
+- una fecha a medio escribir podía borrar la que había, porque el navegador la entrega igual que una vacía;
+- la recarga automática al volver a la pestaña podía hacer que se aprobara una versión que la persona no había visto;
+- `1.234` se rechaza en castellano por ambiguo, pero al cambiar a inglés pasaba a valer 1,234.
+
+**Ronda 2: aprobada**, con tres mejoras pequeñas ya aplicadas. Resultado: 73 requisitos, 138 escenarios y 26 tareas en 6
+bloques. El usuario pidió hacer el front de una tirada, así que no aprueba esta spec antes de implementarla.
+
+**Diseño:**
+- **Un solo origen:** nginx sirve la web en `127.0.0.1:3000` y reenvía `/api` al backend, así que no hace falta CORS. Rechaza
+  las peticiones que llegan desde otras webs.
+- **El código de producción del backend no cambia.** Un test suyo genera respuestas JSON reales, que el front valida con sus
+  esquemas: si los dos se separan, falla un test.
+- **Tests con navegador** contra las imágenes reales y un servidor falso de Anthropic, en una red sin salida a Internet.
+- **Aspecto «la mesa de revisión»:** papel, tinta, tique y rotulador. El amarillo solo marca evidencia del documento.
+- **Pantalla de carga:** las páginas reales del PDF y un tique que imprime una línea con cada evento recibido.
+
 ## Pendiente de documentar
 
 - [x] Explicación de la interfaz `DocumentExtractor` y del patrón de adaptadores.
