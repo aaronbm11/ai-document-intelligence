@@ -5,7 +5,8 @@ import java.util.Map;
 
 /**
  * Tablas de textos de los Problem Details ({@code slug → (title, detail)}): la española ({@link #BY_SLUG}, idioma por
- * defecto) y la inglesa ({@link #EN}), con los 22 {@code type} de la decisión 8 del diseño de {@code add-api-i18n}.
+ * defecto) y la inglesa ({@link #EN}), con los 22 {@code type} de la decisión 8 del diseño de {@code add-api-i18n}
+ * más {@code document-not-found} (decisión 7 del diseño de {@code add-persistence-docker}).
  */
 final class ProblemTexts {
 
@@ -51,6 +52,7 @@ final class ProblemTexts {
         put("method-not-allowed", "Método no permitido", "El método HTTP no está permitido en esta ruta.");
         put("not-acceptable", "Formato de respuesta no admitido",
                 "La API solo puede responder con application/json.");
+        put("document-not-found", "Documento no encontrado", "No existe ningún documento con ese identificador.");
 
         en("invalid-request", "Invalid request",
                 "The request must be multipart/form-data with the PDF file in the 'file' part.");
@@ -81,6 +83,7 @@ final class ProblemTexts {
         en("not-found", "Resource not found", "The requested path does not exist.");
         en("method-not-allowed", "Method not allowed", "The HTTP method is not allowed on this path.");
         en("not-acceptable", "Response format not acceptable", "The API can only respond with application/json.");
+        en("document-not-found", "Document not found", "There is no document with that identifier.");
     }
 
     private ProblemTexts() {}

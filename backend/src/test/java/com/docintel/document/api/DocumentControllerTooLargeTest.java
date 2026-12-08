@@ -2,7 +2,7 @@ package com.docintel.document.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.docintel.document.DocumentPipeline;
+import com.docintel.document.DocumentService;
 import com.docintel.processing.ProcessingProperties;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
@@ -38,8 +38,8 @@ class DocumentControllerTooLargeTest {
         }
 
         @Bean
-        DocumentPipeline documentPipeline(PipelineFakes fakes, ProcessingProperties processing) {
-            return fakes.pipeline(processing);
+        DocumentService documentService(PipelineFakes fakes, ProcessingProperties processing) {
+            return fakes.service(processing);
         }
     }
 

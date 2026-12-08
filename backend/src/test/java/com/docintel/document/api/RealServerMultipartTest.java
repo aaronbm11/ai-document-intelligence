@@ -2,6 +2,7 @@ package com.docintel.document.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.docintel.PostgresTestcontainer;
 import java.io.ByteArrayOutputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -13,6 +14,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.testcontainers.context.ImportTestcontainers;
 import org.springframework.http.MediaType;
 import tools.jackson.databind.JsonNode;
 
@@ -21,6 +23,7 @@ import tools.jackson.databind.JsonNode;
  * aplica los límites de multipart ni analiza el multipart como Tomcat. Se usa el {@code HttpClient} del JDK contra
  * {@code 127.0.0.1}, no {@code localhost}, que podría resolver a {@code ::1}. Ninguna petición llega al LLM.
  */
+@ImportTestcontainers(PostgresTestcontainer.class)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {"docintel.processing.max-file-size=1KB", "docintel.extraction.claude.api-key="})
 class RealServerMultipartTest {

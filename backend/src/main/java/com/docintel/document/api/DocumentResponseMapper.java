@@ -2,6 +2,7 @@ package com.docintel.document.api;
 
 import com.docintel.document.LlmUsage;
 import com.docintel.document.PipelineResult;
+import com.docintel.document.StoredDocument;
 import com.docintel.extraction.ClassificationResult;
 import com.docintel.extraction.DeliveryNoteExtraction;
 import com.docintel.extraction.DocumentType;
@@ -19,7 +20,8 @@ import java.util.Locale;
 import java.util.function.Function;
 
 /**
- * Mapeo explícito de un {@link PipelineResult.Completed} al JSON de la respuesta ({@link DocumentResponse}), sin
+ * Mapeo explícito de un documento guardado ({@link StoredDocument}: su id y su {@link PipelineResult.Completed}) al
+ * JSON de la respuesta ({@link DocumentResponse}), sin
  * anotaciones de Jackson sobre el dominio. Los decimales del documento salen con {@link BigDecimal#toPlainString()},
  * conservando su escala; los costes, además, sin ceros finales; las fechas, en ISO 8601. El texto de las páginas no se
  * incluye. Los mensajes de los hallazgos y de los avisos se generan con {@link ApiMessages} en el idioma de la
@@ -29,13 +31,15 @@ final class DocumentResponseMapper {
 
     private DocumentResponseMapper() {}
 
-    static DocumentResponse toResponse(PipelineResult.Completed result, ApiMessages messages, Locale locale) {
+    static DocumentResponse toResponse(StoredDocument document, ApiMessages messages, Locale locale) {
+        PipelineResult.Completed result = document.result();
         String documentType = switch (result.outcome()) {
             case EXTRACTED -> result.extraction().orElseThrow().type().name();
             case UNSUPPORTED -> DocumentType.UNSUPPORTED.name();
             case AMBIGUOUS, NO_TEXT -> null;
         };
         return new DocumentResponse(
+                document.id().toString(),
                 result.status().name(),
                 result.outcome().name(),
                 documentType,

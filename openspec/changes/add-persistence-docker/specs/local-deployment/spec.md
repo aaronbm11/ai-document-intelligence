@@ -184,7 +184,7 @@ NO DEBE llamar al LLM real. `compose.yaml` NO DEBE fijar `container_name`.
 
 #### Scenario: Limpieza al terminar
 - **DADO** (GIVEN) dos ejecuciones de la prueba de humo: una completa con éxito y otra lanzada con
-  `timeout -s INT 60 scripts/smoke-compose.sh`, que la interrumpe después de `up`
+  `timeout -s INT 12 scripts/smoke-compose.sh`, que la interrumpe con la demo ya lanzada
 - **CUANDO** (WHEN) termina cada una y se ejecutan
   `docker ps -a --filter label=com.docker.compose.project=docintel-smoke -q` y
   `docker volume ls -q --filter name=docintel-smoke_pgdata`

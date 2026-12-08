@@ -1,6 +1,7 @@
 package com.docintel;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 
 import com.tngtech.archunit.core.domain.JavaClasses;
@@ -160,5 +161,42 @@ class ArchitectureTest {
                 .orShould().dependOnClassesThat().areAssignableTo(MessageFormat.class)
                 .because("validation, processing, extraction y el núcleo de document no conocen idiomas ni plantillas")
                 .check(productionClasses);
+    }
+
+    // Spec: document-persistence / Requirement: Arquitectura de la persistencia / Scenario: Reglas de arquitectura de la persistencia
+    @Test
+    void soloDocumentPersistenceUsaJpaSpringDataTransaccionesNiHibernate() {
+        noClasses()
+                .that().resideOutsideOfPackage("com.docintel.document.persistence..")
+                .should().dependOnClassesThat().resideInAnyPackage("jakarta.persistence..",
+                        "org.springframework.data..", "org.springframework.dao..",
+                        "org.springframework.transaction..", "org.hibernate..")
+                .because("JPA, Spring Data, las transacciones e Hibernate son detalles del adaptador de persistencia")
+                .check(productionClasses);
+    }
+
+    // Spec: document-persistence / Requirement: Arquitectura de la persistencia / Scenario: Reglas de arquitectura de la persistencia
+    @Test
+    void documentPersistenceYDocumentApiNoDependenUnoDelOtro() {
+        noClasses()
+                .that().resideInAPackage("com.docintel.document.persistence..")
+                .should().dependOnClassesThat().resideInAPackage("com.docintel.document.api..")
+                .because("el formato guardado no es el DTO de la API")
+                .check(productionClasses);
+        noClasses()
+                .that().resideInAPackage("com.docintel.document.api..")
+                .should().dependOnClassesThat().resideInAPackage("com.docintel.document.persistence..")
+                .because("la API solo conoce el servicio y el puerto del núcleo")
+                .check(productionClasses);
+    }
+
+    // Spec: document-persistence / Requirement: Arquitectura de la persistencia / Scenario: Reglas de arquitectura de la persistencia
+    @Test
+    void elPuertoYElServicioEstanEnElNucleoDeDocument() {
+        assertThat(productionClasses.get("com.docintel.document.DocumentRepository").getPackageName())
+                .isEqualTo("com.docintel.document");
+        assertThat(productionClasses.get("com.docintel.document.DocumentService").getPackageName())
+                .isEqualTo("com.docintel.document");
+        assertThat(productionClasses.get("com.docintel.document.DocumentRepository").isInterface()).isTrue();
     }
 }
