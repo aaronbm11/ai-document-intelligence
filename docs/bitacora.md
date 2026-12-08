@@ -712,6 +712,43 @@ contenedor (Tesseract `spa` a 300 ppp). Se aplicaron 3 mejoras:
 **Lección:** una prueba que depende de un tiempo fijo frente a la duración de otro proceso se vuelve frágil cuando
 ese proceso se acelera (aquí, por la caché de la imagen). Hay que anotar siempre el margen.
 
+## 2026-12-08 · Cambio 8: `add-human-review` (spec)
+
+**Objetivo:** que una persona pueda encontrar los documentos dudosos, ver el PDF, corregir campos, y aprobar o rechazar
+el documento. Solo backend; el frontend va en el cambio siguiente.
+
+**Decisiones del usuario:**
+1. **Se puede aprobar con errores de validación**, pero con un motivo escrito que queda guardado. Los datos deben
+   reflejar el papel, y a veces es el papel el que está mal.
+2. **La revisión de los documentos `VALID` es opcional:** no entran en la lista de pendientes, pero se pueden revisar.
+3. **Cada acción lleva un nombre escrito a mano.** No hay login, así que nadie comprueba que sea verdad.
+
+**Diseño:**
+- **Dos estados separados:** el del procesado no cambia nunca; el de revisión es `NOT_REQUIRED`, `PENDING`, `APPROVED` o
+  `REJECTED`, y los dos últimos son finales.
+- **El original no se toca:** los datos actuales se calculan aplicando el historial de correcciones sobre lo que extrajo
+  el LLM. Así la evaluación podrá comparar modelos con los datos originales.
+- **Un campo corregido no lleva cita** y no da `SIN_RESPALDO`. El resto de las reglas se le aplica igual.
+- **Concurrencia:** bloqueo optimista con un número de versión; si no es el actual, 409.
+- **Arquitectura:** la lógica vive en el módulo `review`, sin Spring. Migración `V2`, sin tocar `V1`.
+
+**Revisión de la spec:**
+- **Ronda 1, bloqueada (4 bloqueos):**
+  1. no usaba Bean Validation, que pide `CLAUDE.md`;
+  2. Jackson leía `"version": 0.9` como `0`, y eso se saltaba el control de versiones;
+  3. al borrar una línea corregida, la siguiente heredaba su exención de cita;
+  4. vaciar campos y añadir o borrar líneas no se probaba por HTTP.
+- **Ronda 2, aprobada.** El revisor montó el diseño del JSON estricto en una aplicación aparte para comprobarlo. Además, la
+  prueba de humo pasa al puerto 18080, para poder ejecutarla sin parar la demo.
+
+**Petición del usuario al aprobar:** la lista de documentos muestra los modelos de IA que procesaron cada uno
+(`llm.calls`, con etapa, proveedor y modelo). Salen de `llm_call`, así que no hace falta migración y son los que se usaron
+de verdad, no los configurados ahora. Como mucho 3 consultas por página, sin N+1.
+
+**Resultado:** 43 requisitos, 115 escenarios (67 nuevos y 48 copiados de requisitos modificados) y 19 tareas.
+
+**Lección:** las conversiones automáticas del JSON no son inofensivas cuando el dato protege algo, como una versión.
+
 ## Pendiente de documentar
 
 - [x] Explicación de la interfaz `DocumentExtractor` y del patrón de adaptadores.
