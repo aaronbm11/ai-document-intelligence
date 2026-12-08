@@ -5,7 +5,8 @@
  * cifrado, legibilidad y número de páginas) y devuelve un {@link com.docintel.processing.PdfProcessingOutcome}
  * ({@code Processed} o {@code Rejected} con un {@link com.docintel.processing.RejectionCode}). El texto nativo se
  * extrae con PDFBox; las páginas sin texto útil se renderizan y se envían al puerto
- * {@link com.docintel.processing.OcrEngine}. El mapa {@code ProcessedDocument.pageTexts()} es la entrada de
+ * {@link com.docintel.processing.OcrEngine}, con un aviso previo por página a
+ * {@link com.docintel.processing.OcrListener}. El mapa {@code ProcessedDocument.pageTexts()} es la entrada de
  * {@code DocumentExtractor}.
  *
  * <p>Subpaquetes: {@code internal} (lector PDFBox, detector de texto útil, cálculo del DPI y renderizado; no se usa

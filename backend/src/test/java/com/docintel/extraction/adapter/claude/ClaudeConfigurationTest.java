@@ -3,6 +3,7 @@ package com.docintel.extraction.adapter.claude;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.docintel.extraction.DocumentExtractor;
+import com.docintel.extraction.LlmModel;
 import com.docintel.extraction.adapter.claude.config.ClaudeConfiguration;
 import com.docintel.extraction.adapter.claude.config.ClaudeConfigurationProperties;
 import java.time.Duration;
@@ -101,5 +102,18 @@ class ClaudeConfigurationTest {
             assertThat(context.getBean(ClaudeProperties.class).toString())
                     .doesNotContain("sk-ant-test-0000").contains("apiKey=***");
         });
+    }
+
+    // Spec: processing-progress / Requirement: Modelo que va a trabajar / Scenario: Modelos configurados de Claude
+    @Test
+    void modeloConfiguradoSinClave() {
+        runner.withPropertyValues(PREFIX + "api-key=").run(context -> assertThat(context.getBean(DocumentExtractor.class).model())
+                .contains(new LlmModel("anthropic", "claude-opus-5-5")));
+        runner.withPropertyValues(
+                        PREFIX + "api-key=",
+                        PREFIX + "model=claude-sonnet-5-5",
+                        PREFIX + "classification.model=claude-opus-5-5")
+                .run(context -> assertThat(context.getBean(DocumentExtractor.class).model())
+                        .contains(new LlmModel("anthropic", "claude-sonnet-5-5")));
     }
 }

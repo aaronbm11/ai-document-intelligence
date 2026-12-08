@@ -29,6 +29,37 @@ curl -i -F "file=@factura.pdf" http://127.0.0.1:8080/api/documents
 curl -i http://127.0.0.1:8080/api/documents/<id>
 ```
 
+### Ver el progreso de una subida
+
+Procesar un PDF nuevo puede tardar unos 20 segundos. Con `Accept: text/event-stream`, la misma subida avisa al empezar
+cada paso, con eventos SSE que llegan a medida que ocurren (`-N` hace que `curl` los muestre sin esperar):
+
+```bash
+curl -N -H "Accept: text/event-stream" -F "file=@factura.pdf" http://127.0.0.1:8080/api/documents
+```
+
+```
+event: step
+data: {"step":"CLASSIFICATION","provider":"anthropic","model":"claude-haiku-5-5"}
+```
+
+| Evento | Cuándo | Datos |
+|---|---|---|
+| `step` | Al empezar a leer el PDF | `step`: `PDF_READING` |
+| `step` | Al empezar el OCR de una página que lo necesita | `step`: `OCR`, `page` y `pageCount` |
+| `step` | Al empezar a clasificar con el LLM | `step`: `CLASSIFICATION`, `provider` y `model` |
+| `step` | Al empezar a extraer con el LLM | `step`: `EXTRACTION`, `documentType`, `provider` y `model` |
+| `step` | Al empezar a validar los datos | `step`: `VALIDATION` |
+| `document` | Al final, con el documento guardado | `created` (`false` si ya lo estaba), `location` (`null` si ya lo estaba) y `document` |
+| `error` | Al final, si el procesado falla | El mismo Problem Details que sin el flujo, con su `status` |
+
+- Solo aparecen los pasos que ocurren: un PDF ya guardado no tiene ninguno y uno en blanco no llega al LLM.
+- El flujo responde 200 aunque el procesado falle: el código está en el `status` del evento `error`. Los errores de la
+  propia petición (400, 406, 413 y 415) conservan su código HTTP.
+- **Si se corta la conexión**, el procesado sigue y, si termina bien, el documento se guarda. Un flujo sin `document` ni
+  `error` al final no dice si se ha guardado: vuelve a subir el mismo PDF. Si ya estaba guardado, lo recibes sin llamar
+  al LLM; si el primer procesado aún no ha terminado, las llamadas al LLM se repiten.
+
 ### Revisar un documento
 
 Cada documento tiene un estado de revisión: `NOT_REQUIRED`, `PENDING`, `APPROVED` o `REJECTED`. Los datos originales del
@@ -97,9 +128,9 @@ La última orden arranca la versión del código que tengas descargada. Para vol
 - `cd backend && ./mvnw verify`: necesita Docker en marcha, porque los tests usan PostgreSQL con Testcontainers.
   Ningún test llama al LLM real.
 - `scripts/smoke-compose.sh`: arranca la demo con su propio proyecto (`docintel-smoke`) y su propio fichero de entorno,
-  sin leer tu `.env` y con la clave vacía (no cuesta dinero). Comprueba los errores, un documento guardado y
-  rechazado que sobrevive al reinicio y los secretos, y lo borra todo al terminar. Usa el puerto 18080, así que se puede
-  lanzar con la demo en marcha. Necesita `curl`, `jq` y ese puerto libre.
+  sin leer tu `.env` y con la clave vacía (no cuesta dinero). Comprueba los errores, el flujo de eventos, un
+  documento guardado y rechazado que sobrevive al reinicio y los secretos, y lo borra todo al terminar. Usa el puerto
+  18080, así que se puede lanzar con la demo en marcha. Necesita `curl`, `jq` y ese puerto libre.
 
 Testcontainers encuentra Docker Desktop en Linux sin configuración (`~/.docker/desktop/docker.sock`). Con otro
 socket, define `DOCKER_HOST` (por ejemplo, `DOCKER_HOST=unix:///ruta/docker.sock ./mvnw verify`).

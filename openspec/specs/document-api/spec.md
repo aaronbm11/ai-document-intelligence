@@ -14,10 +14,10 @@ falso con la fixture `invoice-f-2026-001` y los metadatos de extracción.
 ## Requirements
 
 ### Requirement: Endpoint de procesamiento de documentos
-`POST /api/documents` DEBE (MUST) aceptar `multipart/form-data` con el fichero en la parte `file` y pasar sus bytes y
-su nombre original a `DocumentService`. Si el documento es nuevo y el resultado es `Completed`, DEBE responder 201 con
-`Content-Type` `application/json`, la cabecera `Location: /api/documents/{id}` y el resultado completo. El primer
-campo del cuerpo es `id`, el UUID del documento guardado.
+`POST /api/documents` DEBE (MUST) aceptar `multipart/form-data` con el fichero en la parte `file` y pasar sus bytes y su
+nombre original a `DocumentService`. Salvo que se pida el flujo de eventos, si el documento es nuevo y el resultado es
+`Completed`, DEBE responder 201 con `Content-Type` `application/json`, la cabecera `Location: /api/documents/{id}` y el
+resultado completo. El primer campo del cuerpo es `id`, el UUID del documento guardado.
 
 #### Scenario: Factura válida
 - **DADO** (GIVEN) la API de prueba con la factura completa
@@ -137,7 +137,7 @@ del documento, nombres de excepciones ni trazas. Una `MultipartException` DEBE d
 #### Scenario: Formato de respuesta no admitido sin llamar al LLM
 - **DADO** (GIVEN) la API de prueba con la factura completa
 - **CUANDO** (WHEN) se envía el PDF de la factura en la parte `file` con la cabecera `Accept: application/xml` y sin `Accept-Language`
-- **ENTONCES** (THEN) la respuesta es 406 con `Content-Type` `application/problem+json`, `type` `"urn:docintel:problem:not-acceptable"`, `instance` `"/api/documents"`, `title` `"Formato de respuesta no admitido"` y `detail` `"La API solo puede responder con application/json."`
+- **ENTONCES** (THEN) la respuesta es 406 con `Content-Type` `application/problem+json`, `type` `"urn:docintel:problem:not-acceptable"`, `instance` `"/api/documents"`, `title` `"Formato de respuesta no admitido"` y `detail` `"La API no puede responder en ninguno de los formatos pedidos en la cabecera Accept."`
 - **Y** el clasificador falso y el extractor falso registran 0 invocaciones
 
 #### Scenario: Ningún error sale con el formato por defecto de Spring
@@ -386,7 +386,8 @@ Las plantillas `finding.*`, `warning.*` y `review-error.*` NO DEBEN contener `'`
   - `finding.<CODE>` para los 11 códigos de hallazgo;
   - `warning.<CODE>` para los 6 códigos de aviso;
   - `review-error.<CODE>` para los 6 códigos de error de revisión
-- **Y** cada `title`, cada `detail` y cada texto de `review-error` son exactamente los de la tabla de textos de su idioma
+- **Y** cada `title`, cada `detail` y cada texto de `review-error` son exactamente los de la tabla de textos de su idioma,
+  salvo el `detail` de `not-acceptable`, que es el de la decisión 1 del diseño de `add-processing-progress`
 
 #### Scenario: Plantillas que conservan sus argumentos
 - **DADO** (GIVEN) cada plantilla `finding.<CODE>` y `warning.<CODE>` de las dos tablas, y `argumentCount()` de su
@@ -467,7 +468,7 @@ y «Fallos del proveedor de LLM», son los del idioma de la respuesta.
 - **CUANDO** (WHEN) se envían con `Accept-Language: en`, por separado, `GET /api/inexistente`, `DELETE /api/documents` y el PDF de la factura con `Accept: application/xml`
 - **ENTONCES** (THEN) la primera es 404 con `title` `"Resource not found"` y `detail` `"The requested path does not exist."`
 - **Y** la segunda es 405 con `title` `"Method not allowed"`, `detail` `"The HTTP method is not allowed on this path."` y `Allow` con exactamente los métodos `GET` y `POST`
-- **Y** la tercera es 406 con `title` `"Response format not acceptable"` y `detail` `"The API can only respond with application/json."`, y el clasificador falso registra 0 invocaciones
+- **Y** la tercera es 406 con `title` `"Response format not acceptable"` y `detail` `"The API cannot respond in any of the formats requested in the Accept header."`, y el clasificador falso registra 0 invocaciones
 - **Y** las tres tienen el mismo `type` e `instance` que sin `Accept-Language` y `Content-Language` `"en"`
 
 ### Requirement: Mensajes de hallazgos y avisos en el idioma de la respuesta
@@ -896,3 +897,21 @@ ruta `/api/documents` DEBE admitir solo `GET` y `POST`.
 - **CUANDO** (WHEN) se envían, por separado, `PUT /api/documents` y `GET /api/documents`
 - **ENTONCES** (THEN) la primera respuesta es 405 y la cabecera `Allow` tiene exactamente los métodos `GET` y `POST`
 - **Y** la segunda es 200
+
+### Requirement: Elección entre JSON y flujo de eventos
+`POST /api/documents` DEBE (MUST) responder con el flujo de `processing-progress` si `Accept` admite `text/event-stream` y no
+`application/json`, o si lo prefiere por peso o, con el mismo peso, por orden. Sin `Accept` o con solo `*/*` DEBE responder con
+JSON. Los demás requisitos de `document-api` sobre los códigos, las cabeceras y el cuerpo de esta subida describen la
+respuesta JSON.
+
+#### Scenario: Peticiones que reciben JSON
+- **DADO** (GIVEN) la API de prueba con la factura completa, vacía antes de cada petición
+- **CUANDO** (WHEN) se envía el PDF de la factura, por separado, sin `Accept` y con `Accept` `*/*`, `application/json`,
+  `application/json, text/plain, */*`, `application/json, text/event-stream` y `text/event-stream;q=0.5, application/json`
+- **ENTONCES** (THEN) todas las respuestas son 201 con `Content-Type` `application/json` y cabecera `Location`
+
+#### Scenario: Peticiones que reciben el flujo
+- **DADO** (GIVEN) la API de prueba con la factura completa, vacía antes de cada petición
+- **CUANDO** (WHEN) se envía el PDF de la factura, por separado, con `Accept` `text/event-stream`, `text/event-stream, */*`,
+  `text/event-stream, application/json` y `text/event-stream, application/json;q=0.5`
+- **ENTONCES** (THEN) todas las respuestas son 200 con `Content-Type` `text/event-stream` y sin cabecera `Location`

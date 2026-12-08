@@ -735,7 +735,8 @@ class DocumentControllerTest {
 
         JsonNode problem = assertSpanishProblem(result, 406, "not-acceptable", URI_PATH);
         assertThat(problem.get("title").stringValue()).isEqualTo("Formato de respuesta no admitido");
-        assertThat(problem.get("detail").stringValue()).isEqualTo("La API solo puede responder con application/json.");
+        assertThat(problem.get("detail").stringValue()).isEqualTo(
+                "La API no puede responder en ninguno de los formatos pedidos en la cabecera Accept.");
         assertThat(fakes.classifier().invocationCount()).isZero();
         assertThat(fakes.extractor().invocationCount()).isZero();
     }
@@ -769,7 +770,8 @@ class DocumentControllerTest {
         assertThat(allowedMethods(notAllowed)).containsExactlyInAnyOrder("GET", "POST");
         JsonNode third = assertProblemEn(notAcceptable, 406, "not-acceptable", URI_PATH);
         assertThat(third.get("title").stringValue()).isEqualTo("Response format not acceptable");
-        assertThat(third.get("detail").stringValue()).isEqualTo("The API can only respond with application/json.");
+        assertThat(third.get("detail").stringValue()).isEqualTo(
+                "The API cannot respond in any of the formats requested in the Accept header.");
         assertThat(fakes.classifier().invocationCount()).isZero();
 
         List<MvcTestResult> spanish = List.of(get("/api/inexistente", null), delete(null),

@@ -57,7 +57,7 @@ final class ProblemTexts {
         put("not-found", "Recurso no encontrado", "La ruta solicitada no existe.");
         put("method-not-allowed", "Método no permitido", "El método HTTP no está permitido en esta ruta.");
         put("not-acceptable", "Formato de respuesta no admitido",
-                "La API solo puede responder con application/json.");
+                "La API no puede responder en ninguno de los formatos pedidos en la cabecera Accept.");
         put("document-not-found", "Documento no encontrado", "No existe ningún documento con ese identificador.");
         put("invalid-json", "Cuerpo no válido", "El cuerpo debe ser un JSON con los campos y tipos de esta operación.");
         put("invalid-parameter", "Parámetro no válido",
@@ -100,7 +100,8 @@ final class ProblemTexts {
         en("internal-error", "Internal error", "Internal error while processing the document");
         en("not-found", "Resource not found", "The requested path does not exist.");
         en("method-not-allowed", "Method not allowed", "The HTTP method is not allowed on this path.");
-        en("not-acceptable", "Response format not acceptable", "The API can only respond with application/json.");
+        en("not-acceptable", "Response format not acceptable",
+                "The API cannot respond in any of the formats requested in the Accept header.");
         en("document-not-found", "Document not found", "There is no document with that identifier.");
         en("invalid-json", "Invalid body", "The body must be JSON with the fields and types of this operation.");
         en("invalid-parameter", "Invalid parameter",

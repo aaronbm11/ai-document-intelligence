@@ -769,6 +769,47 @@ un proyecto de Compose aparte y sin LLM:
 - aprobar con errores o rechazar sin motivo da 422, y cualquier acción sobre un documento cerrado, 409;
 - los logs no llevan nombres, motivos ni valores.
 
+## 2026-12-08 · Cambio 9: `add-processing-progress` (spec)
+
+**Objetivo:** que el backend avise en directo al empezar cada paso del procesado, para que la pantalla de carga del frontend
+enseñe lo que ocurre de verdad.
+
+**Decisiones del usuario sobre el frontend, que será el cambio 10:**
+- flujo completo desde la primera versión: subir, lista, PDF junto a los datos, corregir, aprobar y rechazar;
+- aspecto a medio camino entre herramienta y escaparate, con cargas vistosas mientras trabaja el LLM;
+- pasos reales y no una animación inventada, aunque obligue a hacer antes este cambio;
+- Tailwind + shadcn/ui.
+
+**Diseño:**
+- **SSE en la misma ruta:** `POST /api/documents` con `Accept: text/event-stream` envía un evento `step` al empezar cada
+  paso y termina con un único `document` o `error`. Sin ese `Accept`, la subida responde igual que antes.
+- **Sin hilos nuevos:** los eventos se escriben en el hilo de la petición, que ya esperaba al LLM. Así no hay tiempo límite
+  asíncrono, ni cola, ni hay que pasar el idioma a otro hilo.
+- **Dominio sin Spring:** el pipeline avisa mediante una interfaz propia, `ProgressListener`. Si quien escucha falla, el
+  procesado sigue.
+- **Si el cliente se desconecta**, el procesado termina y se guarda: la llamada al LLM ya está pagada.
+
+**Revisión de la spec: aprobada a la primera**, con 7 mejoras aplicadas. Entre ellas, un escenario para un fallo justo
+después de guardar, y un test de parada que no cierre el PostgreSQL que comparte toda la suite.
+
+**Resultado:** 21 requisitos, 51 escenarios (30 nuevos y 21 copiados de requisitos modificados) y 9 tareas.
+
+**Forma de trabajo:** el usuario aprueba esta spec y pide hacer todo el frontend de una tirada, sin parar a aprobar los pasos
+intermedios; corregirá sobre el resultado. Las revisiones de los agentes se mantienen.
+
+**Implementación:** 966 tests (967 con `-Pocr`), según el informe del `implementer`.
+- `ProgressStream` escribe los eventos, y `ProgressListener` es la interfaz con la que avisa el pipeline.
+- Los puertos `DocumentClassifier` y `DocumentExtractor` ganan `model()`, para decir qué modelo va a trabajar.
+- Los tests del flujo usan el servidor real: el clasificador falso espera a que el test haya leído el evento anterior, así
+  que fallarían si los eventos llegaran todos juntos al final.
+
+**Revisión de código: aprobada sin bloqueos.** El revisor comparó la versión anterior y la nueva con servidores reales y la
+subida normal responde igual, salvo el texto y la cabecera `Accept` del 406. También introdujo seis fallos a propósito en una
+copia, y los tests detectaron los seis.
+
+**QA: LISTO.** 966 tests (967 con `-Pocr`) y 51 de 51 escenarios. En la aplicación real, sin LLM: los avisos del OCR llegan
+página a página, un cliente que se desconecta a mitad no impide guardar el documento, y los errores salen en es y en.
+
 ## Pendiente de documentar
 
 - [x] Explicación de la interfaz `DocumentExtractor` y del patrón de adaptadores.

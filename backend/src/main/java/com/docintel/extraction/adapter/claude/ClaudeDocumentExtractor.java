@@ -9,10 +9,12 @@ import com.docintel.extraction.ExtractionFailedException;
 import com.docintel.extraction.ExtractionFailureReason;
 import com.docintel.extraction.ExtractionMetadata;
 import com.docintel.extraction.ExtractionResult;
+import com.docintel.extraction.LlmModel;
 import com.docintel.extraction.internal.RawExtractionNormalizer;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.LongSupplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -96,6 +98,12 @@ public final class ClaudeDocumentExtractor implements DocumentExtractor, AutoClo
     private static TypeSetup setup(DocumentType type, String promptVersion) {
         return new TypeSetup(PromptCatalog.load(type, promptVersion),
                 ClaudeMessageCaller.OutputSchema.of(ClaudeOutputSchema.derive(type)));
+    }
+
+    /** El modelo configurado para extraer; no necesita la clave. */
+    @Override
+    public Optional<LlmModel> model() {
+        return Optional.of(new LlmModel(PROVIDER, properties.model()));
     }
 
     @Override

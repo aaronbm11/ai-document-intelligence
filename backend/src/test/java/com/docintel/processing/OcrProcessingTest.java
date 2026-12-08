@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import org.assertj.core.data.Offset;
@@ -406,5 +407,38 @@ class OcrProcessingTest {
         Map<Integer, TextSource> sources = new java.util.LinkedHashMap<>();
         document.pages().forEach(page -> sources.put(page.number(), page.source()));
         return sources;
+    }
+
+    // Spec: processing-progress / Requirement: Aviso de cada página con OCR / Scenario: Página demasiado grande para el OCR
+    @Test
+    void paginaDemasiadoGrandeSinAvisoDeOcr() {
+        byte[] pdf = TestPdfs.builder()
+                .nativePage("Factura F-2026/001")
+                .scannedPage("TOTAL 181,50", TestPdfs.MAX_PDF_PAGE)
+                .build();
+        List<Integer> notified = new ArrayList<>();
+
+        ProcessedDocument document = processed(
+                extractor.process(pdf, "f.pdf", (page, pageCount) -> notified.add(page)));
+
+        assertThat(notified).isEmpty();
+        assertThat(document.warnings()).extracting(ProcessingWarning::code, ProcessingWarning::page)
+                .containsExactly(tuple(WarningCode.OCR_PAGE_TOO_LARGE, 2));
+    }
+
+    // Spec: processing-progress / Requirement: Aviso de cada página con OCR
+    @Test
+    void avisoAntesDeRenderizarCadaPagina() {
+        List<String> events = new ArrayList<>();
+        PdfTextExtractor failing = new PdfTextExtractor(ProcessingProperties.defaults(), ocr,
+                (document, pageIndex, dpi) -> {
+                    events.add("render " + (pageIndex + 1));
+                    throw new IllegalStateException("fallo al renderizar");
+                });
+
+        failing.process(TestPdfs.blank(2), "f.pdf",
+                (page, pageCount) -> events.add("aviso " + page + " de " + pageCount));
+
+        assertThat(events).containsExactly("aviso 1 de 2", "render 1", "aviso 2 de 2", "render 2");
     }
 }
