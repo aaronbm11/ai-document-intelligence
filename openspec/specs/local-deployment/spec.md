@@ -10,7 +10,8 @@ sus escenarios:
   `.env.example` y `.gitignore`, leídos por un test JUnit estático que corre en `./mvnw verify`. `compose.yaml` se
   interpreta como YAML.
 - **«La prueba de humo»** es `scripts/smoke-compose.sh`, ejecutada con Docker en marcha. Usa:
-  - `docker compose -f compose.yaml -p docintel-smoke`;
+  - `docker compose -f compose.yaml -f scripts/smoke/compose.smoke.yaml -p docintel-smoke`, donde el segundo fichero solo
+    cambia el puerto publicado a `127.0.0.1:18080`, para no chocar con la demo del usuario;
   - un fichero de entorno temporal propio (`--env-file`), con `POSTGRES_DB=docintel`, `POSTGRES_USER=docintel`, una
     `POSTGRES_PASSWORD` aleatoria generada en cada ejecución y `ANTHROPIC_API_KEY=sk-ant-ficticia-0000`;
   - `ANTHROPIC_API_KEY` exportada vacía en el shell, que tiene prioridad sobre el fichero de entorno.
@@ -78,7 +79,7 @@ NO DEBE publicar ningún puerto.
 ### Requirement: Red de la demo
 El contenedor del backend DEBE (MUST) escuchar en `0.0.0.0` mediante la variable `SERVER_ADDRESS`, definida en
 `compose.yaml` y no en el `Dockerfile`, sin cambiar `server.address=127.0.0.1` de `application.properties`. Compose
-DEBE publicar el puerto solo como `127.0.0.1:8080:8080`.
+DEBE publicar el puerto solo como `127.0.0.1:8080:8080`; en la prueba de humo, solo como `127.0.0.1:18080:8080`.
 
 #### Scenario: Puerto y dirección en los ficheros
 - **DADO** (GIVEN) los ficheros de despliegue y `backend/src/main/resources/application.properties`
@@ -90,8 +91,9 @@ DEBE publicar el puerto solo como `127.0.0.1:8080:8080`.
 
 #### Scenario: Puerto publicado solo en local
 - **DADO** (GIVEN) la prueba de humo con la demo arrancada
-- **CUANDO** (WHEN) ejecuta `docker compose port backend 8080` y envía una petición a `http://127.0.0.1:8080/api/inexistente`
-- **ENTONCES** (THEN) el puerto publicado es `"127.0.0.1:8080"` y la respuesta es 404 con `type`
+- **CUANDO** (WHEN) ejecuta `docker compose port backend 8080` y envía una petición a
+  `http://127.0.0.1:18080/api/inexistente`
+- **ENTONCES** (THEN) el puerto publicado es `"127.0.0.1:18080"` y la respuesta es 404 con `type`
   `"urn:docintel:problem:not-found"`
 
 ### Requirement: Clave del LLM en tiempo de ejecución
@@ -107,7 +109,7 @@ DEBE publicar el puerto solo como `127.0.0.1:8080:8080`.
 
 #### Scenario: Demo sin clave
 - **DADO** (GIVEN) la prueba de humo con la demo arrancada
-- **CUANDO** (WHEN) envía `scripts/smoke/factura.pdf` a `POST http://127.0.0.1:8080/api/documents`
+- **CUANDO** (WHEN) envía `scripts/smoke/factura.pdf` a `POST http://127.0.0.1:18080/api/documents`
 - **ENTONCES** (THEN) la respuesta es 503 con `type` `"urn:docintel:problem:llm-not-configured"`
 
 #### Scenario: Clave de .env ignorada por la prueba de humo
@@ -204,3 +206,36 @@ NO DEBE llamar al LLM real. `compose.yaml` NO DEBE fijar `container_name`.
 - **CUANDO** (WHEN) un test JUnit los procesa con `PdfTextExtractor` y un OCR falso que responde sin texto
 - **ENTONCES** (THEN) `factura.pdf` tiene 1 página con origen `NATIVE` cuyo texto contiene `"FACTURA Nº F-2026/001"`
 - **Y** `blanco.pdf` tiene 1 página con origen `EMPTY` y el aviso `NO_TEXT_IN_DOCUMENT`
+
+### Requirement: Revisión en la prueba de humo
+La prueba de humo DEBE (MUST) comprobar, sin llamar al LLM, que la demo lista los documentos pendientes, devuelve el PDF
+original y rechaza un documento, y que el rechazo sobrevive a recrear los contenedores.
+
+#### Scenario: Rechazo de un documento en blanco
+- **DADO** (GIVEN) la prueba de humo, con `scripts/smoke/blanco.pdf` ya subido y su `id`
+- **CUANDO** (WHEN):
+  1. pide `GET /api/documents?reviewStatus=PENDING`;
+  2. descarga `GET /api/documents/{id}/content`;
+  3. envía `{"version": 0, "reviewer": "Prueba de humo", "reason": "Página en blanco"}` a
+     `POST /api/documents/{id}/review/rejection`;
+  4. recrea los contenedores sin borrar el volumen y pide `GET /api/documents/{id}`
+- **ENTONCES** (THEN) la lista contiene ese `id` y el PDF descargado es igual, byte a byte, a `scripts/smoke/blanco.pdf`
+- **Y** el rechazo responde 200 con `review.status` `"REJECTED"`
+- **Y** el último `GET` responde 200 con `review.status` `"REJECTED"` y `review.version` `1`
+
+### Requirement: Puerto propio de la prueba de humo
+La prueba de humo DEBE (MUST) arrancar con `-f compose.yaml -f scripts/smoke/compose.smoke.yaml`. El segundo fichero solo
+DEBE cambiar el puerto publicado, a `127.0.0.1:18080`, para que se pueda ejecutar con la demo del usuario en marcha. NO
+DEBE parar ni modificar la demo.
+
+#### Scenario: Ficheros de la prueba de humo
+- **DADO** (GIVEN) `scripts/smoke/compose.smoke.yaml` y `scripts/smoke-compose.sh`
+- **CUANDO** (WHEN) los lee un test JUnit
+- **ENTONCES** (THEN) `compose.smoke.yaml` solo define `services.backend.ports`, con la etiqueta `!override` y el único
+  valor `"127.0.0.1:18080:8080"`
+- **Y** el script no contiene `127.0.0.1:8080` ni `127.0.0.1/8080`
+
+#### Scenario: Prueba de humo con la demo en marcha
+- **DADO** (GIVEN) el puerto 8080 de `127.0.0.1` ocupado por otro proceso, como la demo del usuario
+- **CUANDO** (WHEN) se ejecuta la prueba de humo
+- **ENTONCES** (THEN) termina con código 0 y el otro proceso sigue escuchando en el puerto 8080
