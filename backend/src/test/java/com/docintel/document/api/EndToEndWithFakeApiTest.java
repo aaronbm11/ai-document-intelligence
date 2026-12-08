@@ -2,12 +2,14 @@ package com.docintel.document.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.docintel.PostgresTestcontainer;
 import com.docintel.document.PipelineFixtures;
 import com.docintel.extraction.adapter.claude.ClaudeResponses;
 import com.docintel.extraction.adapter.claude.FakeAnthropicApi;
 import com.docintel.extraction.adapter.claude.FakeAnthropicApi.RecordedRequest;
 import java.util.List;
 import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.skyscreamer.jsonassert.JSONAssert;
@@ -16,7 +18,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
+import org.springframework.boot.testcontainers.context.ImportTestcontainers;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
@@ -28,6 +32,7 @@ import tools.jackson.databind.node.ObjectNode;
  * Contexto completo de Spring con el adaptador de Claude apuntando al servidor HTTP falso y respuestas grabadas: una
  * petición de clasificación seguida de una de extracción. Ningún test llama a la API real.
  */
+@ImportTestcontainers(PostgresTestcontainer.class)
 @SpringBootTest
 @AutoConfigureMockMvc
 @ExtendWith(OutputCaptureExtension.class)
@@ -50,6 +55,14 @@ class EndToEndWithFakeApiTest {
     @Autowired
     private MockMvcTester mvc;
 
+    @Autowired
+    private JdbcTemplate jdbc;
+
+    @BeforeEach
+    void emptyTables() {
+        jdbc.execute("TRUNCATE document CASCADE");
+    }
+
     private static String system(RecordedRequest request) {
         JsonNode system = request.json().get("system");
         return system.isString() ? system.stringValue() : system.get(0).get("text").stringValue();
@@ -64,9 +77,11 @@ class EndToEndWithFakeApiTest {
         MvcTestResult result = mvc.post().uri("/api/documents").multipart()
                 .file(DocumentControllerTest.file(pdf, "factura.pdf")).exchange();
 
-        assertThat(result.getResponse().getStatus()).isEqualTo(200);
+        assertThat(result.getResponse().getStatus()).isEqualTo(201);
         String body = DocumentControllerTest.body(result);
         ObjectNode actual = (ObjectNode) DocumentControllerTest.MAPPER.readTree(body);
+        String id = actual.get("id").stringValue();
+        actual.remove("id");
         ObjectNode expected = (ObjectNode) DocumentControllerTest.MAPPER.readTree(
                 TestResources.read("document-api/invoice-f-2026-001.response.json"));
         assertThat(actual.at("/processing/sizeBytes").longValue()).isEqualTo(pdf.length);
@@ -92,5 +107,23 @@ class EndToEndWithFakeApiTest {
 
         assertThat(body).doesNotContain("sk-ant-test-0000", "Concepto");
         assertThat(output.getAll()).doesNotContain("sk-ant-test-0000", "Concepto", "F-2026/001");
+
+        assertThat(jdbc.queryForList("SELECT status FROM document WHERE id = ?::uuid", String.class, id))
+                .containsExactly("VALID");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM document", Integer.class)).isEqualTo(1);
+        assertThat(jdbc.queryForList("SELECT model FROM llm_call WHERE document_id = ?::uuid ORDER BY position",
+                String.class, id)).containsExactly("claude-haiku-5-5", "claude-opus-5-5");
+
+        // Spec: document-api / Requirement: Extremo a extremo con el servidor falso / Scenario: Segunda subida y consulta sin llamar al servidor falso
+        MvcTestResult second = mvc.post().uri("/api/documents").multipart()
+                .file(DocumentControllerTest.file(pdf, "factura.pdf")).exchange();
+        MvcTestResult fetched = mvc.get().uri(result.getResponse().getHeader("Location")).exchange();
+
+        assertThat(second.getResponse().getStatus()).isEqualTo(200);
+        assertThat(DocumentControllerTest.json(second).get("id").stringValue()).isEqualTo(id);
+        assertThat(fetched.getResponse().getStatus()).isEqualTo(200);
+        JSONAssert.assertEquals(body, DocumentControllerTest.body(fetched), JSONCompareMode.STRICT);
+        assertThat(API.requests()).hasSize(2);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM document", Integer.class)).isEqualTo(1);
     }
 }

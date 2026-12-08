@@ -4,6 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.docintel.document.DocumentPipeline;
 import com.docintel.document.DocumentPipelineProperties;
+import com.docintel.document.DocumentRepository;
+import com.docintel.document.DocumentService;
+import com.docintel.document.InMemoryDocumentRepository;
 import com.docintel.extraction.adapter.claude.config.ClaudeConfiguration;
 import com.docintel.processing.config.ProcessingConfiguration;
 import org.junit.jupiter.api.Test;
@@ -13,7 +16,8 @@ import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 class DocumentConfigurationTest {
 
     private final ApplicationContextRunner runner = new ApplicationContextRunner().withUserConfiguration(
-            ProcessingConfiguration.class, ClaudeConfiguration.class, DocumentConfiguration.class);
+            ProcessingConfiguration.class, ClaudeConfiguration.class, DocumentConfiguration.class)
+            .withBean(DocumentRepository.class, InMemoryDocumentRepository::new);
 
     // Spec: document-pipeline / Requirement: Configuración del extracto / Scenario: Valores por defecto del extracto
     @Test
@@ -24,6 +28,7 @@ class DocumentConfigurationTest {
             assertThat(properties.excerptMaxPages()).isEqualTo(2);
             assertThat(properties.excerptMaxCharsPerPage()).isEqualTo(4000);
             assertThat(context).hasSingleBean(DocumentPipeline.class);
+            assertThat(context).hasSingleBean(DocumentService.class);
         });
     }
 

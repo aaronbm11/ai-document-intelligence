@@ -3,10 +3,12 @@ package com.docintel.document.api;
 import java.util.List;
 
 /**
- * Cuerpo JSON de la respuesta 200 de {@code POST /api/documents}. DTOs inmutables separados del dominio; los construye
+ * Cuerpo JSON de un documento: respuesta 201 o 200 de {@code POST /api/documents} y 200 de
+ * {@code GET /api/documents/{id}}. DTOs inmutables separados del dominio; los construye
  * {@link DocumentResponseMapper}. Importes, cantidades, precios, porcentajes, pesos y costes van como cadena decimal;
  * las fechas, como cadena ISO 8601. Las claves con {@code null} se serializan siempre.
  *
+ * @param id UUID del documento guardado
  * @param status {@code VALID}, {@code NEEDS_REVIEW} o {@code UNSUPPORTED}
  * @param outcome {@code EXTRACTED}, {@code UNSUPPORTED}, {@code AMBIGUOUS} o {@code NO_TEXT}
  * @param documentType tipo extraído, {@code UNSUPPORTED} o {@code null} (ambiguo o sin texto)
@@ -17,6 +19,7 @@ import java.util.List;
  * @param llm llamadas al LLM y sus totales
  */
 public record DocumentResponse(
+        String id,
         String status,
         String outcome,
         String documentType,

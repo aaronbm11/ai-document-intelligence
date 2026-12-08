@@ -626,6 +626,92 @@ recalculó los argumentos a mano. Dejó 9 mejoras, todas aplicadas, entre ellas:
 **Lección:** `Locale.lookup` no es intuitivo con exclusiones (`q=0`). Merece la pena probar con cabeceras reales
 cualquier pieza que dependa de la biblioteca estándar.
 
+## 2026-12-02 · Cambio 7: `add-persistence-docker` (spec)
+
+**Objetivo:** guardar en PostgreSQL los documentos procesados y levantar la demo completa con `docker compose up`.
+
+**Decisiones del usuario:**
+- **Sin empresas, NIF ni MCP.** El usuario propuso guardar empresas por NIF para un futuro servidor MCP y luego lo
+  descartó: irá en otro proyecto, con una idea que encaje mejor. Antes se aclaró que el NIF no siempre está en el
+  documento: el del emisor es obligatorio en las facturas, el del destinatario no siempre, y un albarán puede no
+  llevar ninguno.
+- **Duplicados:** con el mismo SHA-256 se devuelve el documento guardado, sin volver a llamar al LLM.
+- **Rechazos y fallos del LLM:** no se guardan.
+- **ORM:** Spring Data JPA + Hibernate, con Flyway para las migraciones y `ddl-auto=validate`.
+
+**Diseño:**
+- **Tablas:**
+  - `document`: los metadatos en columnas y el resultado en `jsonb`, con un formato propio y versionado.
+  - `document_content`: el PDF en `bytea`, separado y sin asociación JPA, para no cargarlo al consultar.
+  - `llm_call`: una fila por llamada al LLM.
+- **API:**
+  - `POST /api/documents`: 201 con `Location` si el documento es nuevo, 200 si es un duplicado.
+  - `GET /api/documents/{id}`, con los mensajes en el idioma de la petición.
+  - Un id inexistente da 404 `document-not-found`.
+- **Arquitectura:** un `DocumentService` sin Spring, con un puerto de repositorio. No hay ninguna transacción
+  abierta durante la llamada al LLM.
+- **Docker Compose:**
+  - imagen del backend multietapa con Tesseract y usuario no root;
+  - el backend escucha en `0.0.0.0` dentro del contenedor y se publica en `127.0.0.1:8080`;
+  - la clave llega solo en tiempo de ejecución.
+- **Prueba de humo** (`scripts/smoke-compose.sh`): usa un proyecto de Compose aparte, un fichero de entorno temporal
+  y la clave vacía, que comprueba dentro del contenedor. No puede gastar dinero ni tocar el `.env`.
+- **Desarrollo:** `./mvnw spring-boot:test-run` arranca la aplicación con un PostgreSQL de Testcontainers.
+
+**Revisión de la spec:**
+- **Ronda 1, bloqueada (4 bloqueos):**
+  1. un requisito de i18n seguía hablando de «la respuesta 200»;
+  2. un test de configuración se rompía sin tarea que lo previera;
+  3. un escenario de Compose no era determinista;
+  4. la limpieza del script tras un fallo no se podía probar.
+- **Ronda 2, aprobada.** Entre las mejoras aplicadas están estas trampas de JPA:
+  - `save` con id asignado hace `merge` (un UPDATE silencioso), así que se usa `Persistable` o `persist`;
+  - la excepción de duplicado tiene que ser unchecked para que `@Transactional` haga rollback;
+  - un `@OneToOne` no es perezoso sin instrumentar el bytecode;
+  - los tipos que `ddl-auto=validate` rechaza.
+
+**Resultado:** 33 requisitos, 88 escenarios y 17 tareas.
+
+**Implementación:** 806 tests (807 con `-Pocr`), frente a 745 antes del cambio. 88 de 88 escenarios con traza.
+- **Imágenes:**
+  - `postgres:17.12-alpine`, la misma en Compose y en Testcontainers;
+  - backend con `maven:3.9.14-eclipse-temurin-21` para construir y `eclipse-temurin:21.0.9_10-jre-noble` para
+    ejecutar, con el UID 10001.
+- **Testcontainers 2.0.5** encontró solo el socket de Docker Desktop (`~/.docker/desktop/docker.sock`), sin
+  configurar nada.
+- **Prueba de humo:** dura unos 33 s y comprueba el 422, el 503, que un documento sobrevive al reinicio, la clave
+  vacía y que no hay secretos en la imagen. La limpieza queda vacía tanto con éxito como con interrupción. El
+  `mtime` del `.env` no cambia.
+- **`./mvnw spring-boot:test-run`** arranca contra un PostgreSQL efímero.
+- **Ajuste de la spec:** la ejecución interrumpida pasa de `timeout -s INT 60` a `20`. Con la imagen en caché, el
+  script terminaba antes de 60 s y no se interrumpía. Con 20 s se corta durante el reinicio y sale con 124.
+- **Lección:** los PDF de `TestPdfs` no son deterministas (cambia el `/ID`), así que los tests de duplicados
+  reutilizan el mismo array de bytes.
+- **Interrupción:** el implementer se paró por el límite de uso de 5 horas, y se reanudó desde el punto exacto.
+
+**Revisión de código: aprobada sin bloqueos.** El revisor comprobó además que el OCR real funciona dentro del
+contenedor (Tesseract `spa` a 300 ppp). Se aplicaron 3 mejoras:
+1. El trap del script escribe en los descriptores guardados, para que sus mensajes se vean aunque llegue un Ctrl+C
+   durante una orden con salida redirigida.
+2. El Dockerfile copia `target/*.jar` comprobando que solo hay uno, sin fijar la versión.
+3. Se deshizo un cambio cosmético de imports.
+
+**QA: LISTO.**
+- 806 tests (807 con `-Pocr`), 88 de 88 escenarios y la prueba de humo en 24 s.
+- **Persistencia comprobada a mano en PostgreSQL:**
+  - 201 → 200 con el mismo id;
+  - `GET` en es/en;
+  - una fila en `document` y en `document_content` (595 bytes), 0 en `llm_call`;
+  - Flyway con V1;
+  - el documento sobrevive a `down`/`up`.
+- **Seguridad:** sin secretos en la imagen ni en los logs, y el backend corre con el UID 10001.
+- **Observaciones:**
+  - Las únicas trazas del log de build vienen de `MismatchedSchemaTest`, que hace fallar el arranque a propósito.
+  - El tiempo de interrupción se bajó de 20 a 12 s, porque el script completo ya tardaba solo 24 s.
+
+**Lección:** una prueba que depende de un tiempo fijo frente a la duración de otro proceso se vuelve frágil cuando
+ese proceso se acelera (aquí, por la caché de la imagen). Hay que anotar siempre el margen.
+
 ## Pendiente de documentar
 
 - [x] Explicación de la interfaz `DocumentExtractor` y del patrón de adaptadores.

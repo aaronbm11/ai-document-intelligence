@@ -3,6 +3,7 @@ package com.docintel.document.api;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.docintel.document.DocumentPipeline;
+import com.docintel.document.DocumentService;
 import com.docintel.document.PipelineFixtures;
 import com.docintel.extraction.DocumentType;
 import com.docintel.extraction.ExtractionFailedException;
@@ -60,8 +61,8 @@ class DocumentControllerTest {
         }
 
         @Bean
-        DocumentPipeline documentPipeline(PipelineFakes fakes, ProcessingProperties processing) {
-            return fakes.pipeline(processing);
+        DocumentService documentService(PipelineFakes fakes, ProcessingProperties processing) {
+            return fakes.service(processing);
         }
     }
 
@@ -153,10 +154,11 @@ class DocumentControllerTest {
 
         MvcTestResult result = send(pdf, "factura.pdf");
 
-        assertThat(result.getResponse().getStatus()).isEqualTo(200);
+        assertThat(result.getResponse().getStatus()).isEqualTo(201);
         assertThat(MediaType.parseMediaType(result.getResponse().getContentType()))
                 .isEqualTo(MediaType.APPLICATION_JSON);
         ObjectNode actual = (ObjectNode) json(result);
+        actual.remove("id");
         ObjectNode expected = (ObjectNode) MAPPER.readTree(
                 TestResources.read("document-api/invoice-f-2026-001.response.json"));
         ObjectNode processing = (ObjectNode) actual.get("processing");
@@ -272,7 +274,7 @@ class DocumentControllerTest {
         assertThat(body).doesNotContain("Concepto");
     }
 
-    // Spec: document-api / Requirement: Estados de negocio con 200 / Scenario: Contrato no soportado
+    // Spec: document-api / Requirement: Estados de negocio sin error HTTP / Scenario: Contrato no soportado
     @Test
     void contratoNoSoportado() {
         String reason = "Contrato de arrendamiento, no es factura ni albarán";
@@ -280,7 +282,7 @@ class DocumentControllerTest {
 
         MvcTestResult result = send(TestPdfs.nativeText("CONTRATO DE ARRENDAMIENTO DE LOCAL"), "contrato.pdf");
 
-        assertThat(result.getResponse().getStatus()).isEqualTo(200);
+        assertThat(result.getResponse().getStatus()).isEqualTo(201);
         JsonNode body = json(result);
         assertThat(body.get("status").stringValue()).isEqualTo("UNSUPPORTED");
         assertThat(body.get("outcome").stringValue()).isEqualTo("UNSUPPORTED");
@@ -291,14 +293,14 @@ class DocumentControllerTest {
         assertThat(body.get("validation").isNull()).isTrue();
     }
 
-    // Spec: document-api / Requirement: Estados de negocio con 200 / Scenario: Documento ambiguo
+    // Spec: document-api / Requirement: Estados de negocio sin error HTTP / Scenario: Documento ambiguo
     @Test
     void documentoAmbiguo() {
         fakes.classifier(FakeDocumentClassifier.returning(DocumentType.INVOICE, DocumentType.DELIVERY_NOTE));
 
         MvcTestResult result = send(TestPdfs.nativeText("ALBARÁN-FACTURA Nº 77"), "dudoso.pdf");
 
-        assertThat(result.getResponse().getStatus()).isEqualTo(200);
+        assertThat(result.getResponse().getStatus()).isEqualTo(201);
         JsonNode body = json(result);
         assertThat(body.get("status").stringValue()).isEqualTo("NEEDS_REVIEW");
         assertThat(body.get("outcome").stringValue()).isEqualTo("AMBIGUOUS");
@@ -308,12 +310,12 @@ class DocumentControllerTest {
         assertThat(body.get("validation").isNull()).isTrue();
     }
 
-    // Spec: document-api / Requirement: Estados de negocio con 200 / Scenario: Documento sin texto
+    // Spec: document-api / Requirement: Estados de negocio sin error HTTP / Scenario: Documento sin texto
     @Test
     void documentoSinTexto() {
         MvcTestResult result = send(TestPdfs.blank(2), "blanco.pdf");
 
-        assertThat(result.getResponse().getStatus()).isEqualTo(200);
+        assertThat(result.getResponse().getStatus()).isEqualTo(201);
         JsonNode body = json(result);
         assertThat(body.get("status").stringValue()).isEqualTo("NEEDS_REVIEW");
         assertThat(body.get("outcome").stringValue()).isEqualTo("NO_TEXT");
@@ -630,12 +632,12 @@ class DocumentControllerTest {
 
     // --- Cabeceras de idioma ---
 
-    // Spec: document-api / Requirement: Cabeceras de idioma / Scenario: Respuesta 200 en inglés
+    // Spec: document-api / Requirement: Cabeceras de idioma / Scenario: Respuesta 201 en inglés
     @Test
     void respuesta200EnIngles() {
         MvcTestResult result = sendInvoiceIn("en-US,en;q=0.9");
 
-        assertThat(result.getResponse().getStatus()).isEqualTo(200);
+        assertThat(result.getResponse().getStatus()).isEqualTo(201);
         assertThat(result.getResponse().getHeader("Content-Language")).isEqualTo("en");
         assertThat(result.getResponse().getHeaders("Vary")).contains("Accept-Language");
     }
@@ -899,7 +901,7 @@ class DocumentControllerTest {
 
         MvcTestResult result = sendIn(invoiceWithScannedSecondPage(), "factura-cliente-secreto.pdf", "en");
 
-        assertThat(result.getResponse().getStatus()).isEqualTo(200);
+        assertThat(result.getResponse().getStatus()).isEqualTo(201);
         assertThat(body(result)).doesNotContain("tesseract no encontrado");
         assertThat(output.getAll()).contains("tesseract no encontrado", "OCR_UNAVAILABLE")
                 .doesNotContain("factura-cliente-secreto");
@@ -946,7 +948,7 @@ class DocumentControllerTest {
 
         MvcTestResult result = sendIn(TestPdfs.nativeText("CONTRATO DE ARRENDAMIENTO DE LOCAL"), "contrato.pdf", "en");
 
-        assertThat(result.getResponse().getStatus()).isEqualTo(200);
+        assertThat(result.getResponse().getStatus()).isEqualTo(201);
         JsonNode body = json(result);
         assertThat(body.get("status").stringValue()).isEqualTo("UNSUPPORTED");
         assertThat(body.get("outcome").stringValue()).isEqualTo("UNSUPPORTED");
@@ -960,7 +962,200 @@ class DocumentControllerTest {
     void documentoProcesadoPedidoEnIngles(CapturedOutput output) {
         MvcTestResult result = sendInvoiceIn("en");
 
-        assertThat(result.getResponse().getStatus()).isEqualTo(200);
+        assertThat(result.getResponse().getStatus()).isEqualTo(201);
         assertThat(output.getAll()).contains("Documento procesado: resultado=EXTRACTED, estado=VALID");
+    }
+
+    // --- Documentos guardados: subida duplicada y consulta (add-persistence-docker) ---
+
+    private static final String UNKNOWN_ID = "3f2b8c1e-0000-4000-8000-000000000000";
+
+    private static String location(MvcTestResult result) {
+        return result.getResponse().getHeader("Location");
+    }
+
+    private MvcTestResult getIn(String path, String acceptLanguage) {
+        var request = mvc.get().uri(path);
+        if (acceptLanguage != null) {
+            request.header("Accept-Language", acceptLanguage);
+        }
+        return request.exchange();
+    }
+
+    // Spec: document-api / Requirement: Endpoint de procesamiento de documentos / Scenario: Factura válida
+    @Test
+    void facturaValidaConIdYLocation() {
+        MvcTestResult result = sendInvoice();
+
+        assertThat(result.getResponse().getStatus()).isEqualTo(201);
+        String id = json(result).get("id").stringValue();
+        assertThat(java.util.UUID.fromString(id).toString()).isEqualTo(id);
+        assertThat(location(result)).isEqualTo("/api/documents/" + id);
+        assertThat(json(result).propertyNames().iterator().next()).isEqualTo("id");
+    }
+
+    // Spec: document-api / Requirement: Cabeceras de idioma / Scenario: Respuesta 200 en inglés
+    @Test
+    void respuesta200EnInglesDeUnDuplicado() {
+        byte[] pdf = PipelineFixtures.invoicePdf();
+        assertThat(sendIn(pdf, "factura.pdf", null).getResponse().getStatus()).isEqualTo(201);
+
+        MvcTestResult result = sendIn(pdf, "factura.pdf", "en-US,en;q=0.9");
+
+        assertThat(result.getResponse().getStatus()).isEqualTo(200);
+        assertThat(result.getResponse().getHeader("Content-Language")).isEqualTo("en");
+        assertThat(result.getResponse().getHeaders("Vary")).contains("Accept-Language");
+    }
+
+    // Spec: document-api / Requirement: Subida de un documento ya guardado / Scenario: La misma factura con otro nombre
+    @Test
+    void laMismaFacturaConOtroNombre() {
+        byte[] pdf = PipelineFixtures.invoicePdf();
+        MvcTestResult first = send(pdf, "factura.pdf");
+        assertThat(first.getResponse().getStatus()).isEqualTo(201);
+        String id = json(first).get("id").stringValue();
+
+        MvcTestResult result = send(pdf, "copia.pdf");
+
+        assertThat(result.getResponse().getStatus()).isEqualTo(200);
+        assertThat(result.getResponse().getHeaderNames()).doesNotContain("Location");
+        assertThat(json(result).get("id").stringValue()).isEqualTo(id);
+        assertThat(json(result).at("/processing/fileName").stringValue()).isEqualTo("factura.pdf");
+        assertThat(fakes.classifier().invocationCount()).isEqualTo(1);
+        assertThat(fakes.extractor().invocationCount()).isEqualTo(1);
+    }
+
+    // Spec: document-api / Requirement: Subida de un documento ya guardado / Scenario: Duplicado pedido en otro idioma
+    @Test
+    void duplicadoPedidoEnOtroIdioma() {
+        ObjectNode raw = RawFixtures.load(RawFixtures.INVOICE_F_2026_001);
+        RawFixtures.set(raw, "total", "180,00", 1, "TOTAL 181,50");
+        fakes.extractor(new FakeDocumentExtractor(raw));
+        byte[] pdf = PipelineFixtures.invoicePdf();
+        assertThat(sendIn(pdf, "factura.pdf", null).getResponse().getStatus()).isEqualTo(201);
+
+        MvcTestResult result = sendIn(pdf, "factura.pdf", "en");
+
+        assertThat(result.getResponse().getStatus()).isEqualTo(200);
+        assertThat(result.getResponse().getHeader("Content-Language")).isEqualTo("en");
+        assertThat(findingAt(json(result), "TOTAL_INCOHERENTE", "total").get("message").stringValue())
+                .isEqualTo("The total (180.00) does not match base + VAT − withholding (181.50).");
+    }
+
+    // Spec: document-api / Requirement: Consulta de un documento guardado / Scenario: Consulta tras la subida
+    @Test
+    void consultaTrasLaSubida() throws Exception {
+        MvcTestResult created = sendInvoice();
+        assertThat(created.getResponse().getStatus()).isEqualTo(201);
+
+        MvcTestResult result = getIn(location(created), null);
+
+        assertThat(result.getResponse().getStatus()).isEqualTo(200);
+        assertThat(MediaType.parseMediaType(result.getResponse().getContentType()))
+                .isEqualTo(MediaType.APPLICATION_JSON);
+        JSONAssert.assertEquals(body(created), body(result), JSONCompareMode.STRICT);
+        assertThat(body(result)).doesNotContain("Concepto");
+        assertThat(fakes.classifier().invocationCount()).isEqualTo(1);
+        assertThat(fakes.extractor().invocationCount()).isEqualTo(1);
+    }
+
+    // Spec: document-api / Requirement: Consulta de un documento guardado / Scenario: Consulta en otro idioma
+    @Test
+    void consultaEnOtroIdioma() {
+        ObjectNode raw = RawFixtures.load(RawFixtures.INVOICE_F_2026_001);
+        RawFixtures.set(raw, "total", "180,00", 1, "TOTAL 181,50");
+        fakes.extractor(new FakeDocumentExtractor(raw));
+        MvcTestResult created = sendIn(invoiceWithScannedSecondPage(), "factura.pdf", null);
+        String id = json(created).get("id").stringValue();
+
+        MvcTestResult result = getIn("/api/documents/" + id, "en");
+
+        assertThat(result.getResponse().getStatus()).isEqualTo(200);
+        assertThat(result.getResponse().getHeader("Content-Language")).isEqualTo("en");
+        assertThat(findingAt(json(result), "TOTAL_INCOHERENTE", "total").get("message").stringValue())
+                .isEqualTo("The total (180.00) does not match base + VAT − withholding (181.50).");
+        assertThat(json(result).at("/processing/warnings")).isEqualTo(MAPPER.readTree(
+                "[{\"code\": \"OCR_UNAVAILABLE\", \"page\": 2, \"message\": \"OCR is not available on page 2.\"}]"));
+    }
+
+    // Spec: document-api / Requirement: Cabeceras de idioma / Scenario: Consulta en inglés
+    @Test
+    void consultaEnIngles() {
+        MvcTestResult created = sendInvoice();
+        assertThat(created.getResponse().getStatus()).isEqualTo(201);
+
+        MvcTestResult result = getIn(location(created), "en-US,en;q=0.9");
+
+        assertThat(result.getResponse().getStatus()).isEqualTo(200);
+        assertThat(result.getResponse().getHeader("Content-Language")).isEqualTo("en");
+        assertThat(result.getResponse().getHeaders("Vary")).contains("Accept-Language");
+    }
+
+    // Spec: document-api / Requirement: Documento no encontrado / Scenario: Id inexistente
+    @Test
+    void idInexistente() {
+        MvcTestResult result = getIn("/api/documents/" + UNKNOWN_ID, null);
+
+        JsonNode problem = assertSpanishProblem(result, 404, "document-not-found", "/api/documents/" + UNKNOWN_ID);
+        assertThat(problem.get("title").stringValue()).isEqualTo("Documento no encontrado");
+        assertThat(problem.get("detail").stringValue()).isEqualTo("No existe ningún documento con ese identificador.");
+        assertThat(new TreeSet<>(problem.propertyNames()))
+                .containsExactlyInAnyOrder("type", "title", "status", "detail", "instance");
+    }
+
+    // Spec: document-api / Requirement: Documento no encontrado / Scenario: Id que no es un UUID
+    @Test
+    void idQueNoEsUnUuid() {
+        for (String path : List.of("/api/documents/abc", "/api/documents/123")) {
+            MvcTestResult result = getIn(path, null);
+
+            assertThat(result.getResponse().getStatus()).as(path).isEqualTo(404);
+            JsonNode problem = json(result);
+            assertThat(problem.get("type").stringValue()).isEqualTo("urn:docintel:problem:document-not-found");
+            assertThat(problem.get("instance").stringValue()).isEqualTo(path);
+            assertThat(body(result)).doesNotContain("Exception", "UUID");
+        }
+    }
+
+    // Spec: document-api / Requirement: Documento no encontrado / Scenario: Id inexistente en inglés
+    @Test
+    void idInexistenteEnIngles() {
+        MvcTestResult result = getIn("/api/documents/" + UNKNOWN_ID, "en");
+
+        JsonNode problem = assertProblemEn(result, 404, "document-not-found", "/api/documents/" + UNKNOWN_ID);
+        assertThat(problem.get("title").stringValue()).isEqualTo("Document not found");
+        assertThat(problem.get("detail").stringValue()).isEqualTo("There is no document with that identifier.");
+        assertThat(result.getResponse().getHeader("Content-Language")).isEqualTo("en");
+    }
+
+    // Spec: document-api / Requirement: Métodos de la ruta de un documento / Scenario: Método no permitido en un documento
+    @Test
+    void metodoNoPermitidoEnUnDocumento() {
+        String path = "/api/documents/" + UNKNOWN_ID;
+        for (MvcTestResult result : List.of(mvc.post().uri(path).exchange(), mvc.delete().uri(path).exchange())) {
+            JsonNode problem = assertSpanishProblem(result, 405, "method-not-allowed", path);
+            assertThat(problem.get("type").stringValue()).isEqualTo("urn:docintel:problem:method-not-allowed");
+            assertThat(result.getResponse().getHeader("Allow")).isEqualTo("GET");
+        }
+    }
+
+    // Spec: document-api / Requirement: Métodos de la ruta de un documento / Scenario: Formato no admitido en la consulta
+    @Test
+    void formatoNoAdmitidoEnLaConsulta() {
+        MvcTestResult created = sendInvoice();
+        assertThat(created.getResponse().getStatus()).isEqualTo(201);
+
+        MvcTestResult result = mvc.get().uri(location(created)).accept(MediaType.APPLICATION_XML).exchange();
+
+        assertSpanishProblem(result, 406, "not-acceptable", location(created));
+    }
+
+    // Spec: document-api / Requirement: Métodos de la ruta de un documento / Scenario: La colección sigue sin GET
+    @Test
+    void laColeccionSigueSinGet() {
+        MvcTestResult result = getIn(URI_PATH, null);
+
+        assertSpanishProblem(result, 405, "method-not-allowed", URI_PATH);
+        assertThat(result.getResponse().getHeader("Allow")).isEqualTo("POST");
     }
 }

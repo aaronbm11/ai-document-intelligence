@@ -6,6 +6,8 @@ import static com.docintel.document.PipelineFixtures.INVOICE_REASON;
 
 import com.docintel.document.DocumentPipeline;
 import com.docintel.document.DocumentPipelineProperties;
+import com.docintel.document.DocumentService;
+import com.docintel.document.InMemoryDocumentRepository;
 import com.docintel.document.PipelineFixtures;
 import com.docintel.extraction.DocumentType;
 import com.docintel.extraction.FakeDocumentClassifier;
@@ -14,19 +16,25 @@ import com.docintel.extraction.RawFixtures;
 import com.docintel.processing.FakeOcrEngine;
 import com.docintel.processing.PdfTextExtractor;
 import com.docintel.processing.ProcessingProperties;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Fakes del pipeline de los tests de la API. El contexto de Spring de {@code @WebMvcTest} se reutiliza entre tests, así
  * que el {@link DocumentPipeline} del contexto no guarda los fakes: en cada petición delega en los fakes actuales de
  * este soporte, que {@link #reset()} recrea en cada {@code @BeforeEach}. Por defecto montan «la factura completa».
- * Ningún test llama a un LLM real.
+ * El {@link DocumentService} de la API de prueba guarda en un {@link InMemoryDocumentRepository}, que {@link #reset()}
+ * también vacía, así que cada test empieza sin documentos. Ningún test llama a un LLM real.
  */
 public final class PipelineFakes {
 
     private FakeDocumentClassifier classifier;
     private FakeDocumentExtractor extractor;
     private FakeOcrEngine ocr;
+    private final InMemoryDocumentRepository repository = new InMemoryDocumentRepository();
 
     public PipelineFakes() {
         reset();
@@ -39,6 +47,7 @@ public final class PipelineFakes {
         extractor = FakeDocumentExtractor.fromFixture(RawFixtures.INVOICE_F_2026_001)
                 .withMetadata(EXTRACTION_METADATA);
         ocr = PipelineFixtures.unavailableOcr();
+        repository.clear();
     }
 
     /** Pipeline real (procesado real con los límites dados) que delega en los fakes actuales. */
@@ -48,6 +57,19 @@ public final class PipelineFakes {
                 pageTexts -> classifier.classify(pageTexts),
                 (type, pageTexts) -> extractor.extract(type, pageTexts),
                 DocumentPipelineProperties.defaults());
+    }
+
+    /**
+     * {@link DocumentService} de la API de prueba: el pipeline de {@link #pipeline(ProcessingProperties)}, el
+     * repositorio en memoria de este soporte, un reloj fijo y ids aleatorios.
+     */
+    public DocumentService service(ProcessingProperties processing) {
+        return new DocumentService(pipeline(processing), repository,
+                Clock.fixed(Instant.parse("2026-12-02T10:00:00Z"), ZoneOffset.UTC), UUID::randomUUID);
+    }
+
+    public InMemoryDocumentRepository repository() {
+        return repository;
     }
 
     public void ocr(FakeOcrEngine value) {
