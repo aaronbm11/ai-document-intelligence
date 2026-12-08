@@ -1,0 +1,12 @@
+event: step
+data: {"step":"PDF_READING"}
+
+event: step
+data: {"step":"OCR","page":2,"pageCount":3}
+
+event: step
+data: {"step":"CLASSIFICATION","provider":null,"model":null}
+
+event: document
+data: {"created":true,"location":"/api/documents/3f2b8c1e-0000-4000-8000-000000000009","document":{"id":"3f2b8c1e-0000-4000-8000-000000000009","status":"UNSUPPORTED","outcome":"UNSUPPORTED","documentType":"UNSUPPORTED","classification":{"candidates":["UNSUPPORTED"],"reason":"Contrato de arrendamiento, no es factura ni albarán"},"extraction":null,"validation":null,"processing":{"fileName":"contrato.pdf","sizeBytes":18432,"pageCount":3,"ocrPages":[2],"pages":[{"number":1,"source":"NATIVE","ocrDpi":null},{"number":2,"source":"OCR","ocrDpi":300},{"number":3,"source":"NATIVE","ocrDpi":null}],"warnings":[],"durationMillis":120},"llm":{"calls":[],"totalInputTokens":0,"totalOutputTokens":0,"totalLatencyMillis":0,"totalEstimatedCostUsd":"0"},"review":{"status":"NOT_REQUIRED","version":0,"correctedPaths":[],"extraction":null,"validation":null,"history":[]}}}
+

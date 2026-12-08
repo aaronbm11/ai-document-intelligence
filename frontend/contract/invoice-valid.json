@@ -1,0 +1,376 @@
+{
+  "id" : "3f2b8c1e-0000-4000-8000-000000000001",
+  "status" : "VALID",
+  "outcome" : "EXTRACTED",
+  "documentType" : "INVOICE",
+  "classification" : {
+    "candidates" : [ "INVOICE" ],
+    "reason" : "Contiene 'FACTURA Nº F-2026/001'"
+  },
+  "extraction" : {
+    "type" : "INVOICE",
+    "fields" : {
+      "number" : {
+        "value" : "F-2026/001",
+        "page" : 1,
+        "quote" : "FACTURA Nº F-2026/001"
+      },
+      "series" : {
+        "value" : null,
+        "page" : null,
+        "quote" : null
+      },
+      "issueDate" : {
+        "value" : "2026-11-27",
+        "page" : 1,
+        "quote" : "Fecha: 27/11/2026"
+      },
+      "dueDate" : {
+        "value" : null,
+        "page" : null,
+        "quote" : null
+      },
+      "taxableBase" : {
+        "value" : "150.00",
+        "page" : 1,
+        "quote" : "Base imponible 150,00"
+      },
+      "total" : {
+        "value" : "181.50",
+        "page" : 1,
+        "quote" : "TOTAL 181,50"
+      },
+      "currency" : {
+        "value" : null,
+        "page" : null,
+        "quote" : null
+      },
+      "paymentMethod" : {
+        "value" : null,
+        "page" : null,
+        "quote" : null
+      },
+      "issuer" : {
+        "name" : {
+          "value" : "Suministros Levante SL",
+          "page" : 1,
+          "quote" : "Suministros Levante SL"
+        },
+        "taxId" : {
+          "value" : "B12345674",
+          "page" : 1,
+          "quote" : "NIF B-12345674"
+        },
+        "address" : {
+          "value" : "C/ Mayor 1, Valencia",
+          "page" : 1,
+          "quote" : "C/ Mayor 1, Valencia"
+        }
+      },
+      "recipient" : {
+        "name" : {
+          "value" : "Talleres Norte SA",
+          "page" : 1,
+          "quote" : "Cliente: Talleres Norte SA"
+        },
+        "taxId" : {
+          "value" : "A87654323",
+          "page" : 1,
+          "quote" : "CIF A87654323"
+        },
+        "address" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        }
+      },
+      "lines" : [ {
+        "description" : {
+          "value" : "Tornillos M6",
+          "page" : 1,
+          "quote" : "Tornillos M6"
+        },
+        "quantity" : {
+          "value" : "100",
+          "page" : 1,
+          "quote" : "Tornillos M6 100"
+        },
+        "unitPrice" : {
+          "value" : "1.00",
+          "page" : 1,
+          "quote" : "Tornillos M6 100 1,00"
+        },
+        "amount" : {
+          "value" : "100.00",
+          "page" : 1,
+          "quote" : "Tornillos M6 100 1,00 100,00"
+        }
+      }, {
+        "description" : {
+          "value" : "Tuercas M6",
+          "page" : 1,
+          "quote" : "Tuercas M6"
+        },
+        "quantity" : {
+          "value" : "50",
+          "page" : 1,
+          "quote" : "Tuercas M6 50"
+        },
+        "unitPrice" : {
+          "value" : "1.00",
+          "page" : 1,
+          "quote" : "Tuercas M6 50 1,00"
+        },
+        "amount" : {
+          "value" : "50.00",
+          "page" : 1,
+          "quote" : "Tuercas M6 50 1,00 50,00"
+        }
+      } ],
+      "taxBreakdown" : [ {
+        "base" : {
+          "value" : "150.00",
+          "page" : 1,
+          "quote" : "IVA 21% s/ 150,00"
+        },
+        "rate" : {
+          "value" : "21",
+          "page" : 1,
+          "quote" : "IVA 21%"
+        },
+        "amount" : {
+          "value" : "31.50",
+          "page" : 1,
+          "quote" : "IVA 21% s/ 150,00: 31,50"
+        }
+      } ],
+      "withholding" : {
+        "base" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        },
+        "rate" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        },
+        "amount" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        }
+      }
+    },
+    "formatIssues" : [ ]
+  },
+  "validation" : {
+    "decision" : "VALID",
+    "findings" : [ ]
+  },
+  "processing" : {
+    "fileName" : "factura.pdf",
+    "sizeBytes" : 18432,
+    "pageCount" : 1,
+    "ocrPages" : [ ],
+    "pages" : [ {
+      "number" : 1,
+      "source" : "NATIVE",
+      "ocrDpi" : null
+    } ],
+    "warnings" : [ ],
+    "durationMillis" : 120
+  },
+  "llm" : {
+    "calls" : [ {
+      "stage" : "CLASSIFICATION",
+      "provider" : "anthropic",
+      "model" : "claude-haiku-5-5",
+      "promptVersion" : "classification/v1",
+      "inputTokens" : 1000,
+      "outputTokens" : 50,
+      "latencyMillis" : 800,
+      "estimatedCostUsd" : "0.000125"
+    }, {
+      "stage" : "EXTRACTION",
+      "provider" : "anthropic",
+      "model" : "claude-opus-5-5",
+      "promptVersion" : "invoice/v1",
+      "inputTokens" : 1200,
+      "outputTokens" : 350,
+      "latencyMillis" : 2300,
+      "estimatedCostUsd" : "0.0118"
+    } ],
+    "totalInputTokens" : 2200,
+    "totalOutputTokens" : 400,
+    "totalLatencyMillis" : 3100,
+    "totalEstimatedCostUsd" : "0.011925"
+  },
+  "review" : {
+    "status" : "NOT_REQUIRED",
+    "version" : 0,
+    "correctedPaths" : [ ],
+    "extraction" : {
+      "type" : "INVOICE",
+      "fields" : {
+        "number" : {
+          "value" : "F-2026/001",
+          "page" : 1,
+          "quote" : "FACTURA Nº F-2026/001"
+        },
+        "series" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        },
+        "issueDate" : {
+          "value" : "2026-11-27",
+          "page" : 1,
+          "quote" : "Fecha: 27/11/2026"
+        },
+        "dueDate" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        },
+        "taxableBase" : {
+          "value" : "150.00",
+          "page" : 1,
+          "quote" : "Base imponible 150,00"
+        },
+        "total" : {
+          "value" : "181.50",
+          "page" : 1,
+          "quote" : "TOTAL 181,50"
+        },
+        "currency" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        },
+        "paymentMethod" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        },
+        "issuer" : {
+          "name" : {
+            "value" : "Suministros Levante SL",
+            "page" : 1,
+            "quote" : "Suministros Levante SL"
+          },
+          "taxId" : {
+            "value" : "B12345674",
+            "page" : 1,
+            "quote" : "NIF B-12345674"
+          },
+          "address" : {
+            "value" : "C/ Mayor 1, Valencia",
+            "page" : 1,
+            "quote" : "C/ Mayor 1, Valencia"
+          }
+        },
+        "recipient" : {
+          "name" : {
+            "value" : "Talleres Norte SA",
+            "page" : 1,
+            "quote" : "Cliente: Talleres Norte SA"
+          },
+          "taxId" : {
+            "value" : "A87654323",
+            "page" : 1,
+            "quote" : "CIF A87654323"
+          },
+          "address" : {
+            "value" : null,
+            "page" : null,
+            "quote" : null
+          }
+        },
+        "lines" : [ {
+          "description" : {
+            "value" : "Tornillos M6",
+            "page" : 1,
+            "quote" : "Tornillos M6"
+          },
+          "quantity" : {
+            "value" : "100",
+            "page" : 1,
+            "quote" : "Tornillos M6 100"
+          },
+          "unitPrice" : {
+            "value" : "1.00",
+            "page" : 1,
+            "quote" : "Tornillos M6 100 1,00"
+          },
+          "amount" : {
+            "value" : "100.00",
+            "page" : 1,
+            "quote" : "Tornillos M6 100 1,00 100,00"
+          }
+        }, {
+          "description" : {
+            "value" : "Tuercas M6",
+            "page" : 1,
+            "quote" : "Tuercas M6"
+          },
+          "quantity" : {
+            "value" : "50",
+            "page" : 1,
+            "quote" : "Tuercas M6 50"
+          },
+          "unitPrice" : {
+            "value" : "1.00",
+            "page" : 1,
+            "quote" : "Tuercas M6 50 1,00"
+          },
+          "amount" : {
+            "value" : "50.00",
+            "page" : 1,
+            "quote" : "Tuercas M6 50 1,00 50,00"
+          }
+        } ],
+        "taxBreakdown" : [ {
+          "base" : {
+            "value" : "150.00",
+            "page" : 1,
+            "quote" : "IVA 21% s/ 150,00"
+          },
+          "rate" : {
+            "value" : "21",
+            "page" : 1,
+            "quote" : "IVA 21%"
+          },
+          "amount" : {
+            "value" : "31.50",
+            "page" : 1,
+            "quote" : "IVA 21% s/ 150,00: 31,50"
+          }
+        } ],
+        "withholding" : {
+          "base" : {
+            "value" : null,
+            "page" : null,
+            "quote" : null
+          },
+          "rate" : {
+            "value" : null,
+            "page" : null,
+            "quote" : null
+          },
+          "amount" : {
+            "value" : null,
+            "page" : null,
+            "quote" : null
+          }
+        }
+      },
+      "formatIssues" : [ ]
+    },
+    "validation" : {
+      "decision" : "VALID",
+      "findings" : [ ]
+    },
+    "history" : [ ]
+  }
+}

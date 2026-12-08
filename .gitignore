@@ -8,3 +8,7 @@ dist/
 .idea/
 .vscode/
 *.iml
+test-results/
+playwright-report/
+frontend/e2e/capturas/
+frontend/public/pdfjs/

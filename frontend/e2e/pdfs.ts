@@ -1,0 +1,97 @@
+import { chromium, type Page } from '@playwright/test'
+import { uniqueReference } from './web'
+
+/**
+ * Los PDF de prueba, creados con Chromium a partir de HTML. Sus textos son los de las salidas grabadas que usa el LLM
+ * falso, así que cada cita aparece en la página. Cada llamada da un fichero nuevo, que no es un duplicado.
+ */
+const style = `
+  @page { size: A4; margin: 0 }
+  body { box-sizing: border-box; width: 210mm; min-height: 296mm; margin: 0; padding: 22mm 20mm;
+    font: 11pt/1.5 Arial, 'Liberation Sans', sans-serif; color: #1c2b36; background: #fff; position: relative }
+  header { display: flex; justify-content: space-between; border-bottom: 2pt solid #1f4e79; padding-bottom: 6mm }
+  h1 { margin: 0; font-size: 17pt; color: #1f4e79 }
+  p { margin: 0 }
+  .company { text-align: right }
+  .company b { font-size: 13pt }
+  .box { margin: 9mm 0; padding: 4mm 5mm; background: #eef3f8 }
+  table { width: 100%; border-collapse: collapse }
+  th { text-align: left; font-size: 9pt; color: #1f4e79; border-bottom: 1pt solid #1f4e79 }
+  th, td { padding: 2.5mm 2mm }
+  td { border-bottom: .5pt solid #c8d3dd }
+  .n { text-align: right }
+  .totals { margin: 8mm 2mm 0 auto; text-align: right }
+  .totals b { display: block; margin-top: 2mm; font-size: 14pt }
+  footer { position: absolute; bottom: 14mm; font-size: 8pt; color: #6b7a86 }
+`
+
+const invoiceHtml = () => `
+  <header>
+    <div><h1>FACTURA Nº F-2026/001</h1><p>Fecha: 27/11/2026</p></div>
+    <div class="company"><b>Suministros Levante SL</b><p>NIF B-12345674</p><p>C/ Mayor 1, Valencia</p></div>
+  </header>
+  <div class="box"><p>Cliente: Talleres Norte SA</p><p>CIF A87654323</p></div>
+  <table>
+    <tr><th>Concepto</th><th class="n">Cant.</th><th class="n">Precio</th><th class="n">Importe</th></tr>
+    <tr><td>Tornillos M6</td><td class="n">100</td><td class="n">1,00</td><td class="n">100,00</td></tr>
+    <tr><td>Tuercas M6</td><td class="n">50</td><td class="n">1,00</td><td class="n">50,00</td></tr>
+  </table>
+  <div class="totals"><p>Base imponible 150,00</p><p>IVA 21% s/ 150,00: 31,50</p><b>TOTAL 181,50 €</b></div>
+  <footer>Copia ${uniqueReference()}</footer>`
+
+const deliveryNoteHtml = () => `
+  <header>
+    <div><h1>ALBARÁN Nº ALB-0457</h1><p>Fecha: 03/11/2026</p></div>
+    <div class="company"><b>Suministros Levante SL</b><p>NIF B12345674</p></div>
+  </header>
+  <div class="box">
+    <p>Cliente: Obra C/ Sol 4</p><p>Entrega en: C/ Sol 4, Valencia</p>
+    <p>Pedido: PED-88</p><p>Factura: F-2026/001</p><p>Transportista: Transportes Rápidos SL</p>
+    <p>Bultos: 3</p><p>Peso: 12,5 kg</p>
+  </div>
+  <table>
+    <tr><th>Código</th><th>Artículo</th><th>Cantidad</th></tr>
+    <tr><td>TM6</td><td>Tornillos M6</td><td>100 ud</td></tr>
+  </table>
+  <p class="totals">Recibí conforme</p>
+  <footer>Copia ${uniqueReference()}</footer>`
+
+async function withPage<T>(body: string, action: (page: Page) => Promise<T>): Promise<T> {
+  // Siempre Chromium, también en los tests de Firefox, que no sabe crear PDF.
+  const browser = await chromium.launch()
+  try {
+    const page = await browser.newPage({ viewport: { width: 794, height: 1123 }, deviceScaleFactor: 3 })
+    await page.setContent(`<!doctype html><html lang="es"><style>${style}</style><body>${body}</body></html>`)
+    return await action(page)
+  } finally {
+    await browser.close()
+  }
+}
+
+const pdfOf = (body: string) => withPage(body, (page) => page.pdf({ preferCSSPageSize: true, printBackground: true }))
+
+/** Factura F-2026/001, con texto. */
+export const invoicePdf = () => pdfOf(invoiceHtml())
+
+/** Albarán ALB-0457, con texto. */
+export const deliveryNotePdf = () => pdfOf(deliveryNoteHtml())
+
+/** La misma factura, escaneada: una página que es solo una imagen. */
+export async function scannedInvoicePdf(): Promise<Buffer> {
+  const image = await withPage(invoiceHtml(), (page) => page.screenshot({ type: 'png' }))
+  return withPage('', async (page) => {
+    await page.setContent(`<!doctype html><html lang="es"><style>@page { size: A4; margin: 0 } body { margin: 0 }
+      img { display: block; width: 210mm; height: 296mm }</style>
+      <img alt="" src="data:image/png;base64,${image.toString('base64')}"></html>`)
+    return page.pdf({ preferCSSPageSize: true, printBackground: true })
+  })
+}
+
+/** Una página en blanco, sin texto. El comentario final lo hace distinto en cada llamada. */
+export async function blankPdf(): Promise<Buffer> {
+  const pdf = await withPage('', async (page) => {
+    await page.setContent('<!doctype html><html lang="es"><body></body></html>')
+    return page.pdf({ format: 'A4' })
+  })
+  return Buffer.concat([pdf, Buffer.from(`\n% ${uniqueReference()}\n`)])
+}

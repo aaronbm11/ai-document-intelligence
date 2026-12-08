@@ -1,0 +1,10 @@
+{
+  "detail" : "El servicio no está configurado: falta la clave del proveedor de LLM.",
+  "instance" : "/api/documents",
+  "status" : 503,
+  "title" : "Proveedor de LLM no configurado",
+  "type" : "urn:docintel:problem:llm-not-configured",
+  "stage" : "CLASSIFICATION",
+  "reason" : "NOT_CONFIGURED",
+  "retryable" : false
+}

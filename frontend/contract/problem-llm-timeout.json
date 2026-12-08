@@ -1,0 +1,10 @@
+{
+  "detail" : "El proveedor de LLM no respondió a tiempo. Inténtalo más tarde.",
+  "instance" : "/api/documents",
+  "status" : 504,
+  "title" : "Tiempo agotado con el proveedor de LLM",
+  "type" : "urn:docintel:problem:llm-timeout",
+  "stage" : "EXTRACTION",
+  "reason" : "TIMEOUT",
+  "retryable" : true
+}

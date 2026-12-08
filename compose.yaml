@@ -1,4 +1,4 @@
-# Demo local de AI Document Intelligence: PostgreSQL + backend.
+# Demo local de AI Document Intelligence: PostgreSQL + backend + web.
 # Uso: cp .env.example .env, rellena los valores y ejecuta docker compose up --build.
 # Las variables se interpolan desde .env (o desde el shell, que tiene prioridad). No se usa env_file: así una variable
 # del shell puede sustituir a la de .env, y la prueba de humo fuerza la clave vacía.
@@ -33,6 +33,14 @@ services:
       SPRING_DATASOURCE_PASSWORD: "${POSTGRES_PASSWORD:?falta POSTGRES_PASSWORD}"
       # Vacía si no está definida: la aplicación arranca y el procesado con LLM responde 503.
       ANTHROPIC_API_KEY: "${ANTHROPIC_API_KEY:-}"
+
+  # La web y, en el mismo origen, el proxy de /api. No recibe la clave ni la contraseña.
+  web:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:3000:8080"
+    depends_on:
+      - backend
 
 volumes:
   pgdata:

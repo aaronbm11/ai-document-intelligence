@@ -1,6 +1,9 @@
-# Solo para scripts/smoke-compose.sh: otro puerto, para no chocar con la demo del usuario (127.0.0.1, puerto 8080).
+# Solo para scripts/smoke-compose.sh: otros puertos, para no chocar con la demo del usuario (127.0.0.1, puertos 8080 y 3000).
 # !override sustituye la lista de compose.yaml; sin ella, Compose publicaría los dos puertos.
 services:
   backend:
     ports: !override
       - "127.0.0.1:18080:8080"
+  web:
+    ports: !override
+      - "127.0.0.1:18081:8080"

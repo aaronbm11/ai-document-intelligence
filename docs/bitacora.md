@@ -835,6 +835,11 @@ bloques. El usuario pidió hacer el front de una tirada, así que no aprueba est
 - **Aspecto «la mesa de revisión»:** papel, tinta, tique y rotulador. El amarillo solo marca evidencia del documento.
 - **Pantalla de carga:** las páginas reales del PDF y un tique que imprime una línea con cada evento recibido.
 
+**Implementación, bloques 1 y 2** (base, lista, despliegue y entorno con navegador), según el informe del `implementer`: 992
+tests en el backend, 137 en el front y 6 con navegador.
+- **Un fallo que solo apareció con el navegador real:** zod compila sus esquemas con `new Function`, y la política de
+  seguridad de la página lo bloquea. Se resuelve con `jitless: true`.
+
 ## Pendiente de documentar
 
 - [x] Explicación de la interfaz `DocumentExtractor` y del patrón de adaptadores.

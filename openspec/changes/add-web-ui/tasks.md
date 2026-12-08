@@ -21,24 +21,24 @@
 
 Al terminar, `npm run dev` muestra la lista real en los dos idiomas y temas.
 
-- [ ] 1.1 `ApiContractFilesTest` en `backend/src/test/java/com/docintel/document/api`, y los ficheros de `frontend/contract/`
+- [x] 1.1 `ApiContractFilesTest` en `backend/src/test/java/com/docintel/document/api`, y los ficheros de `frontend/contract/`
   (decisión 4):
   - Usa `PipelineFakes` y la API de prueba. `-Dcontract.update=true` los escribe; sin ella, solo compara.
   - Escenarios: `web-app` / «Contrato con la API» / «Ficheros al día con el backend».
-- [ ] 1.2 Proyecto `frontend/` con Vite, React, TypeScript estricto, Tailwind, oxlint y Vitest, y `npm run check`:
+- [x] 1.2 Proyecto `frontend/` con Vite, React, TypeScript estricto, Tailwind, oxlint y Vitest, y `npm run check`:
   - Proxy de `/api` en desarrollo. Fuentes, tokens de color y medidas de la decisión 11, en claro y oscuro.
   - `pdfjs-dist` y la copia de sus recursos a `public/pdfjs/` antes de `dev` y de `build` (decisión 8).
   - Componentes de shadcn/ui con el estilo `base-nova` (decisiones 1 y 2), ajustados a los tokens.
   - `.gitignore`: `test-results/`, `playwright-report/`, `frontend/e2e/capturas/` y `frontend/public/pdfjs/`.
   - Escenarios: `web-app` / «Servidor de desarrollo» (todos).
-- [ ] 1.3 `src/api`: esquemas zod, tipos, catálogo de campos y cliente HTTP con `Accept-Language` y errores, y la configuración de
+- [x] 1.3 `src/api`: esquemas zod, tipos, catálogo de campos y cliente HTTP con `Accept-Language` y errores, y la configuración de
   React Query (decisión 7). `fetch` simulado para los tests.
   - Escenarios: `web-app` / «Contrato con la API» / «Esquemas que aceptan las respuestas reales» (los JSON, y los datos de los
     flujos leídos por líneas) y «Catálogo igual en los dos lados».
-- [ ] 1.4 `src/i18n` y `src/lib`: tablas de textos, `t`, plurales, números, fechas y mensajes de los hallazgos (decisión 6).
+- [x] 1.4 `src/i18n` y `src/lib`: tablas de textos, `t`, plurales, números, fechas y mensajes de los hallazgos (decisión 6).
   - Escenarios: `web-app` / «Tablas de textos de la interfaz», «Formato de números e importes» y «Formato de fechas» (todos).
-- [ ] 1.5 Cabecera, rutas, tema, idioma y `boot.js`. Hasta el bloque 4, `/` redirige a `/documents` y «Subir» no aparece.
-- [ ] 1.6 Lista de documentos (decisión 13), con tabla y fichas. Hasta el bloque 3, el nombre no es un enlace.
+- [x] 1.5 Cabecera, rutas, tema, idioma y `boot.js`. Hasta el bloque 4, `/` redirige a `/documents` y «Subir» no aparece.
+- [x] 1.6 Lista de documentos (decisión 13), con tabla y fichas. Hasta el bloque 3, el nombre no es un enlace.
   - Escenarios:
     - `web-document-list` / «Datos de cada documento», «Filtro por estado de revisión», «Paginación» y «Lista vacía y carga»
       (todos);
@@ -50,11 +50,11 @@ Al terminar, `npm run dev` muestra la lista real en los dos idiomas y temas.
 
 Al terminar, `docker compose up --build` sirve la web en `http://127.0.0.1:3000`.
 
-- [ ] 2.1 `frontend/Dockerfile`, `.dockerignore`, `nginx.conf` con las cabeceras y el rechazo de peticiones ajenas (decisión 9), y el servicio `web` en `compose.yaml`.
+- [x] 2.1 `frontend/Dockerfile`, `.dockerignore`, `nginx.conf` con las cabeceras y el rechazo de peticiones ajenas (decisión 9), y el servicio `web` en `compose.yaml`.
   Tests nuevos en `LocalDeploymentFilesTest`.
   - Escenarios: `local-deployment` / «Imagen de la web», «Servicio web en la demo» (todos) y «Proxy de la API en el mismo origen» /
     «Configuración del proxy».
-- [ ] 2.2 Prueba de humo con la web. `compose.smoke.yaml` publica los dos puertos, y el test existente «Ficheros de la prueba de
+- [x] 2.2 Prueba de humo con la web. `compose.smoke.yaml` publica los dos puertos, y el test existente «Ficheros de la prueba de
   humo» se adapta:
   - Arranca primero `postgres` y `backend`, y añade `web` después de rechazar `blanco.pdf`.
   - Comprueba que los puertos 18080 y 18081 están libres.
@@ -65,7 +65,7 @@ Al terminar, `docker compose up --build` sirve la web en `http://127.0.0.1:3000`
       «Actualizar una demo sin web» (todos);
     - «Proxy de la API en el mismo origen» / «Errores del backend a través de la web», «Flujo de eventos a través de la web» y
       «Backend recreado con la web en marcha».
-- [ ] 2.3 Entorno de extremo a extremo (decisión 10): `scripts/e2e.sh`, `frontend/e2e/compose.e2e.yaml`, el LLM falso, la creación de
+- [x] 2.3 Entorno de extremo a extremo (decisión 10): `scripts/e2e.sh`, `frontend/e2e/compose.e2e.yaml`, el LLM falso, la creación de
   los PDF con Chromium y la configuración de Playwright.
   - El LLM falso rechaza con 401 cualquier clave que no sea la suya y con 400 un documento que no conoce.
   - `web` está en las dos redes y lo demás solo en la interna. Playwright abre `http://127.0.0.1:28081`, un host que nginx admite.
