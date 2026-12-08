@@ -1,0 +1,275 @@
+/*
+ * Secuencia del procesado (add-web-ui, decisión 12): la hoja y el tique. Los bucles solo animan transform y opacity. Con
+ * movimiento reducido, la regla general de index.css quita todas las animaciones, y aquí se ocultan los efectos que sin
+ * moverse no dicen nada.
+ */
+
+/* ---- La hoja: siempre papel blanco, así que los colores son los del tema claro. ---- */
+.hoja {
+  position: relative;
+  overflow: hidden;
+  color-scheme: only light;
+  background: #fff;
+  transition: opacity 200ms;
+
+  &[data-phase='failed'] {
+    opacity: 0.6;
+  }
+}
+
+.hoja-entra {
+  animation: hoja-entra 320ms cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+
+@keyframes hoja-entra {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+/* Cada efecto se funde al empezar y al acabar su paso. Parado, se queda donde estaba mientras desaparece. */
+.hoja-efecto {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms;
+
+  &[data-active='true'] {
+    opacity: 1;
+  }
+
+  &[data-active='false'],
+  &[data-active='false'] * {
+    animation: none;
+  }
+}
+
+/* PDF_READING: una línea de luz baja y deja atrás lo leído. */
+.hoja-luz::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-bottom: 2px solid var(--primary);
+  background: color-mix(in srgb, var(--primary), transparent 93%);
+  animation: hoja-luz 1.8s linear infinite;
+}
+
+@keyframes hoja-luz {
+  from {
+    transform: translateY(-100%);
+  }
+  85% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 0;
+  }
+}
+
+/* OCR: una trama de puntos salta de banda en banda. */
+.hoja-trama::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 25%;
+  border-block: 1px solid var(--primary);
+  background: radial-gradient(circle, var(--primary) 1.1px, transparent 1.5px) 0 0 / 7px 7px;
+  opacity: 0.55;
+  animation: hoja-trama 2.4s steps(7, jump-none) infinite;
+}
+
+@keyframes hoja-trama {
+  to {
+    transform: translateY(300%);
+  }
+}
+
+/* CLASSIFICATION: dos esquinas de encuadre respiran. */
+.hoja-encuadre span {
+  position: absolute;
+  width: 18%;
+  aspect-ratio: 1;
+  border: 0 solid var(--primary);
+  animation: hoja-encuadre 1.6s ease-in-out infinite;
+
+  &:first-child {
+    top: 14px;
+    left: 14px;
+    border-width: 3px 0 0 3px;
+  }
+
+  &:last-child {
+    right: 14px;
+    bottom: 14px;
+    border-width: 0 3px 3px 0;
+    animation-name: hoja-encuadre-contrario;
+  }
+}
+
+@keyframes hoja-encuadre {
+  50% {
+    transform: translate(4px, 4px);
+  }
+}
+
+@keyframes hoja-encuadre-contrario {
+  50% {
+    transform: translate(-4px, -4px);
+  }
+}
+
+/* EXTRACTION: una franja de rotulador cruza la hoja. No se para en ningún texto. */
+.hoja-rotulador {
+  mix-blend-mode: multiply;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 22%;
+    background: var(--marker);
+    opacity: 0.35;
+    animation: hoja-rotulador 2.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) 220ms infinite backwards;
+  }
+}
+
+@keyframes hoja-rotulador {
+  from {
+    transform: translateX(-130%) skewX(-6deg);
+  }
+  to {
+    transform: translateX(485%) skewX(-6deg);
+  }
+}
+
+/* El sello con el tipo que ha decidido la IA cae una vez y se queda, en el borde para no tapar el texto. */
+.hoja-sello {
+  position: absolute;
+  top: -1rem;
+  right: 1.25rem;
+  color-scheme: only light;
+  rotate: -4deg;
+  padding: 0.3em 0.6em 0.25em;
+  border: 3px solid var(--primary);
+  border-radius: 2px;
+  background: #fff;
+  color: var(--primary);
+  font-size: var(--text-lg);
+  font-stretch: 112%;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  animation: hoja-sello 220ms cubic-bezier(0.5, 0, 0.9, 0.6) backwards;
+}
+
+@keyframes hoja-sello {
+  from {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+}
+
+/* document: cada cita real se subraya de un trazo. */
+.hoja-trazo {
+  transform-origin: left;
+  animation: hoja-trazo 180ms ease-out backwards;
+}
+
+@keyframes hoja-trazo {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* ---- El tique ---- */
+.tique-ranura {
+  position: relative;
+  z-index: 1;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--foreground);
+}
+
+/* Recorta el papel por la ranura, de donde sale. */
+.tique-salida {
+  overflow: hidden;
+  margin: -5px 10px 0;
+  padding-bottom: 8px;
+}
+
+.tique {
+  position: relative;
+  padding-top: 5px;
+  transition: transform 240ms cubic-bezier(0.5, 0, 0.7, 1);
+  animation: tique-sale 320ms cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+
+  /* Cortado: cae 6 px y se ve el borde. */
+  &[data-cut='true'] {
+    transform: translateY(11px);
+  }
+}
+
+@keyframes tique-sale {
+  from {
+    transform: translateY(-100%);
+  }
+}
+
+.tique-papel {
+  border-inline: 1px solid var(--border);
+  background: var(--card);
+}
+
+.tique-borde {
+  display: block;
+  width: 100%;
+  height: 7px;
+  overflow: visible;
+  fill: var(--card);
+  stroke: var(--border);
+}
+
+/* Una línea se imprime de arriba abajo y empuja el papel. */
+.tique-linea {
+  display: grid;
+  grid-template-rows: 1fr;
+  animation: tique-linea 180ms ease-out backwards;
+
+  & > * {
+    min-height: 0;
+    overflow: hidden;
+  }
+}
+
+@keyframes tique-linea {
+  from {
+    grid-template-rows: 0fr;
+  }
+}
+
+.tique-cursor {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.05em;
+  background: var(--primary);
+  animation: tique-cursor 1.1s steps(1) infinite;
+}
+
+@keyframes tique-cursor {
+  55% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hoja-luz,
+  .hoja-trama,
+  .hoja-rotulador {
+    display: none;
+  }
+}

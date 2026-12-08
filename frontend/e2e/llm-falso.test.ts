@@ -3,7 +3,7 @@ import { once } from 'node:events'
 import { readFileSync } from 'node:fs'
 import type { AddressInfo } from 'node:net'
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { API_KEY, createFakeLlm } from './llm-falso'
+import { API_KEY, createFakeLlm, HTML_ISSUER, HTML_ISSUER_MARK, WRONG_PAGE_MARK } from './llm-falso'
 
 const fixtures = `${import.meta.dirname}/../../backend/src/test/resources/fixtures/raw`
 const server = createFakeLlm({ fixtures, delayMillis: 0 })
@@ -45,6 +45,17 @@ test('clasifica y extrae según el número del documento', async () => {
 
   expect(JSON.parse(classification.body.content?.[0]?.text ?? '')).toMatchObject({ candidates: ['DELIVERY_NOTE'] })
   expect(extraction.body.content?.[0]?.text).toBe(readFileSync(`${fixtures}/invoice-f-2026-001.json`, 'utf8'))
+})
+
+test('las facturas marcadas cambian un campo', async () => {
+  const wrongPage = await ask(`FACTURA Nº F-2026/001 ${WRONG_PAGE_MARK}`, ['number'])
+  const html = await ask(`FACTURA Nº F-2026/001 ${HTML_ISSUER_MARK}`, ['number'])
+
+  expect(JSON.parse(wrongPage.body.content?.[0]?.text ?? '')).toMatchObject({ number: { page: 9 }, total: { page: 1 } })
+  expect(JSON.parse(html.body.content?.[0]?.text ?? '')).toMatchObject({
+    number: { page: 1 },
+    issuer: { name: { value: HTML_ISSUER }, taxId: { value: 'B-12345674' } },
+  })
 })
 
 test('rechaza otra clave y un documento que no conoce', async () => {

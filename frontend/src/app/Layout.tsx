@@ -1,5 +1,7 @@
+import { cn } from 'cn'
 import { useEffect, useRef } from 'react'
-import { Outlet, useLocation, useNavigationType } from 'react-router'
+import { Outlet, useLocation, useMatch, useNavigationType } from 'react-router'
+import { UploadAnnouncer } from '@/features/upload/UploadAnnouncer'
 import { useI18n } from '@/i18n'
 import { Header } from './Header'
 
@@ -7,17 +9,27 @@ export function Layout() {
   const { t } = useI18n()
   const main = useRef<HTMLElement>(null)
   useNavigationEffects(main)
+  // El detalle es una mesa de trabajo: usa todo el ancho y, en escritorio, justo el alto de la ventana.
+  const workspace = useMatch('/documents/:id') !== null
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className={cn('flex min-h-dvh flex-col', workspace && 'lg:h-dvh')}>
       <a
         href="#contenido"
         className="sr-only z-50 rounded-md bg-primary px-4 py-3 text-primary-foreground focus:not-sr-only focus:absolute focus:top-2 focus:left-2"
       >
         {t('app.skip')}
       </a>
-      <Header />
-      <main id="contenido" ref={main} className="mx-auto w-full max-w-6xl grow px-4 py-8 sm:px-6 sm:py-10">
+      <UploadAnnouncer />
+      <Header wide={workspace} />
+      <main
+        id="contenido"
+        ref={main}
+        className={cn(
+          'mx-auto flex w-full grow flex-col px-4 sm:px-6',
+          workspace ? 'max-w-[110rem] py-3 lg:min-h-0 lg:pb-5' : 'max-w-6xl py-8 sm:py-10',
+        )}
+      >
         <Outlet />
       </main>
     </div>

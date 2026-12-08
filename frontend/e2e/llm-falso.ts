@@ -18,9 +18,30 @@ interface KnownDocument {
   number: string
   type: 'INVOICE' | 'DELIVERY_NOTE'
   fixture: string
+  /** Campos que cambian respecto a la salida grabada, por su ruta. */
+  changes?: Record<string, { value: string; page: number; quote: string }>
 }
 
+/** Emisor con HTML, para probar que la web lo enseña como texto. */
+export const HTML_ISSUER = '<img src=x onerror="window.__xss=1">'
+/** Marcas que llevan en el pie las facturas con una salida distinta. */
+export const WRONG_PAGE_MARK = 'PRUEBA-PAGINA-9'
+export const HTML_ISSUER_MARK = 'PRUEBA-EMISOR-HTML'
+
 const documents: KnownDocument[] = [
+  // Las variantes van primero, porque también llevan el número de la factura.
+  {
+    number: WRONG_PAGE_MARK,
+    type: 'INVOICE',
+    fixture: 'invoice-f-2026-001.json',
+    changes: { number: { value: 'F-2026/001', page: 9, quote: 'FACTURA Nº F-2026/001' } },
+  },
+  {
+    number: HTML_ISSUER_MARK,
+    type: 'INVOICE',
+    fixture: 'invoice-f-2026-001.json',
+    changes: { 'issuer.name': { value: HTML_ISSUER, page: 1, quote: HTML_ISSUER } },
+  },
   // Antes que la factura, porque el albarán también cita su número.
   { number: 'ALB-0457', type: 'DELIVERY_NOTE', fixture: 'delivery-note-alb-0457.json' },
   { number: 'F-2026/001', type: 'INVOICE', fixture: 'invoice-f-2026-001.json' },
@@ -64,7 +85,7 @@ export function createFakeLlm({ fixtures, delayMillis }: { fixtures: string; del
     const classifying = 'candidates' in output_config.format.schema.properties
     const output = classifying
       ? JSON.stringify({ candidates: [document.type], reason: `Contiene el número ${document.number}` })
-      : readFileSync(`${fixtures}/${document.fixture}`, 'utf8')
+      : withChanges(readFileSync(`${fixtures}/${document.fixture}`, 'utf8'), document.changes)
     send(response, 200, {
       id: 'msg_falso',
       type: 'message',
@@ -76,6 +97,22 @@ export function createFakeLlm({ fixtures, delayMillis }: { fixtures: string; del
       usage: classifying ? { input_tokens: 1000, output_tokens: 50 } : { input_tokens: 1200, output_tokens: 350 },
     })
   }
+}
+
+function withChanges(output: string, changes: KnownDocument['changes']): string {
+  if (!changes) {
+    return output
+  }
+  const fields = JSON.parse(output) as Record<string, unknown>
+  for (const [path, field] of Object.entries(changes)) {
+    const [name = '', child] = path.split('.')
+    if (child) {
+      Object.assign(fields[name] as object, { [child]: field })
+    } else {
+      fields[name] = field
+    }
+  }
+  return JSON.stringify(fields)
 }
 
 function squash(text: string): string {

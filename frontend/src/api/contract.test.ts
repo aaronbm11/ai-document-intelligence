@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest'
 import type { z } from 'zod'
 import { contractFiles, contractJson, contractText } from '@/test/contract'
 import { enums, type FieldControl, fields, MAX_FILE_SIZE_BYTES, MAX_PDF_PAGES } from './catalog'
+import { createEventParser } from './eventStream'
 import { documentListSchema, documentSchema, problemSchema, savedDocumentSchema, stepSchema } from './schemas'
 
 function schemaOf(file: string): z.ZodType {
@@ -15,18 +16,6 @@ const eventSchemas: Record<string, z.ZodType> = {
   step: stepSchema,
   document: savedDocumentSchema,
   error: problemSchema,
-}
-
-/** Eventos de un flujo completo: una línea `event:`, una línea `data:` y una en blanco. */
-function readEvents(text: string) {
-  return text
-    .trimEnd()
-    .split('\n\n')
-    .map((event) => {
-      const match = /^event: (\w+)\ndata: (.+)$/.exec(event)
-      expect(match, event).not.toBeNull()
-      return { name: match?.[1] ?? '', data: JSON.parse(match?.[2] ?? '') as unknown }
-    })
 }
 
 // Spec: web-app / Requirement: Contrato con la API / Scenario: Esquemas que aceptan las respuestas reales
@@ -46,10 +35,13 @@ describe('esquemas que aceptan las respuestas reales', () => {
   })
 
   test.each(streams)('%s', (file) => {
-    for (const { name, data } of readEvents(contractText(file))) {
+    const events = createEventParser()(contractText(file))
+    expect(events.length).toBeGreaterThan(0)
+    for (const { name, data } of events) {
+      const original = JSON.parse(data) as unknown
       const schema = eventSchemas[name]
       expect(schema, name).toBeDefined()
-      expect(schema?.parse(data)).toStrictEqual(data)
+      expect(schema?.parse(original)).toStrictEqual(original)
     }
   })
 })

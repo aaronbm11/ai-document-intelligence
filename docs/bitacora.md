@@ -840,6 +840,13 @@ tests en el backend, 137 en el front y 6 con navegador.
 - **Un fallo que solo apareció con el navegador real:** zod compila sus esquemas con `new Function`, y la política de
   seguridad de la página lo bloquea. Se resuelve con `jitless: true`.
 
+**Implementación, bloques 3 y 4** (detalle con visor, y subida con procesado en directo), según el informe del
+`implementer`: 366 tests en el front y 20 con navegador.
+- **Esperas largas:** la pantalla de carga se probó con un LLM falso a 13 s por llamada. La línea en curso imprime un punto por
+  segundo, para que no parezca colgada.
+- **Un hueco que costaba dinero:** si el servidor fallaba al instante, la segunda pulsación de un doble clic en «Reintentar»
+  enviaba otra petición. Está corregido y tiene su test.
+
 ## Pendiente de documentar
 
 - [x] Explicación de la interfaz `DocumentExtractor` y del patrón de adaptadores.

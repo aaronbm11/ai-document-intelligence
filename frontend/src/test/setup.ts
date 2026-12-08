@@ -6,6 +6,14 @@ import { afterEach, beforeEach, vi } from 'vitest'
 if (typeof window !== 'undefined') {
   beforeEach(() => {
     vi.stubGlobal('scrollTo', vi.fn())
+    // jsdom tampoco mide: todo tiene anchura 0.
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    )
     setWideScreen(true)
     setBrowserLanguages(['es-ES', 'es'])
   })

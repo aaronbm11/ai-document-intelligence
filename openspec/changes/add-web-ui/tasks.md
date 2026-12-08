@@ -78,9 +78,9 @@ Al terminar, `docker compose up --build` sirve la web en `http://127.0.0.1:3000`
 
 Al terminar, cada documento se abre con su PDF, su evidencia, sus incidencias, su historial y sus datos del LLM.
 
-- [ ] 3.1 `src/pdf`: dibujo de una página, capa de texto y búsqueda de la cita (decisión 8).
+- [x] 3.1 `src/pdf`: dibujo de una página, capa de texto y búsqueda de la cita (decisión 8).
   - Escenarios: `web-review` / «Ir a la evidencia» / «Cita repartida en varios trozos».
-- [ ] 3.2 Detalle en dos columnas o en pestañas, campos por grupos, estados de la evidencia e incidencias (decisiones 11 y 13). El
+- [x] 3.2 Detalle en dos columnas o en pestañas, campos por grupos, estados de la evidencia e incidencias (decisiones 11 y 13). El
   nombre de la lista pasa a ser un enlace.
   - Escenarios:
     - `web-review` / «Todos los campos del documento», «Estado de la evidencia», «Valor sin página o sin cita» e «Incidencias»
@@ -88,9 +88,9 @@ Al terminar, cada documento se abre con su PDF, su evidencia, sus incidencias, s
     - `web-document-list` / «Abrir un documento» (todos);
     - `web-app` / «Errores de la API» / «Problem Details», «Respuesta fuera del contrato» y «Claves que aún no conoce»;
     - `web-app` / «Idioma de la interfaz» / «Cambiar de idioma en un documento».
-- [ ] 3.3 Reproducción del historial, valor original frente a corregido, historial y datos del LLM (decisión 7).
+- [x] 3.3 Reproducción del historial, valor original frente a corregido, historial y datos del LLM (decisión 7).
   - Escenarios: `web-review` / «Valor original y valor corregido», «Historial de la revisión» y «Datos del LLM» (todos).
-- [ ] 3.4 Visor en la web real.
+- [x] 3.4 Visor en la web real.
   - Escenarios:
     - `web-review` / «PDF junto a los datos» y «Cita que no se puede señalar» (todos);
     - `web-review` / «Ir a la evidencia» / «Cita señalada sobre el PDF» e «Ida y vuelta en el teléfono»;
@@ -100,19 +100,19 @@ Al terminar, cada documento se abre con su PDF, su evidencia, sus incidencias, s
 
 Al terminar, se puede subir un PDF desde el navegador y ver el procesado.
 
-- [ ] 4.1 Lector SSE (decisión 5), sin React. El test de 1.3 que leía los flujos por líneas pasa a usarlo.
+- [x] 4.1 Lector SSE (decisión 5), sin React. El test de 1.3 que leía los flujos por líneas pasa a usarlo.
   - Escenarios: `web-upload` / «Lectura del flujo de eventos» (todos).
-- [ ] 4.2 Pantalla de subida en `/`, con «Subir» en la cabecera, y la subida en un contexto por encima de las rutas.
+- [x] 4.2 Pantalla de subida en `/`, con «Subir» en la cabecera, y la subida en un contexto por encima de las rutas.
   - El `fetch` sale del clic, con una guarda síncrona (decisión 5).
   - Escenarios: `web-upload` / «Elegir un PDF», «Comprobación previa del fichero» y «Aviso de coste» (todos).
-- [ ] 4.3 Tique con los pasos, los tiempos, el resultado y los errores, y el indicador de la cabecera.
+- [x] 4.3 Tique con los pasos, los tiempos, el resultado y los errores, y el indicador de la cabecera.
   - Escenarios de `web-upload`:
     - «Pasos reales en el tique» / «Factura paso a paso» y «OCR y modelo desconocido»;
     - «Un clic, una sola petición», «Tiempo transcurrido», «Resultado del procesado», «Errores del procesado», «Evento final fuera
       del contrato», «Conexión cortada», «Una subida cada vez» y
       «Anuncios del procesado» (todos);
     - «Salir durante el procesado» / «Ir a la lista y volver».
-- [ ] 4.4 La hoja y la secuencia animada de la decisión 12, con su versión de movimiento reducido. Tests en la web real.
+- [x] 4.4 La hoja y la secuencia animada de la decisión 12, con su versión de movimiento reducido. Tests en la web real.
   - Escenarios:
     - `web-upload` / «Pasos reales en el tique» / «Eventos en directo a través del servidor web»;
     - `web-upload` / «Salir durante el procesado» / «Recargar a mitad»;

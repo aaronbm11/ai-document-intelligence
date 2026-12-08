@@ -153,6 +153,12 @@ export const documentSchema = z.object({
   }),
 })
 
+export type ReviewDocument = z.infer<typeof documentSchema>
+export type Extraction = z.infer<typeof extraction>
+export type ExtractionType = Extraction['type']
+export type Finding = z.infer<typeof validation>['findings'][number]
+export type ReviewAction = z.infer<typeof reviewAction>
+
 /** `GET /api/documents`. */
 export const documentListSchema = z.object({
   items: z.array(
@@ -205,9 +211,12 @@ export const stepSchema = z.discriminatedUnion('step', [
   z.object({ step: z.literal('VALIDATION') }),
 ])
 
+export type Step = z.infer<typeof stepSchema>
+
 /** Datos del evento `document` de una subida. */
 export const savedDocumentSchema = z.object({
   created: z.boolean(),
   location: z.string().nullable(),
   document: documentSchema,
 })
+export type SavedDocument = z.infer<typeof savedDocumentSchema>

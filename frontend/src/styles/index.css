@@ -176,3 +176,75 @@
     transition: none !important;
   }
 }
+
+/*
+ * Capa de texto de pdf.js, con lo necesario de su pdf_viewer.css. El texto es transparente y cae sobre el dibujado. Las
+ * medidas salen de variables que pone pdf.js y de --total-scale-factor, que pone PdfPage.
+ */
+.pdf-text,
+.pdf-text-content {
+  position: absolute;
+  inset: 0;
+}
+
+.pdf-text-content {
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+  /* pdf.js redondea hacia abajo el tamaño de la capa a este múltiplo. */
+  --scale-round-x: 0.01px;
+  --scale-round-y: 0.01px;
+  overflow: clip;
+  color-scheme: only light;
+  text-align: initial;
+  line-height: 1;
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+
+  &[data-main-rotation='90'] {
+    transform: rotate(90deg) translateY(-100%);
+  }
+  &[data-main-rotation='180'] {
+    transform: rotate(180deg) translate(-100%, -100%);
+  }
+  &[data-main-rotation='270'] {
+    transform: rotate(270deg) translateX(-100%);
+  }
+
+  & :is(span, br) {
+    position: absolute;
+    color: transparent;
+    white-space: pre;
+    cursor: text;
+    transform-origin: 0% 0%;
+  }
+
+  & > :not(.markedContent),
+  & .markedContent span:not(.markedContent) {
+    --font-height: 0;
+    --scale-x: 1;
+    --rotate: 0deg;
+    font-size: calc(var(--text-scale-factor) * var(--font-height));
+    transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+  }
+
+  & .markedContent {
+    display: contents;
+  }
+
+  & ::selection {
+    background: rgb(11 90 87 / 0.3);
+    color: transparent;
+  }
+}
+
+/* Trazo de rotulador sobre una cita: sobresale un poco del texto, como a mano. */
+.pdf-stroke {
+  margin: -1px -2px;
+  padding: 1px 2px;
+  box-sizing: content-box;
+  border-radius: 2px;
+}

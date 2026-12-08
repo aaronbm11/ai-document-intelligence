@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { createBrowserRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { createQueryClient } from '@/api/queryClient'
+import { UploadProvider } from '@/features/upload/UploadContext'
 import { I18nProvider } from '@/i18n'
 import { routes } from './routes'
 
@@ -12,7 +13,9 @@ export function App({ router }: { router: ReturnType<typeof createBrowserRouter>
   return (
     <I18nProvider>
       <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
+        <UploadProvider>
+          <RouterProvider router={router} />
+        </UploadProvider>
       </QueryClientProvider>
     </I18nProvider>
   )

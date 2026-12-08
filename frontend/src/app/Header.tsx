@@ -10,21 +10,30 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { UploadIndicator } from '@/features/upload/UploadIndicator'
 import { useI18n } from '@/i18n'
 import { applyTheme, initialTheme, type Theme, themes } from './preferences'
 
-export function Header() {
+/** `wide` la alinea con las pantallas que usan todo el ancho. */
+export function Header({ wide }: { wide: boolean }) {
   const { t } = useI18n()
   return (
     <header className="border-b bg-card">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-2 px-4 sm:flex-nowrap sm:gap-x-8 sm:px-6">
+      <div
+        className={cn(
+          'mx-auto flex flex-wrap items-center gap-x-2 px-4 sm:flex-nowrap sm:gap-x-8 sm:px-6',
+          wide ? 'max-w-[110rem]' : 'max-w-6xl',
+        )}
+      >
         <span className="type-title flex h-14 items-center sm:text-lg">{t('app.name')}</span>
-        <div className="-mr-3 ml-auto flex items-center sm:order-last sm:gap-2">
+        <div className="ml-auto flex items-center sm:order-last sm:gap-2">
           <LanguageSwitch />
           <ThemeMenu />
         </div>
-        <nav aria-label={t('nav.label')} className="-mx-3 flex w-full sm:w-auto">
+        <nav aria-label={t('nav.label')} className="-mx-3 flex w-full min-w-0 sm:w-auto sm:grow">
+          <HeaderLink to="/">{t('nav.upload')}</HeaderLink>
           <HeaderLink to="/documents">{t('nav.documents')}</HeaderLink>
+          <UploadIndicator />
         </nav>
       </div>
     </header>

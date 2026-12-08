@@ -38,14 +38,47 @@ export async function getJson<T extends z.ZodType>(
     throw new ApiError({ kind: 'unreachable' })
   }
   if (!response.ok) {
-    const problem = problemSchema.safeParse(body)
-    throw new ApiError(problem.success ? { kind: 'problem', problem: problem.data } : { kind: 'unreachable' })
+    throw new ApiError(failureOf(body))
   }
   const result = schema.safeParse(body)
   if (!result.success) {
     throw new ApiError({ kind: 'unexpected' })
   }
   return result.data
+}
+
+/** Motivo de una respuesta de error, según su cuerpo. */
+function failureOf(body: unknown): ApiFailure {
+  const problem = problemSchema.safeParse(body)
+  return problem.success ? { kind: 'problem', problem: problem.data } : { kind: 'unreachable' }
+}
+
+/**
+ * Envía un PDF y devuelve el flujo con los eventos de su procesado. Cada llamada puede costar dinero: no se cancela ni se
+ * repite sola. Lanza `ApiError` si no se llega a procesar.
+ */
+export async function uploadPdf(file: File, language: Language): Promise<ReadableStream<Uint8Array>> {
+  const form = new FormData()
+  form.append('file', file)
+  let response: Response
+  let text = ''
+  try {
+    response = await fetch('/api/documents', {
+      method: 'POST',
+      headers: { Accept: 'text/event-stream', 'Accept-Language': language },
+      body: form,
+    })
+    if (!response.ok) {
+      text = await response.text()
+    }
+  } catch {
+    throw new ApiError({ kind: 'unreachable' })
+  }
+  if (!response.ok) {
+    throw new ApiError(failureOf(parseJson(text)))
+  }
+  // Sin cuerpo no hay evento final, como en una conexión cortada.
+  return response.body ?? new ReadableStream({ start: (controller) => controller.close() })
 }
 
 /** El JSON, o `undefined` si no lo es: ningún esquema lo acepta. */

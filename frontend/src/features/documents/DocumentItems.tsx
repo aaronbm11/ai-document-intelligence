@@ -1,19 +1,17 @@
 import { cn } from 'cn'
 import type { ReactNode } from 'react'
+import { Link, useLocation } from 'react-router'
 import type { DocumentListItem } from '@/api/schemas'
 import { ReviewStatusLabel, StatusLabel } from '@/components/StatusLabel'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useI18n } from '@/i18n'
 import { formatInstant, formatInstantParts } from '@/lib/dates'
-import { useMediaQuery } from '@/lib/useMediaQuery'
-
-/** Por debajo, las seis columnas no caben sin cortar textos. */
-const WIDE = '(min-width: 64rem)'
+import { useMediaQuery, WIDE_SCREEN } from '@/lib/useMediaQuery'
 
 /** Los documentos de una página: una tabla o, en pantallas estrechas, una ficha por documento. */
 export function DocumentItems({ items }: { items: DocumentListItem[] }) {
-  return useMediaQuery(WIDE) ? <DocumentTable items={items} /> : <DocumentCards items={items} />
+  return useMediaQuery(WIDE_SCREEN) ? <DocumentTable items={items} /> : <DocumentCards items={items} />
 }
 
 function DocumentTable({ items }: { items: DocumentListItem[] }) {
@@ -102,15 +100,27 @@ function DocumentCards({ items }: { items: DocumentListItem[] }) {
   )
 }
 
-/** El nombre viene de fuera: va como texto y en `bdi`, para que no altere lo de alrededor. */
+/**
+ * Nombre del fichero y enlace al detalle, que recuerda de qué filtro y página se viene. El nombre viene de fuera: va como
+ * texto y en `bdi`, para que no altere lo de alrededor.
+ */
 function FileName({ item, className }: { item: DocumentListItem; className?: string }) {
   const { t } = useI18n()
-  return item.fileName ? (
-    <bdi className={cn('font-[600] wrap-anywhere', className ?? 'block')} title={item.fileName}>
-      {item.fileName}
-    </bdi>
-  ) : (
-    <span className="text-muted-foreground">{t('list.noName')}</span>
+  const { pathname, search } = useLocation()
+  return (
+    <Link
+      to={`/documents/${encodeURIComponent(item.id)}`}
+      state={{ from: pathname + search }}
+      className="block w-fit max-w-full rounded-sm text-primary underline decoration-transparent underline-offset-3 hover:decoration-current"
+    >
+      {item.fileName ? (
+        <bdi className={cn('font-[600] wrap-anywhere', className ?? 'block')} title={item.fileName}>
+          {item.fileName}
+        </bdi>
+      ) : (
+        t('document.noName')
+      )}
+    </Link>
   )
 }
 
@@ -144,7 +154,7 @@ const skeletonRows = ['w-3/4', 'w-1/2', 'w-2/3', 'w-5/6', 'w-1/2', 'w-3/5']
 /** Silueta de la lista, con la forma de la tabla o de las fichas. */
 export function DocumentItemsSkeleton() {
   const { t } = useI18n()
-  const wide = useMediaQuery(WIDE)
+  const wide = useMediaQuery(WIDE_SCREEN)
   return (
     <div role="status">
       <span className="sr-only">{t('list.loading')}</span>
