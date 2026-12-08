@@ -8,6 +8,7 @@
 # - Lo borra todo (down -v, imágenes propias y fichero temporal) al terminar, también si falla o se interrumpe.
 #
 # Uso, desde cualquier sitio y con Docker en marcha: scripts/e2e.sh [argumentos de playwright test]
+# Con --grep @capturas no prueba nada: guarda capturas de todas las pantallas en frontend/e2e/capturas/, fuera de git.
 # Requisitos: Docker con Compose v2, curl, Node 26 y, una vez, en frontend/: npm ci && npx playwright install chromium firefox
 set -euo pipefail
 

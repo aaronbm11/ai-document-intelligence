@@ -134,6 +134,17 @@
     word-spacing: 0.06em;
   }
 
+  /* En una columna, las pestañas y la barra del borrador están fijas: lo que recibe el foco no puede quedar debajo. */
+  @media (width < 64rem) {
+    :root:has([data-slot='document-data']) {
+      scroll-padding-top: 4.5rem;
+    }
+
+    :root:has([data-slot='draft-bar']) {
+      scroll-padding-bottom: 9rem;
+    }
+  }
+
   :focus-visible {
     outline: 2px solid var(--primary);
     outline-offset: 2px;

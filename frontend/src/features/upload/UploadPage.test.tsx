@@ -179,12 +179,12 @@ test('aviso de coste visible en los dos idiomas', async () => {
   const en = 'A new document uses the Claude API and costs money.'
 
   expect(screen.getByText(es)).toBeVisible()
-  await user.click(screen.getByRole('button', { name: 'English (EN)' }))
+  await user.click(screen.getByRole('button', { name: 'EN, English' }))
   expect(screen.getByText(en)).toBeVisible()
   await user.upload(fileInput(), pdfFile('factura.pdf'))
   await screen.findByRole('button', { name: 'Process document' })
   expect(screen.getByText(en)).toBeVisible()
-  await user.click(screen.getByRole('button', { name: 'Español (ES)' }))
+  await user.click(screen.getByRole('button', { name: 'ES, Español' }))
   expect(screen.getByText(es)).toBeVisible()
 })
 

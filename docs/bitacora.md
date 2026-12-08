@@ -847,6 +847,15 @@ tests en el backend, 137 en el front y 6 con navegador.
 - **Un hueco que costaba dinero:** si el servidor fallaba al instante, la segunda pulsación de un doble clic en «Reintentar»
   enviaba otra petición. Está corregido y tiene su test.
 
+**Implementación, bloques 5 y 6** (corregir, aprobar, rechazar, conflictos, accesibilidad y documentación), según el informe
+del `implementer`: 569 tests en el front, 29 con navegador y 138 de 138 escenarios citados.
+- **Secuencias aleatorias contra un modelo independiente:** 600, de 40 pasos. Encontraron un fallo real, ya corregido: con dos
+  peticiones perdidas iguales se duplicaba una línea nueva.
+- **Un fallo que solo se veía en la imagen de producción:** en el tema oscuro, el sello era casi ilegible, porque el
+  compilador de CSS reescribe `light-dark()`.
+- **Una corrección en la spec:** el escenario «Conversión de cada tipo» pedía enviar un NIF igual al que ya había, y eso no es
+  un cambio.
+
 ## Pendiente de documentar
 
 - [x] Explicación de la interfaz `DocumentExtractor` y del patrón de adaptadores.

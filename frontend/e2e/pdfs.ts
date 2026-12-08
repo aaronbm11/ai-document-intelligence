@@ -1,5 +1,5 @@
 import { chromium, type Page } from '@playwright/test'
-import { HTML_ISSUER, HTML_ISSUER_MARK, WRONG_PAGE_MARK } from './llm-falso.ts'
+import { HTML_ISSUER, HTML_ISSUER_MARK, WRONG_PAGE_MARK, WRONG_TOTAL_MARK } from './llm-falso.ts'
 import { uniqueReference } from './web.ts'
 
 /**
@@ -89,6 +89,9 @@ export const invoicePdf = () => pdfOf(invoiceHtml())
 /** La factura, pero el LLM falso dice que su número está en la página 9. */
 export const wrongPageInvoicePdf = () => pdfOf(invoiceHtml({ mark: WRONG_PAGE_MARK }))
 
+/** La factura dudosa: el LLM falso lee mal su total, 180,00 en lugar de 181,50. */
+export const doubtfulInvoicePdf = () => pdfOf(invoiceHtml({ mark: WRONG_TOTAL_MARK }))
+
 /** La factura, con un emisor que es HTML. */
 export const htmlIssuerInvoicePdf = () => pdfOf(invoiceHtml({ issuer: HTML_ISSUER, mark: HTML_ISSUER_MARK }))
 
@@ -100,6 +103,9 @@ export async function threePageInvoicePdf(): Promise<Buffer> {
 
 /** Albarán ALB-0457, con texto. */
 export const deliveryNotePdf = () => pdfOf(deliveryNoteHtml())
+
+/** Unas condiciones que el LLM falso no conoce: el procesado acaba con un error del proveedor. */
+export const unknownPdf = () => pdfOf(termsHtml(`Condiciones ${uniqueReference()}`))
 
 /** Una página que es solo una imagen, como las de un escáner. */
 async function imageOf(html: string): Promise<string> {

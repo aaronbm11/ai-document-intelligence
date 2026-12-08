@@ -225,7 +225,7 @@ perder espacios, puntos y guiones. La firma de recepción solo DEBE admitir «S�
 caracteres, sin saltos de línea ni caracteres de control.
 
 #### Scenario: Conversión de cada tipo
-- **DADO** (GIVEN) la web de prueba con la factura completa y con el albarán
+- **DADO** (GIVEN) la web de prueba con la factura completa, con otro valor en `issuer.taxId`, y con el albarán
 - **CUANDO** (WHEN) se pone `issueDate` en el 1 de diciembre de 2026, `currency` en `eur`, `issuer.taxId` en `b-12.345.674`,
   `paymentMethod` en `"  Transferencia "` y, en el albarán, `packageCount` en `4` y la firma en «No consta», y se guardan
 - **ENTONCES** (THEN) los valores enviados son `"2026-12-01"`, `"EUR"`, `"B12345674"`, `"Transferencia"`, `"4"` y `null`

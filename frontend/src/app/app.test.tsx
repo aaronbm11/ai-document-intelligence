@@ -48,7 +48,7 @@ test('cambiar de idioma traduce la página, vuelve a pedir la lista y se recuerd
   const { user, unmount } = renderApp('/documents')
   await screen.findByText('blanco.pdf')
 
-  await user.click(screen.getByRole('button', { name: 'English (EN)' }))
+  await user.click(screen.getByRole('button', { name: 'EN, English' }))
 
   expect(await screen.findByText('4 documents')).toBeVisible()
   expect(document.documentElement.lang).toBe('en')

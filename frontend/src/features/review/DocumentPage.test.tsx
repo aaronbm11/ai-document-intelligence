@@ -127,7 +127,7 @@ test('evidencia incompleta', async () => {
   for (const path of ['total', 'number']) {
     expect(field(path)).toHaveTextContent('Sin respaldo')
     expect(field(path)).toHaveTextContent('La IA no indicó dónde lo leyó.')
-    expect(within(field(path)).queryByRole('button')).toBeNull()
+    expect(within(field(path)).queryByRole('button', { name: /PDF/ })).toBeNull()
   }
   expect(field('total')).toHaveTextContent('«TOTAL 181,50»')
   expect(field('number')).toHaveTextContent('pág. 1')
@@ -346,7 +346,7 @@ test('cambiar de idioma en un documento', async () => {
   await screen.findByText('1 incidencia')
   expect(api.requests).toHaveLength(1)
 
-  await user.click(screen.getByRole('button', { name: 'English (EN)' }))
+  await user.click(screen.getByRole('button', { name: 'EN, English' }))
 
   expect(await screen.findAllByText(english)).toHaveLength(2)
   expect(api.requests).toHaveLength(2)

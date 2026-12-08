@@ -12,18 +12,34 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useI18n } from '@/i18n'
 import { useMediaQuery, WIDE_SCREEN } from '@/lib/useMediaQuery'
 import { type Evidence, PdfViewer } from '@/pdf/PdfViewer'
+import { ClosedReview } from './ClosedReview'
+import { DecisionDialog } from './DecisionDialog'
 import { buildDocumentView } from './documentView'
+import { DraftBar, LeaveGuard } from './DraftBar'
 import { EvidenceContext } from './EvidenceContext'
 import { FieldGroups } from './FieldGroups'
 import { IssueSummary, ProcessingWarnings } from './IssueSummary'
 import { LlmData } from './LlmData'
+import { ReviewContext } from './ReviewContext'
 import { ReviewHistory } from './ReviewHistory'
-import { useDocument } from './useDocument'
+import { ReviewNotices } from './ReviewNotices'
+import { ReviewPanel } from './ReviewPanel'
+import { useReview } from './useReview'
 
+/** Cada documento empieza de cero: ni el borrador ni lo enviado pasan de uno a otro. */
 export function DocumentPage() {
-  const { t } = useI18n()
   const { id = '' } = useParams()
-  const { data, error, isFetching, refetch } = useDocument(id)
+  return <DocumentScreen key={id} id={id} />
+}
+
+function DocumentScreen({ id }: { id: string }) {
+  const { t } = useI18n()
+  const {
+    query: { error, isFetching, refetch },
+    review,
+  } = useReview(id)
+  // La última versión conocida, que puede ser más nueva que la de la última carga.
+  const data = review?.document
   const from = (useLocation().state as { from?: string } | null)?.from
   const name = data ? (data.processing.fileName ?? t('document.noName')) : t('document.title')
   const notFound = error instanceof ApiError && error.failure.kind === 'problem' && error.failure.problem.status === 404
@@ -67,7 +83,14 @@ export function DocumentPage() {
         />
       )}
       {!error && !data && <DocumentSkeleton />}
-      {data && <DocumentWorkspace key={data.id} document={data} />}
+      {review && (
+        <ReviewContext value={review}>
+          <ReviewNotices />
+          <DocumentWorkspace document={review.document} />
+          <DecisionDialog />
+          <LeaveGuard />
+        </ReviewContext>
+      )}
     </div>
   )
 }
@@ -119,18 +142,21 @@ function DocumentWorkspace({ document }: { document: ReviewDocument }) {
 
   if (wide) {
     return (
-      <div className="grid min-h-0 grow grid-cols-[55fr_45fr] gap-5">
-        {viewer}
-        {/* Sitio para el contorno del foco y la sombra, que el desplazamiento recortaría. */}
-        <section
-          aria-label={t('document.data')}
-          // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- para desplazarla con el teclado.
-          tabIndex={0}
-          className="min-h-0 overflow-y-auto pr-2 pb-px -outline-offset-2"
-        >
-          {data}
-        </section>
-      </div>
+      <>
+        <div className="grid min-h-0 grow grid-cols-[55fr_45fr] gap-5">
+          {viewer}
+          {/* Sitio para el contorno del foco y la sombra, que el desplazamiento recortaría. */}
+          <section
+            aria-label={t('document.data')}
+            // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- para desplazarla con el teclado.
+            tabIndex={0}
+            className="min-h-0 overflow-y-auto pr-2 pb-px -outline-offset-2"
+          >
+            {data}
+          </section>
+        </div>
+        <DraftBar />
+      </>
     )
   }
   return (
@@ -147,6 +173,8 @@ function DocumentWorkspace({ document }: { document: ReviewDocument }) {
       </TabsList>
       <TabsContent value="data" keepMounted className="pt-4">
         {data}
+        <div className="h-4" />
+        <DraftBar />
       </TabsContent>
       <TabsContent value="pdf" keepMounted className="pt-4">
         {viewer}
@@ -160,12 +188,14 @@ function DocumentData({ document }: { document: ReviewDocument }) {
   const { processing, review, llm } = document
   const type = review.extraction?.type ?? null
   return (
-    <div className="flex flex-col gap-4">
+    <div data-slot="document-data" className="flex flex-col gap-4">
+      <ClosedReview document={document} />
       {view && type ? <IssueSummary type={type} findings={view.findings} /> : <WithoutData document={document} />}
       <ProcessingWarnings warnings={processing.warnings} />
       {view && <FieldGroups groups={view.groups} currency={view.currency} />}
       <ReviewHistory history={review.history} type={type} />
       <LlmData llm={llm} />
+      <ReviewPanel />
     </div>
   )
 }

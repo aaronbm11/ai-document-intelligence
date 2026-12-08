@@ -7,6 +7,8 @@ export default defineConfig({
   outputDir: '../test-results',
   // Todos los tests comparten la base de datos y el LLM falso.
   workers: 1,
+  // Las capturas no comprueban nada: solo se hacen al pedirlas, con `scripts/e2e.sh --grep @capturas`.
+  ...(process.argv.some((argument) => argument.includes('@capturas')) ? {} : { grepInvert: /@capturas/ }),
   forbidOnly: Boolean(process.env.CI),
   reporter: [['list']],
   use: {

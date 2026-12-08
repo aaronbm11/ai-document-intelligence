@@ -123,6 +123,23 @@ function buildView(document: ReviewDocument, extraction: Extraction): DocumentVi
   }
 }
 
+/** Campos de una entrada que aún no existe, todos ausentes. */
+export function newEntryFields(type: Extraction['type'], list: string): FieldView[] {
+  const group = fieldGroups[type].find(({ path }) => path === list)
+  return (group?.fields ?? []).map(({ name, label }) => ({
+    path: `${list}[].${name}`,
+    label,
+    format: formatOf(type, `${list}[].${name}`),
+    state: 'absent',
+    original: null,
+    findings: [],
+    value: null,
+    rawValue: null,
+    page: null,
+    quote: null,
+  }))
+}
+
 function join(parent: string, name: string): string {
   return parent === '' ? name : `${parent}.${name}`
 }
@@ -142,7 +159,7 @@ function stateOf({ value, rawValue, page, quote }: Reading, corrected: boolean, 
 }
 
 /** Valor de una ruta. Los que tienen un formato no reconocido están aparte, en `formatIssues`. */
-function readingAt(extraction: Extraction, path: string): Reading {
+export function readingAt(extraction: Extraction, path: string): Reading {
   const issue = extraction.formatIssues.find((candidate) => candidate.path === path)
   if (issue) {
     return { value: null, rawValue: issue.rawValue, page: issue.page, quote: issue.quote }
@@ -161,7 +178,7 @@ function readingAt(extraction: Extraction, path: string): Reading {
   }
 }
 
-function entriesOf(extraction: Extraction | null, list: string): number {
+export function entriesOf(extraction: Extraction | null, list: string): number {
   const entries = (extraction?.fields as Record<string, unknown> | undefined)?.[list]
   return Array.isArray(entries) ? entries.length : 0
 }
@@ -172,7 +189,7 @@ export function formatOf(type: Extraction['type'], path: string): ValueFormat {
   if (control !== 'decimal') {
     return control ?? 'text'
   }
-  switch (parsePath(path)?.leaf ?? path) {
+  switch (path.split('.').at(-1)) {
     case 'rate':
       return 'percentage'
     case 'quantity':

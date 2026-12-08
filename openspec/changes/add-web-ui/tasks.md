@@ -123,35 +123,35 @@ Al terminar, se puede subir un PDF desde el navegador y ver el procesado.
 
 Al terminar, está completo el flujo: corregir, aprobar y rechazar.
 
-- [ ] 5.1 Conversión de lo que escribe la persona (decisión 6), sin React.
+- [x] 5.1 Conversión de lo que escribe la persona (decisión 6), sin React.
   - Escenarios: `web-review` / «Números escritos a mano» / «Números en castellano», «Números en inglés» y «Números rechazados».
-- [ ] 5.2 Borrador, edición de campos, entradas y guardado, con el nombre de quien revisa (decisión 7). El cálculo de las operaciones
+- [x] 5.2 Borrador, edición de campos, entradas y guardado, con el nombre de quien revisa (decisión 7). El cálculo de las operaciones
   va en una función pura.
   - Escenarios de `web-review`:
     - «Números escritos a mano» / «Interpretación a la vista»;
     - «Borrador de correcciones», «Añadir y borrar entradas en el borrador», «Fechas y otros campos escritos a mano», «Dejar un
       campo vacío», «Guardar las correcciones», «Errores de validación de la API en su campo», «Aviso antes de perder el borrador» y «Nombre de quien revisa»
       (todos).
-- [ ] 5.3 Aprobar, rechazar, documentos sin extracción y documentos cerrados.
+- [x] 5.3 Aprobar, rechazar, documentos sin extracción y documentos cerrados.
   - Escenarios de `web-review`:
     - «Aprobar», «Peticiones sin Internet y sin repeticiones», «Documento sin extracción» y «Documento cerrado» (todos);
     - «Rechazar» / «Rechazar una factura válida».
-- [ ] 5.4 Conflictos y respuestas perdidas (decisión 7). Primero se reconoce la acción propia y después se recoloca lo que quede. Las dos
+- [x] 5.4 Conflictos y respuestas perdidas (decisión 7). Primero se reconoce la acción propia y después se recoloca lo que quede. Las dos
   son funciones puras que usan la reproducción del historial de 3.3.
   - Escenarios de `web-review`:
     - «Conflicto con otra revisión», «Respuesta perdida al guardar», «Respuesta perdida al cerrar la revisión» y «Cerrar solo la versión
       que se ha visto» (todos);
     - «Rechazar» / «Conflicto al rechazar».
-- [ ] 5.5 Recorridos en la web real. El completo, también en Firefox.
+- [x] 5.5 Recorridos en la web real. El completo, también en Firefox.
   - Escenarios: `web-review` / «Revisión completa contra el backend real» (todos); `web-app` / «Sin terceros ni datos guardados en el
     navegador» (todos).
 
 ## 6. Acabado y cierre
 
-- [ ] 6.1 Accesibilidad y pantallas estrechas. Corregir lo que descubran estos tests.
+- [x] 6.1 Accesibilidad y pantallas estrechas. Corregir lo que descubran estos tests.
   - Escenarios: `web-app` / «Accesibilidad» / «Sin infracciones automáticas» y «Recorrido con el teclado», y «Pantallas estrechas»
     (todos).
-- [ ] 6.2 Capturas en `frontend/e2e/capturas/`, fuera de git, con `scripts/e2e.sh --grep @capturas`:
+- [x] 6.2 Capturas en `frontend/e2e/capturas/`, fuera de git, con `scripts/e2e.sh --grep @capturas`:
   - Pantallas: subida vacía y con fichero, procesado en la clasificación y en la extracción, resultado, error, lista, detalle con una
     evidencia señalada, detalle con borrador y diálogo de aprobación.
   - Cada una a 1440 × 900 en es claro, es oscuro y en claro, y a 390 × 844 en es claro.
@@ -164,7 +164,7 @@ Al terminar, está completo el flujo: corregir, aprobar y rechazar.
   - `CLAUDE.md`, en las convenciones: estructura de `frontend/`, importes como cadena y nunca como `number`, textos siempre en las dos
     tablas, `fetch` simulado o LLM falso en los tests, y regenerar `frontend/contract/` al cambiar la API.
   - Comentarios de cabecera de `compose.yaml` y de los dos scripts.
-- [ ] 6.4 Verificación final: `env -u ANTHROPIC_API_KEY ./mvnw verify`, `npm ci`, `npm run check`, `npm audit`,
+- [x] 6.4 Verificación final: `env -u ANTHROPIC_API_KEY ./mvnw verify`, `npm ci`, `npm run check`, `npm audit`,
   `scripts/smoke-compose.sh`, `scripts/e2e.sh` y `openspec validate add-web-ui --strict`.
 
 ## Al archivar

@@ -4,11 +4,19 @@
  * moverse no dicen nada.
  */
 
-/* ---- La hoja: siempre papel blanco, así que los colores son los del tema claro. ---- */
+/*
+ * ---- La hoja: siempre papel blanco, así que los colores son los del tema claro. ----
+ * Con sus valores: al compilar para producción, light-dark() se resuelve en :root y aquí color-scheme ya no lo cambia.
+ */
+.hoja,
+.hoja-sello {
+  --primary: #0b5a57;
+  --muted: #e2e8e6;
+}
+
 .hoja {
   position: relative;
   overflow: hidden;
-  color-scheme: only light;
   background: #fff;
   transition: opacity 200ms;
 
@@ -151,7 +159,6 @@
   position: absolute;
   top: -1rem;
   right: 1.25rem;
-  color-scheme: only light;
   rotate: -4deg;
   padding: 0.3em 0.6em 0.25em;
   border: 3px solid var(--primary);

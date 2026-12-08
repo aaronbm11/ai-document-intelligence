@@ -27,6 +27,7 @@ export const HTML_ISSUER = '<img src=x onerror="window.__xss=1">'
 /** Marcas que llevan en el pie las facturas con una salida distinta. */
 export const WRONG_PAGE_MARK = 'PRUEBA-PAGINA-9'
 export const HTML_ISSUER_MARK = 'PRUEBA-EMISOR-HTML'
+export const WRONG_TOTAL_MARK = 'PRUEBA-TOTAL-180'
 
 const documents: KnownDocument[] = [
   // Las variantes van primero, porque también llevan el número de la factura.
@@ -41,6 +42,12 @@ const documents: KnownDocument[] = [
     type: 'INVOICE',
     fixture: 'invoice-f-2026-001.json',
     changes: { 'issuer.name': { value: HTML_ISSUER, page: 1, quote: HTML_ISSUER } },
+  },
+  {
+    number: WRONG_TOTAL_MARK,
+    type: 'INVOICE',
+    fixture: 'invoice-f-2026-001.json',
+    changes: { total: { value: '180.00', page: 1, quote: 'TOTAL 181,50' } },
   },
   // Antes que la factura, porque el albarán también cita su número.
   { number: 'ALB-0457', type: 'DELIVERY_NOTE', fixture: 'delivery-note-alb-0457.json' },

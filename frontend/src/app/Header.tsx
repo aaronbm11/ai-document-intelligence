@@ -59,8 +59,8 @@ function HeaderLink({ to, children }: { to: string; children: string }) {
 }
 
 const languages = [
-  { language: 'es', short: 'ES', name: 'Español (ES)' },
-  { language: 'en', short: 'EN', name: 'English (EN)' },
+  { language: 'es', short: 'ES', name: 'ES, Español' },
+  { language: 'en', short: 'EN', name: 'EN, English' },
 ] as const
 
 function LanguageSwitch() {

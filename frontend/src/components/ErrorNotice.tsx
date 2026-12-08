@@ -1,9 +1,18 @@
 import { CircleAlert } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { ApiError } from '@/api/client'
+import { ApiError, type ApiFailure } from '@/api/client'
 import { useI18n } from '@/i18n'
 import { Notice } from './Notice'
 import { Button } from './ui/button'
+
+/** Título y detalle de un fallo: los de la API si los hay y, si no, los propios. */
+export function useFailureText() {
+  const { t } = useI18n()
+  return (failure: ApiFailure): { title: string; detail: string } =>
+    failure.kind === 'problem'
+      ? failure.problem
+      : { title: t(`error.${failure.kind}.title`), detail: t(`error.${failure.kind}.detail`) }
+}
 
 /**
  * Fallo al leer de la API: los textos de la API si los hay y, si no, los propios. Siempre se puede reintentar. `link` es
@@ -21,11 +30,7 @@ export function ErrorNotice({
   link?: ReactNode
 }) {
   const { t } = useI18n()
-  const failure = error instanceof ApiError ? error.failure : { kind: 'unexpected' as const }
-  const { title, detail } =
-    failure.kind === 'problem'
-      ? failure.problem
-      : { title: t(`error.${failure.kind}.title`), detail: t(`error.${failure.kind}.detail`) }
+  const { title, detail } = useFailureText()(error instanceof ApiError ? error.failure : { kind: 'unexpected' })
 
   return (
     <Notice

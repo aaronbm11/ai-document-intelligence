@@ -18,7 +18,12 @@ export function parsePath(path: string): ParsedPath | null {
  * Aplica a una lista los `ADD` y `REMOVE` del historial, en orden: un `REMOVE` adelanta las entradas siguientes y un `ADD`
  * pone `added()` al final. Así se sabe dónde ha acabado cada entrada.
  */
-export function replayList<T>(entries: readonly T[], list: string, history: readonly ReviewAction[], added: () => T): T[] {
+export function replayList<T>(
+  entries: readonly T[],
+  list: string,
+  history: readonly Pick<ReviewAction, 'changes'>[],
+  added: () => T,
+): T[] {
   const result = [...entries]
   for (const { changes } of history) {
     for (const { op, path } of changes) {

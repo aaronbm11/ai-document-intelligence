@@ -148,7 +148,7 @@ function Line({
           {!children && <span className="flex shrink-0 grow items-end gap-2 text-muted-foreground">{duration}</span>}
         </div>
         {children && (
-          <div className="flex items-end gap-2 text-muted-foreground">
+          <div className="flex items-end gap-2 text-muted-foreground max-sm:gap-1">
             <span className="min-w-0 wrap-anywhere">{children}</span>
             {duration}
           </div>
@@ -168,7 +168,7 @@ function Duration({ startedAt, endedAt }: { startedAt: number; endedAt: number |
   const seconds = Math.floor(elapsed / 1000)
   return (
     <>
-      <span aria-hidden className="h-5 min-w-4 grow basis-0 overflow-hidden tracking-[-0.28em] wrap-anywhere">
+      <span aria-hidden className="h-5 min-w-4 grow max-sm:min-w-1 basis-0 overflow-hidden tracking-[-0.28em] wrap-anywhere">
         {endedAt === null && '.'.repeat(Math.min(seconds, 60))}
       </span>
       <span className="shrink-0 tabular-nums">

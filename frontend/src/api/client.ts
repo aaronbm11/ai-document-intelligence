@@ -28,13 +28,35 @@ export async function getJson<T extends z.ZodType>(
   schema: T,
   { language, signal }: { language: Language; signal: AbortSignal },
 ): Promise<z.output<T>> {
+  return requestJson(path, schema, { headers: { 'Accept-Language': language }, signal })
+}
+
+/** Envía una acción en JSON y devuelve la respuesta validada. No se cancela ni se repite sola. */
+export async function postJson<T extends z.ZodType>(
+  path: string,
+  schema: T,
+  body: unknown,
+  language: Language,
+): Promise<z.output<T>> {
+  return requestJson(path, schema, {
+    method: 'POST',
+    headers: { 'Accept-Language': language, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+}
+
+async function requestJson<T extends z.ZodType>(
+  path: string,
+  schema: T,
+  init: RequestInit & { headers: Record<string, string> },
+): Promise<z.output<T>> {
   let response: Response
   let body: unknown
   try {
-    response = await fetch(path, { headers: { Accept: 'application/json', 'Accept-Language': language }, signal })
+    response = await fetch(path, { ...init, headers: { Accept: 'application/json', ...init.headers } })
     body = parseJson(await response.text())
   } catch {
-    signal.throwIfAborted()
+    init.signal?.throwIfAborted()
     throw new ApiError({ kind: 'unreachable' })
   }
   if (!response.ok) {

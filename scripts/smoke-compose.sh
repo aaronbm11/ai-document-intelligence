@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Prueba de humo de la demo con Docker Compose (add-persistence-docker, decisión 11 del diseño).
+# Prueba de humo de la demo con Docker Compose: base de datos, API y web (add-persistence-docker, decisión 11 del diseño).
+# La web con navegador y el procesado con un LLM falso se prueban en scripts/e2e.sh.
 #
 # - Usa su propio proyecto (docintel-smoke, con su propio volumen) y su propio fichero de entorno temporal: nunca lee
 #   el .env del usuario ni toca los datos de su demo.

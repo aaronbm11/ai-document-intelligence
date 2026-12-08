@@ -1,13 +1,35 @@
 import { cn } from 'cn'
-import { CircleDashed, Eraser, FileWarning, Highlighter, type LucideIcon, PencilLine, Unlink } from 'lucide-react'
+import {
+  Check,
+  Circle,
+  CircleDashed,
+  Eraser,
+  FileWarning,
+  Highlighter,
+  type LucideIcon,
+  Pencil,
+  PencilLine,
+  Undo2,
+  Unlink,
+  UserPen,
+  X,
+} from 'lucide-react'
+import { useId, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import type { Finding } from '@/api/schemas'
 import { Quote } from '@/components/Quote'
+import { Button } from '@/components/ui/button'
 import { useI18n } from '@/i18n'
 import type { EvidenceState, FieldView, Reading } from './documentView'
+import { clear, confirm, controlOf, undoEdit } from './draft'
+import { ErrorText } from './ErrorText'
 import { useEvidence } from './EvidenceContext'
+import { FieldControl } from './FieldControl'
 import { FindingMessage } from './FindingMessage'
+import { useCurrentReview } from './ReviewContext'
 import { targetId } from './targets'
 import { useFormats } from './useFormats'
+import { useInputText } from './useInputText'
 
 const marks: Record<Exclude<EvidenceState, 'supported' | 'absent'>, { icon: LucideIcon; color: string }> = {
   unsupported: { icon: Unlink, color: 'text-warn' },
@@ -17,42 +39,297 @@ const marks: Record<Exclude<EvidenceState, 'supported' | 'absent'>, { icon: Luci
 }
 
 /**
- * Un campo: nombre, valor, estado de su evidencia y hallazgos. `stacked` pone el nombre encima, para las columnas estrechas
- * de las entradas.
+ * Un campo: nombre, valor, estado de su evidencia y hallazgos. «Corregir» abre su control en el mismo sitio, para que leer no
+ * parezca un formulario. `stacked` pone el nombre encima, para las columnas estrechas de las entradas. `isNew` es de una
+ * entrada que aún no existe: su control está siempre abierto.
  */
-export function FieldItem({ field, currency, stacked = false }: { field: FieldView; currency: string | null; stacked?: boolean }) {
+export function FieldItem({
+  field,
+  slot,
+  name,
+  currency,
+  stacked = false,
+  isNew = false,
+}: {
+  field: FieldView
+  slot: string
+  /** Nombre completo, para quien no ve en qué entrada está. */
+  name: string
+  currency: string | null
+  stacked?: boolean
+  isNew?: boolean
+}) {
   const { translateLabel } = useFormats()
   const { active } = useEvidence()
+  const { editable, analysis, draft, foreign, activity, round } = useCurrentReview()
+  /** Ronda en la que se abrió: al guardar o descartar, los controles abiertos se cierran. */
+  const [openedIn, setOpenedIn] = useState<string | null>(null)
+  const row = useRef<HTMLDivElement>(null)
+  const effect = analysis.effects[slot]
+  // Con algo escrito sigue abierto aunque no cambie nada, para no quitar el control a quien está escribiendo.
+  const editing = editable && (isNew || openedIn === round || slot in draft.edits)
+  const unsaved = effect !== undefined && !isNew
   const byHand = field.state === 'corrected' || field.state === 'cleared'
   // En una columna estrecha, la página va junto al nombre: al lado de un importe largo no cabe.
   const beside = stacked && field.state === 'supported'
+
+  /** Al abrir, el foco va al control; al cerrar, a «Corregir». */
+  function toggle(next: boolean) {
+    flushSync(() => setOpenedIn(next ? round : null))
+    const target = row.current?.querySelector<HTMLElement>(next ? '[data-control]' : '[data-action=correct]')
+    target?.focus()
+    if (target instanceof HTMLInputElement && target.type === 'text') {
+      target.select()
+    }
+  }
+
   return (
     <div
-      id={targetId(field.path)}
-      data-field={field.path}
+      ref={row}
+      id={isNew ? undefined : targetId(field.path)}
+      data-field={isNew ? undefined : field.path}
       data-state={field.state}
+      data-unsaved={unsaved || undefined}
       tabIndex={-1}
       className={cn(
         'relative min-h-11 scroll-my-4 px-4 py-2.5 -outline-offset-2 transition-colors sm:px-5',
         !stacked && '@md:grid @md:grid-cols-[8.5rem_minmax(0,1fr)] @md:gap-x-4',
-        active === field.path && 'bg-muted',
-        byHand && 'before:absolute before:inset-y-0 before:left-0 before:w-1 before:bg-info',
+        active === field.path && !isNew && 'bg-muted',
+        (byHand || unsaved) && 'before:absolute before:inset-y-0 before:left-0 before:border-l-4 before:border-info',
+        unsaved && 'before:border-dashed',
+        stacked && editing && !isNew && 'col-span-full',
       )}
     >
-      <div className="flex items-start justify-between gap-x-3">
-        <p className="type-label pt-px text-muted-foreground">{translateLabel(field.label)}</p>
-        {beside && <EvidenceMark field={field} />}
+      <div className="flex items-start justify-between gap-x-1">
+        <p className={cn('type-label pt-px text-muted-foreground', editing && !stacked && '@md:pt-3')}>
+          {translateLabel(field.label)}
+        </p>
+        {beside && !editing && (
+          <span className="flex items-center">
+            <EvidenceMark field={field} name={name} />
+            {editable && <CorrectButton name={name} onClick={() => toggle(true)} />}
+          </span>
+        )}
       </div>
       <div className="min-w-0">
-        <div className={cn('flex items-start justify-between gap-x-3 gap-y-1', field.state !== 'supported' && 'flex-wrap')}>
-          <Value field={field} currency={currency} />
-          {!beside && <EvidenceMark field={field} />}
-        </div>
-        <EvidenceDetail field={field} />
-        <Original field={field} currency={currency} />
-        <Findings findings={field.findings} />
+        {editing ? (
+          <FieldEditor
+            field={field}
+            slot={slot}
+            name={name}
+            currency={currency}
+            isNew={isNew}
+            stacked={stacked}
+            onClose={() => toggle(false)}
+          />
+        ) : (
+          <div
+            className={cn('flex items-start justify-between gap-x-1 gap-y-1', field.state !== 'supported' && 'flex-wrap')}
+          >
+            <Value field={field} currency={currency} />
+            {!beside && (
+              <span className="ml-auto flex items-center">
+                <EvidenceMark field={field} name={name} />
+                {editable && <CorrectButton name={name} onClick={() => toggle(true)} />}
+              </span>
+            )}
+          </div>
+        )}
+        {foreign[slot] !== undefined && <ForeignChange field={field} reviewer={foreign[slot]} currency={currency} />}
+        {!isNew && (
+          <>
+            <EvidenceDetail field={field} />
+            <Original field={field} name={name} currency={currency} />
+            {editable && field.state === 'unsupported' && !editing && (
+              <ConfirmButton slot={slot} name={name} value={field.value} row={row} />
+            )}
+            <Findings findings={field.findings} />
+          </>
+        )}
+        {activity.fieldErrors[slot] !== undefined && !editing && <ErrorText>{activity.fieldErrors[slot]}</ErrorText>}
       </div>
     </div>
+  )
+}
+
+function CorrectButton({ name, onClick }: { name: string; onClick: () => void }) {
+  const { t } = useI18n()
+  const label = t('edit.correct', { field: name })
+  return (
+    <Button
+      variant="ghost"
+      size="icon"
+      data-action="correct"
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+      className="-my-3 -mr-3 text-muted-foreground hover:text-foreground"
+    >
+      <Pencil aria-hidden />
+    </Button>
+  )
+}
+
+/** Da por bueno un valor que la IA no supo respaldar. */
+function ConfirmButton({
+  slot,
+  name,
+  value,
+  row,
+}: {
+  slot: string
+  name: string
+  value: string | null
+  row: React.RefObject<HTMLElement | null>
+}) {
+  const { t, language } = useI18n()
+  const { edit } = useCurrentReview()
+  if (value === null) {
+    return null
+  }
+  return (
+    <Button
+      variant="outline"
+      aria-label={`${t('edit.confirm')}: ${name}`}
+      className="mt-2"
+      onClick={() => {
+        flushSync(() => edit((draft) => confirm(draft, slot, value, language), slot))
+        row.current?.querySelector<HTMLElement>('[data-action=undo]')?.focus()
+      }}
+    >
+      <Check aria-hidden />
+      {t('edit.confirm')}
+    </Button>
+  )
+}
+
+/** Un campo abierto: su control, cómo se ha entendido lo escrito y lo que se puede hacer con él. */
+function FieldEditor({
+  field,
+  slot,
+  name,
+  currency,
+  isNew,
+  stacked,
+  onClose,
+}: {
+  field: FieldView
+  slot: string
+  name: string
+  currency: string | null
+  isNew: boolean
+  stacked: boolean
+  onClose: () => void
+}) {
+  const { t } = useI18n()
+  const { formatValue } = useFormats()
+  const { editErrorText } = useInputText()
+  const { document, analysis, draft, activity, edit: change } = useCurrentReview()
+  const id = useId()
+  const edit = draft.edits[slot]
+  const effect = analysis.effects[slot]
+  const control = controlOf(document.review.extraction?.type ?? 'INVOICE', slot)
+  const apiError = activity.fieldErrors[slot]
+  const error = effect?.kind === 'error' ? editErrorText(edit, effect.error) : apiError
+  const understood =
+    effect?.kind === 'set' && effect.value !== null && control !== 'text' && control !== 'affirmative'
+      ? t('edit.willSave', { value: formatValue(effect.value, field.format, currency) })
+      : null
+  const clearing = effect?.kind === 'set' && effect.value === null && control !== 'affirmative'
+  const confirming = edit?.kind === 'value' && edit.confirmed
+  const hasValue = field.value !== null || field.rawValue !== null
+
+  return (
+    <div className={cn('mt-1.5 flex flex-col gap-1.5', !stacked && '@md:mt-0')}>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        {clearing || confirming ? (
+          <p className="flex min-h-11 grow flex-wrap items-center gap-x-2 font-[550]">
+            {confirming && <Value field={field} currency={currency} />}
+            <span className="text-info">{t(clearing ? 'edit.cleared' : 'edit.confirmed')}</span>
+          </p>
+        ) : (
+          <div className="min-w-32 grow basis-0">
+            <FieldControl
+              slot={slot}
+              control={control}
+              name={name}
+              value={field.value}
+              edit={edit}
+              invalid={error !== undefined}
+              describedBy={error !== undefined || understood !== null ? id : undefined}
+            />
+          </div>
+        )}
+        {!isNew && effect && (
+          <span className="inline-flex items-center gap-1.5 text-sm font-[550] whitespace-nowrap text-info">
+            <Circle aria-hidden className="size-2.5 fill-current" />
+            {t('evidence.unsaved')}
+          </span>
+        )}
+      </div>
+      {error !== undefined ? (
+        <ErrorText id={id}>{error}</ErrorText>
+      ) : (
+        understood !== null && (
+          <p id={id} className="text-sm text-muted-foreground tabular-nums">
+            {understood}
+          </p>
+        )
+      )}
+      {!isNew && (
+        <div className="-ml-3 flex flex-wrap items-center">
+          {hasValue && !clearing && !confirming && control !== 'affirmative' && (
+            <Button
+              variant="ghost"
+              className="px-3 text-sm"
+              aria-label={`${t('edit.clear')}: ${name}`}
+              onClick={(event) => {
+                const row = event.currentTarget.closest('[data-field]')
+                flushSync(() => change((current) => clear(current, slot), slot))
+                row?.querySelector<HTMLElement>('[data-action=undo]')?.focus()
+              }}
+            >
+              <Eraser aria-hidden />
+              {t('edit.clear')}
+            </Button>
+          )}
+          <Button
+            variant="ghost"
+            className="px-3 text-sm"
+            data-action="undo"
+            aria-label={effect ? t('edit.undoField', { field: name }) : `${t('edit.close')}: ${name}`}
+            onClick={() => {
+              change((current) => undoEdit(current, slot), slot)
+              onClose()
+            }}
+          >
+            {effect ? <Undo2 aria-hidden /> : <X aria-hidden />}
+            {t(effect ? 'edit.undo' : 'edit.close')}
+          </Button>
+          {field.page !== null && (
+            <EvidenceButton field={field} reading={field} name={name} marker={field.state === 'supported'} />
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** Otra persona ha cambiado este campo desde que se empezó el borrador. */
+function ForeignChange({ field, reviewer, currency }: { field: FieldView; reviewer: string; currency: string | null }) {
+  const { t } = useI18n()
+  const { formatValue } = useFormats()
+  return (
+    <p className="mt-1.5 bg-info-surface px-2.5 py-1.5 text-sm wrap-anywhere text-info">
+      <UserPen aria-hidden className="mr-1.5 inline size-4 align-[-0.2em]" />
+      <span className="font-[600]">
+        {field.value === null
+          ? t('evidence.foreignEmpty')
+          : t('evidence.foreign', { value: `⁨${formatValue(field.value, field.format, currency)}⁩` })}
+      </span>
+      {'. '}
+      {t('evidence.foreignBy', { reviewer: `⁨${reviewer}⁩` })}
+    </p>
   )
 }
 
@@ -88,14 +365,14 @@ function Value({ field, currency }: { field: FieldView; currency: string | null 
 }
 
 /** Estado de la evidencia, con icono y texto. El rotulador solo marca lo que está en el documento. */
-function EvidenceMark({ field }: { field: FieldView }) {
+function EvidenceMark({ field, name }: { field: FieldView; name: string }) {
   const { t } = useI18n()
   const { state, page, quote } = field
   if (state === 'absent') {
     return null
   }
   if (state === 'supported') {
-    return <EvidenceButton field={field} reading={field} marker />
+    return <EvidenceButton field={field} reading={field} name={name} marker />
   }
   const { icon: Icon, color } = marks[state]
   const byHand = state === 'corrected' || state === 'cleared'
@@ -105,15 +382,24 @@ function EvidenceMark({ field }: { field: FieldView }) {
         <Icon aria-hidden className="size-4 shrink-0" />
         {t(`evidence.${state}`)}
       </span>
-      {!byHand && page !== null && quote !== null && <EvidenceButton field={field} reading={field} />}
+      {!byHand && page !== null && quote !== null && <EvidenceButton field={field} reading={field} name={name} />}
     </span>
   )
 }
 
 /** Lleva el visor a la cita. Solo existe si hay página y cita: sin una de las dos no hay adónde ir. */
-function EvidenceButton({ field, reading, marker = false }: { field: FieldView; reading: Reading; marker?: boolean }) {
+function EvidenceButton({
+  field,
+  reading,
+  name,
+  marker = false,
+}: {
+  field: FieldView
+  reading: Reading
+  name: string
+  marker?: boolean
+}) {
   const { t } = useI18n()
-  const { formatPathName } = useFieldName()
   const { show } = useEvidence()
   const { page, quote } = reading
   if (page === null || quote === null) {
@@ -122,7 +408,7 @@ function EvidenceButton({ field, reading, marker = false }: { field: FieldView; 
   return (
     <button
       type="button"
-      aria-label={t('evidence.show', { page: String(page), field: formatPathName(field) })}
+      aria-label={t('evidence.show', { page: String(page), field: name })}
       onClick={(event) => show(field.path, { page, quote }, event.currentTarget)}
       className="group -my-3 flex h-11 cursor-pointer items-center rounded-md text-sm -outline-offset-4"
     >
@@ -137,23 +423,6 @@ function EvidenceButton({ field, reading, marker = false }: { field: FieldView; 
       </span>
     </button>
   )
-}
-
-/** Nombre de un campo fuera de su grupo, para quien no ve dónde está el botón. */
-function useFieldName() {
-  const { translateLabel } = useFormats()
-  const { t } = useI18n()
-  return {
-    formatPathName({ path, label }: FieldView): string {
-      const entry = /^(\w+)\[(\d+)\]/.exec(path)
-      const name = translateLabel(label)
-      if (!entry) {
-        return name
-      }
-      const key = entry[1] === 'lines' ? 'entry.line' : 'entry.tax'
-      return `${t(key, { number: String(Number(entry[2]) + 1) })} · ${name}`
-    },
-  }
 }
 
 /** La cita y, si falta la página o la cita, que la IA no dijo dónde lo leyó. */
@@ -182,7 +451,7 @@ function EvidenceDetail({ field }: { field: FieldView }) {
 }
 
 /** Lo que extrajo el LLM antes de que una persona lo cambiara, con su propia evidencia. */
-function Original({ field, currency }: { field: FieldView; currency: string | null }) {
+function Original({ field, name, currency }: { field: FieldView; name: string; currency: string | null }) {
   const { t } = useI18n()
   const { formatValue } = useFormats()
   const { original, format } = field
@@ -204,7 +473,7 @@ function Original({ field, currency }: { field: FieldView; currency: string | nu
             <bdi className="wrap-anywhere text-foreground tabular-nums">{formatValue(value, format, currency)}</bdi>
           )}
         </p>
-        <EvidenceButton field={field} reading={original} marker />
+        <EvidenceButton field={field} reading={original} name={name} marker />
         {quote === null && page !== null && <span>{t('evidence.page', { page: String(page) })}</span>}
       </div>
       {quote !== null && <Quote>{quote}</Quote>}
