@@ -864,6 +864,13 @@ invisibles se quitan) con la tarea 5.6, y los tests que faltaban.
 **Ronda 2: aprobada.** El revisor probó la conversión con 2 millones de textos aleatorios, y repitió las mutaciones: los tests
 nuevos detectan todas las que cambian el comportamiento.
 
+**QA: LISTO.** 992 tests en el backend (993 con `-Pocr`), 598 en el front, 31 con navegador y 141 de 141 escenarios.
+- **Recorrido completo con un navegador real** y un LLM falso, sin salida a Internet: subir, duplicado, corregir un importe y
+  una dirección de dos renglones, aprobar, rechazar, filtros, inglés y tema oscuro.
+- **Ensayo de la actualización de una demo con datos,** en un proyecto aparte: los documentos creados con `main` siguen ahí
+  y se ven en la web.
+- **Quedan cuatro detalles visuales menores,** para corregir con lo que diga el usuario al probarla.
+
 ## Pendiente de documentar
 
 - [x] Explicación de la interfaz `DocumentExtractor` y del patrón de adaptadores.
