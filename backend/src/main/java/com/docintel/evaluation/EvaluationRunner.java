@@ -110,6 +110,9 @@ public final class EvaluationRunner {
             long chars = processed.document().pageTexts().values().stream().mapToLong(String::length).sum();
             prepared.put(document.id(), new Prepared(document, pdf, processed.document(), chars));
         }
+        List<DatasetDocument> phaseDocuments = dataset.documents().stream()
+                .filter(d -> command.phase() == Phase.FULL || d.pilot()).toList();
+        // Todos los escaneados del dataset, no solo los de la fase: sin OCR, la evaluación no sería válida.
         List<String> scannedWithoutOcr = dataset.documents().stream()
                 .filter(d -> d.label().scanned())
                 .filter(d -> prepared.get(d.id()).processed().pages().stream()
@@ -135,8 +138,6 @@ public final class EvaluationRunner {
             factory.price(model).ifPresent(price -> prices.put(model, price));
         }
         TokenPrice classifierPrice = classifierModel.flatMap(factory::price).orElse(null);
-        List<DatasetDocument> phaseDocuments = dataset.documents().stream()
-                .filter(d -> command.phase() == Phase.FULL || d.pilot()).toList();
 
         if (!command.confirmSpend()) {
             Plan plan = plan(command.phase(), command, phaseDocuments, prepared, attempts, prices, classifierPrice,
@@ -165,11 +166,9 @@ public final class EvaluationRunner {
                 return refused("No hay precio para el modelo " + model);
             }
         }
-        for (DatasetDocument document : phaseDocuments) {
-            if (scannedWithoutOcr.contains(document.id())) {
-                return refused("El escaneado " + document.id() + " tiene páginas sin origen OCR: instala Tesseract o"
-                        + " revisa su configuración");
-            }
+        if (!scannedWithoutOcr.isEmpty()) {
+            return refused("El escaneado " + scannedWithoutOcr.getFirst() + " tiene páginas sin origen OCR: instala"
+                    + " Tesseract o revisa su configuración");
         }
         RunFingerprint fingerprint = RunFingerprint.of(dataset, MODELS, classifierModel.get(), settings);
         Path fingerprintFile = runDirectory.resolve(RunFingerprint.FILE);

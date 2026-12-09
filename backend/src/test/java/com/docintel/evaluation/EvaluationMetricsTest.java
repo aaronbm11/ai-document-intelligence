@@ -264,14 +264,15 @@ class EvaluationMetricsTest {
                 TestAttempts.of("inv-12", HAIKU).extracted(RepoLabels.extraction("inv-12"),
                         ValidationDecision.NEEDS_REVIEW,
                         new ExpectedFinding(FindingCode.NIF_INVALIDO, "issuer.taxId")).build(),
-                TestAttempts.of("uns-01", HAIKU)
-                        .failed(PipelineStage.CLASSIFICATION, ExtractionFailureReason.INVALID_RESPONSE).build());
+                TestAttempts.of("inv-03", HAIKU).failed(PipelineStage.EXTRACTION, ExtractionFailureReason.TRUNCATED)
+                        .extractionType(DocumentType.INVOICE).build());
 
-        ModelMetrics metrics = metrics(
-                List.of(document("inv-01"), document("inv-02"), document("inv-12"), document("uns-01")), attempts);
+        EvaluationMetrics.Result result = EvaluationMetrics.compute(dataset("inv-01", "inv-02", "inv-12", "inv-03"),
+                List.of(HAIKU), attempts);
 
-        assertThat(metrics.decisionAgreement()).isEqualTo(new Ratio(2, 4));
-        assertThat(metrics.decisionAgreement().percent()).isEqualByComparingTo("50.0");
+        assertThat(result.commonExtractionSet()).containsExactly("inv-01", "inv-02", "inv-12", "inv-03");
+        assertThat(result.metrics().getFirst().decisionAgreement()).isEqualTo(new Ratio(2, 4));
+        assertThat(result.metrics().getFirst().decisionAgreement().percent()).isEqualByComparingTo("50.0");
     }
 
     // Spec: model-evaluation / Requirement: Acuerdo con la decisión esperada y errores sembrados / Scenario: Ambigua frente a revisión esperada

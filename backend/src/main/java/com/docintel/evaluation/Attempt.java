@@ -77,9 +77,10 @@ public record Attempt(
     /** Motivos que abortan la ejecución. */
     public static final Set<ExtractionFailureReason> ABORTING = Set.of(ExtractionFailureReason.NOT_CONFIGURED,
             ExtractionFailureReason.AUTHENTICATION_FAILED, ExtractionFailureReason.REQUEST_REJECTED);
-    /** Motivos que pueden haberse cobrado sin traer metadatos. */
-    private static final Set<ExtractionFailureReason> MAYBE_CHARGED = Set.of(ExtractionFailureReason.TIMEOUT,
-            ExtractionFailureReason.PROVIDER_UNAVAILABLE);
+    /** Motivos que la API no cobra: sin metadatos no imputan nada. */
+    private static final Set<ExtractionFailureReason> NOT_CHARGED = Set.of(ExtractionFailureReason.RATE_LIMITED,
+            ExtractionFailureReason.AUTHENTICATION_FAILED, ExtractionFailureReason.NOT_CONFIGURED,
+            ExtractionFailureReason.REQUEST_REJECTED);
 
     /** Página procesada: número, origen del texto y caracteres. */
     public record PageInfo(int number, TextSource source, int chars) {}
@@ -177,10 +178,13 @@ public record Attempt(
                 List.of(), calls, imputed);
     }
 
-    /** Peor caso de la llamada que falló si pudo cobrarse y no trajo metadatos; si no, 0. */
+    /**
+     * Peor caso de la llamada que falló si no trajo metadatos y su motivo puede cobrarse (todos salvo
+     * {@code RATE_LIMITED}, {@code AUTHENTICATION_FAILED}, {@code NOT_CONFIGURED} y {@code REQUEST_REJECTED}); si no, 0.
+     */
     static BigDecimal imputed(PipelineResult.Failed failed, WorstCase worstCase) {
         boolean hasMetadata = failed.usage().calls().stream().anyMatch(call -> call.stage() == failed.stage());
-        if (hasMetadata || !MAYBE_CHARGED.contains(failed.reason())) {
+        if (hasMetadata || NOT_CHARGED.contains(failed.reason())) {
             return BigDecimal.ZERO;
         }
         return failed.stage() == PipelineStage.CLASSIFICATION ? worstCase.classification() : worstCase.extraction();

@@ -112,6 +112,36 @@ class AttemptLogTest {
         assertThat(AttemptLog.totalSpent(out)).isEqualByComparingTo("0.16936");
     }
 
+    private static Attempt failedWithoutMetadata(ExtractionFailureReason reason) {
+        ExtractionMetadata classification = new ExtractionMetadata("anthropic", "claude-haiku-5-5",
+                "classification/v1", 1100, 100, 900, new BigDecimal("0.00016"));
+        PipelineResult.Failed failed = new PipelineResult.Failed(PipelineStage.EXTRACTION, reason, "fallo",
+                new LlmUsage(List.of(new LlmCall(PipelineStage.CLASSIFICATION, classification))));
+        WorstCase worst = CostEstimate.worstCase(1200, CostEstimateTest.SONNET, CostEstimateTest.HAIKU, 16_000);
+        return Attempt.from(failed,
+                new Attempt.Context("inv-01", "claude-sonnet-5-5", Phase.FULL, TestAttempts.AT, worst), null);
+    }
+
+    // Spec: model-evaluation / Requirement: Coste imputado a llamadas sin metadatos / Scenario: Respuesta ilegible sin metadatos con el peor caso imputado
+    @Test
+    void respuestaIlegibleSinMetadatosConElPeorCasoImputado(@TempDir Path out) throws Exception {
+        Attempt attempt = failedWithoutMetadata(ExtractionFailureReason.INVALID_RESPONSE);
+        AttemptLog.append(Files.createDirectories(out.resolve("r1")).resolve(AttemptLog.FILE), attempt);
+
+        assertThat(attempt.imputedCostUsd()).isEqualByComparingTo("0.1692");
+        assertThat(AttemptLog.totalSpent(out)).isEqualByComparingTo("0.16936");
+    }
+
+    // Spec: model-evaluation / Requirement: Coste imputado a llamadas sin metadatos / Scenario: Límite de peticiones sin coste imputado
+    @Test
+    void limiteDePeticionesSinCosteImputado(@TempDir Path out) throws Exception {
+        Attempt attempt = failedWithoutMetadata(ExtractionFailureReason.RATE_LIMITED);
+        AttemptLog.append(Files.createDirectories(out.resolve("r1")).resolve(AttemptLog.FILE), attempt);
+
+        assertThat(attempt.imputedCostUsd()).isEqualByComparingTo("0");
+        assertThat(AttemptLog.totalSpent(out)).isEqualByComparingTo("0.00016");
+    }
+
     @Test
     void otrosMotivosNoImputanNada() {
         WorstCase worst = new WorstCase(new BigDecimal("0.01"), new BigDecimal("0.30"));
@@ -122,9 +152,13 @@ class AttemptLogTest {
                     LlmUsage.none());
             assertThat(Attempt.imputed(failed, worst)).as(reason.name()).isEqualByComparingTo("0");
         }
-        PipelineResult.Failed unavailable = new PipelineResult.Failed(PipelineStage.CLASSIFICATION,
-                ExtractionFailureReason.PROVIDER_UNAVAILABLE, "fallo", LlmUsage.none());
-        assertThat(Attempt.imputed(unavailable, worst)).isEqualByComparingTo("0.01");
+        for (ExtractionFailureReason reason : List.of(ExtractionFailureReason.PROVIDER_UNAVAILABLE,
+                ExtractionFailureReason.TIMEOUT, ExtractionFailureReason.TRUNCATED, ExtractionFailureReason.REFUSED,
+                ExtractionFailureReason.EMPTY_RESPONSE, ExtractionFailureReason.INVALID_RESPONSE)) {
+            PipelineResult.Failed charged = new PipelineResult.Failed(PipelineStage.CLASSIFICATION, reason, "fallo",
+                    LlmUsage.none());
+            assertThat(Attempt.imputed(charged, worst)).as(reason.name()).isEqualByComparingTo("0.01");
+        }
     }
 
     private static final class StandardOpenOption {

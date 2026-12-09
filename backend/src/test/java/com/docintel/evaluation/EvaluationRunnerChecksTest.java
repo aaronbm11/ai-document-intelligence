@@ -134,6 +134,20 @@ class EvaluationRunnerChecksTest {
         assertNoCalls(fixture);
     }
 
+    // Spec: model-evaluation / Requirement: Comprobaciones antes de gastar / Scenario: Escaneado sin OCR
+    @Test
+    void escaneadoSinOcrFueraDeLaPiloto() {
+        Path dataset = EvaluationFakes.copyDataset(temp.resolve("dataset"), "inv-02", "dn-01", "uns-01", "inv-10");
+        EvaluationFakes.Fixture fixture = new EvaluationFakes.Fixture(dataset, temp.resolve("out"));
+
+        EvaluationRunner.RunResult result = fixture.run("--run=r1", "--phase=pilot", "--confirm-spend");
+
+        assertThat(result.status()).isEqualTo(RunStatus.REFUSED);
+        assertThat(result.message()).contains("inv-10").contains("OCR");
+        assertNoCalls(fixture);
+        assertThat(fixture.runDirectory("r1")).doesNotExist();
+    }
+
     private static Attempt completed(String docId, String model) {
         return TestAttempts.of(docId, model).extracted(RepoLabels.extraction(docId),
                 com.docintel.validation.ValidationDecision.VALID).cost("0.01").build();

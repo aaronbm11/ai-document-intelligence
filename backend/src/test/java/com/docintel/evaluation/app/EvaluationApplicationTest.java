@@ -97,6 +97,25 @@ class EvaluationApplicationTest {
         }
     }
 
+    // Spec: model-evaluation / Requirement: Llamadas sin reintentos en la evaluación / Scenario: Reintentos desactivados y tiempo máximo en la evaluación
+    @Test
+    void unErrorDelServidorNoSeReintenta(@TempDir Path temp) {
+        Path dataset = EvaluationFakesAccess.copyDataset(temp.resolve("dataset"), "inv-02");
+        try (FakeAnthropicApi api = new FakeAnthropicApi()) {
+            api.enqueue(ClaudeResponses.error(500, "api_error", "error de prueba"),
+                    ClaudeResponses.classification().response());
+            ConfigurableApplicationContext context = EvaluationAppTestSupport.start(Map.of(
+                            EvaluationAppTestSupport.BASE_URL, api.baseUrl(),
+                            "docintel.extraction.claude.api-key", KEY),
+                    "--run=prueba", "--phase=pilot", "--confirm-spend", "--dataset=" + dataset,
+                    "--out=" + temp.resolve("out"));
+
+            // INTERRUPTED: código de salida 4, tras una sola petición.
+            assertThat(SpringApplication.exit(context)).isEqualTo(4);
+            assertThat(api.requestCount()).isEqualTo(1);
+        }
+    }
+
     // Spec: model-evaluation / Requirement: Tests de la evaluación sin LLM real / Scenario: Base-url que no es de bucle local
     @Test
     void baseUrlQueNoEsDeBucleLocal() {

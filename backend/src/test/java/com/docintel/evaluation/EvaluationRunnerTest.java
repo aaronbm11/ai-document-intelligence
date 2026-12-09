@@ -291,6 +291,50 @@ class EvaluationRunnerTest {
                 .isEqualByComparingTo(new BigDecimal("3.80").add(new BigDecimal("0.01922")));
     }
 
+    /** Tope igual al peor caso de (inv-02, Opus) más 0,01 USD. */
+    private static String capJustAboveOpusWorstCase(EvaluationFakes.Fixture fixture) {
+        long chars = EvaluationFakes.texts(fixture.dataset).get("inv-02").values().stream()
+                .mapToLong(String::length).sum();
+        return CostEstimate.worstCase(chars, fixture.factory.prices.get(OPUS), fixture.factory.prices.get(HAIKU),
+                16_000).total().add(new BigDecimal("0.01")).toPlainString();
+    }
+
+    // Spec: model-evaluation / Requirement: Tope de gasto acumulado / Scenario: Tope superado por el siguiente documento
+    @Test
+    void elGastoDeLaEjecucionCuentaParaElTope() {
+        EvaluationFakes.Fixture fixture = fixture();
+
+        // Haiku y Sonnet gastan 0,01922 USD > 0,01: con ese gasto, el par de Opus ya no cabe en el tope.
+        EvaluationRunner.RunResult result = fixture.run("--run=r1", "--phase=pilot", "--confirm-spend",
+                "--max-usd=" + capJustAboveOpusWorstCase(fixture));
+
+        assertThat(result.status()).isEqualTo(RunStatus.CAP_REACHED);
+        assertThat(fixture.factory.extractionOrder()).containsExactly("inv-02 " + HAIKU, "inv-02 " + SONNET);
+    }
+
+    // Spec: model-evaluation / Requirement: Tope de gasto acumulado / Scenario: Tope superado por el siguiente documento
+    // Spec: model-evaluation / Requirement: Coste imputado a llamadas sin metadatos / Scenario: Tiempo agotado sin metadatos con el peor caso imputado
+    @Test
+    void elGastoImputadoDeLaPropiaEjecucionCuentaParaElTope() {
+        EvaluationFakes.Fixture fixture = fixture();
+        String cap = capJustAboveOpusWorstCase(fixture);
+        fixture.factory.fail("inv-02", HAIKU, () -> failure(ExtractionFailureReason.TIMEOUT, null));
+        assertThat(fixture.run("--run=r1", "--phase=pilot", "--confirm-spend", "--max-usd=" + cap).status())
+                .isEqualTo(RunStatus.INTERRUPTED);
+        Attempt timeout = fixture.attempts("r1").getFirst();
+        assertThat(timeout.isFinal()).isFalse();
+        assertThat(timeout.imputedCostUsd()).isPositive();
+        // El gasto previo (clasificación más el peor caso imputado) aún deja sitio para Opus.
+        assertThat(spent(fixture)).isLessThan(new BigDecimal("0.01"));
+
+        EvaluationFakes.Fixture second = new EvaluationFakes.Fixture(fixture.dataset, fixture.out);
+        EvaluationRunner.RunResult result = second.run("--run=r1", "--phase=pilot", "--confirm-spend",
+                "--max-usd=" + cap);
+
+        assertThat(result.status()).isEqualTo(RunStatus.CAP_REACHED);
+        assertThat(second.factory.extractionOrder()).containsExactly("inv-02 " + HAIKU, "inv-02 " + SONNET);
+    }
+
     // Spec: model-evaluation / Requirement: Piloto y proyección de la pasada completa / Scenario: Proyección tras la piloto
     @Test
     void proyeccionTrasLaPiloto() {

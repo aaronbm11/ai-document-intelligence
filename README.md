@@ -265,6 +265,10 @@ reanudar tras un corte con la misma orden) y el informe (`report.md` y `report.j
 `docs/evaluacion/`. Antes de cada par (documento, modelo), si lo gastado más su peor caso supera el tope, para sin llamar.
 El coste es una estimación con los precios configurados, no la factura del proveedor.
 
+**No cortes el proceso (Ctrl+C) mientras hace una llamada:** la llamada puede cobrarse sin quedar registrada en
+`attempts.jsonl`, y entonces no cuenta para el tope. Si hay que pararlo, mejor esperar a que termine el par en curso (cada
+par se anota en la salida en cuanto acaba).
+
 **Coste esperado:** unos 0,11 USD la piloto y unos 1,5 USD la pasada completa (2,3 USD con un 50 % de margen).
 
 Códigos de salida: 0 (plan o fase terminada), 2 (argumentos no válidos o se niega antes de gastar), 3 (tope), 4
