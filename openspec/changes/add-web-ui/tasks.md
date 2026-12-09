@@ -187,12 +187,13 @@ Al terminar, está completo el flujo: corregir, aprobar y rechazar.
   - Cada una a 1440 × 900 en es claro, es oscuro y en claro, y a 390 × 844 en es claro.
   - Revisarlas con la decisión 11 delante y corregir solapes, cortes de texto y desalineaciones. La sesión principal las mirará
     después.
-- [ ] 6.3 Documentación:
+- [x] 6.3 Documentación:
   - `README.md`: la web en `http://127.0.0.1:3000` como forma principal de usar la demo, con el aviso de coste; qué hacer con una demo
     ya creada (`docker compose up --build -d` conserva los datos y `down -v` los borra); desarrollo con `npm run dev` y
     `DOCINTEL_API`; `npm run check`, `scripts/e2e.sh` y la descarga de navegadores; y cómo regenerar el contrato.
   - `CLAUDE.md`, en las convenciones: estructura de `frontend/`, importes como cadena y nunca como `number`, textos siempre en las dos
-    tablas, `fetch` simulado o LLM falso en los tests, y regenerar `frontend/contract/` al cambiar la API.
+    tablas, `fetch` simulado o LLM falso en los tests, y regenerar `frontend/contract/` al cambiar la API. **Aplazado:** el texto
+    está redactado, pero `CLAUDE.md` solo cambia con el visto bueno explícito del usuario, que queda pendiente para otro momento.
   - Comentarios de cabecera de `compose.yaml` y de los dos scripts.
 - [x] 6.4 Verificación final: `env -u ANTHROPIC_API_KEY ./mvnw verify`, `npm ci`, `npm run check`, `npm audit`,
   `scripts/smoke-compose.sh`, `scripts/e2e.sh` y `openspec validate add-web-ui --strict`.

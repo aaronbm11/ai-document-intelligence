@@ -871,6 +871,24 @@ nuevos detectan todas las que cambian el comportamiento.
   y se ven en la web.
 - **Quedan cuatro detalles visuales menores,** para corregir con lo que diga el usuario al probarla.
 
+**Pruebas del usuario y paleta cálida.** Para probar la web se generaron siete PDF sintéticos:
+- dos facturas correctas, una de ellas con IRPF;
+- una factura con tres errores a propósito;
+- dos albaranes, uno de ellos de dos páginas;
+- una factura escaneada;
+- una carta no soportada.
+
+Tras probarla, el usuario pidió colores más cálidos, tirando al rojo, y se aplicó una paleta nueva (tarea 5.7):
+- **Fondos y texto:** fondo crema y texto marrón.
+- **Acción:** terracota.
+- **Errores:** carmesí rosado, para no confundirlos con la acción. Además, «Rechazar» pasa a llevar solo contorno.
+- **Contrastes:** un test unitario los calcula leyendo el propio CSS.
+
+**Una decisión de proceso:** en retoques pequeños y reversibles como este no hace falta el ciclo completo de revisores. Basta
+con comprobar que compila y pasan los tests, y el usuario prueba y decide.
+
+**`CLAUDE.md` sin tocar:** las normas del frontend quedan redactadas en la tarea 6.3, pendientes del visto bueno del usuario.
+
 ## Pendiente de documentar
 
 - [x] Explicación de la interfaz `DocumentExtractor` y del patrón de adaptadores.

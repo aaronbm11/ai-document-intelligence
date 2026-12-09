@@ -474,8 +474,8 @@ habrá.
 
 - **Colores de la secuencia.** La hoja es siempre blanca, así que lo que se dibuja sobre ella usa los valores claros en los
   dos temas: la línea de luz va en la acción clara `#9A3A16` (7,02:1 sobre blanco; la acción oscura quedaría a 2,31:1), y
-  la franja y los subrayados, en rotulador `#FFE04A` con `multiply`. El sello va en acción clara, con contorno doble y sin
-  relleno: es el tipo del documento, no un error, y nunca usa el color mal. El tique es papel con texto en tinta y suave;
+  la franja y los subrayados, en rotulador `#FFE04A` con `multiply`. El sello va en acción clara, con contorno de 3 px sobre
+  blanco: es el tipo del documento, no un error, y nunca usa el color mal. El tique es papel con texto en tinta y suave;
   la cruz de la línea con error y el título del error van en mal, con su icono y su texto.
 - Cada línea terminada lleva una marca y su duración real. La línea en curso lleva un contador de segundos.
 - Al terminar no se cambia de pantalla sola: el foco va al título del resultado.
