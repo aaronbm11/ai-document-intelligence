@@ -69,6 +69,12 @@ se salta pasos. Si dos rondas de revisión siguen bloqueadas, se para y pregunta
   extractor falso o respuestas grabadas. Las llamadas reales solo se hacen en la evaluación, y siempre con
   confirmación del usuario porque cuestan dinero.
 - **Secretos:** las claves van en variables de entorno o en `.env`, que está en `.gitignore`. Nunca se suben al repositorio.
+- **Frontend (`frontend/`):** `src/api` (cliente, esquemas y contrato), `src/app` (rutas, cabecera y preferencias),
+  `src/features` (`upload`, `documents` y `review`), `src/pdf`, `src/i18n`, `src/components`, `src/lib` y `e2e` (Playwright).
+  - Los importes son cadenas de principio a fin, nunca `number`.
+  - Los textos van siempre en las dos tablas, `src/i18n/es.ts` y `src/i18n/en.ts`.
+  - Los tests usan `fetch` simulado o el LLM falso de `e2e/`, nunca la API real de Anthropic.
+  - Al cambiar la API, se regenera `frontend/contract/` (la orden está en el README).
 
 ## Reglas específicas del LLM
 
