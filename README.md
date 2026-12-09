@@ -3,6 +3,46 @@
 Recibe PDF de facturas y albaranes, extrae sus datos con un LLM (Claude) y los convierte en datos estructurados,
 validados y revisables por una persona. Backend en Java 21 + Spring Boot con PostgreSQL y web en React + TypeScript.
 
+## Cómo levantarlo, en corto
+
+1. Instala Docker con Compose v2.
+2. `cp .env.example .env` y pon tu clave de Anthropic en `ANTHROPIC_API_KEY`.
+3. `docker compose up --build`.
+4. Abre **`http://127.0.0.1:3000`** y sube un PDF.
+
+Los detalles están en [Arrancar la demo](#arrancar-la-demo).
+
+## Stack tecnológico
+
+| Parte | Tecnología |
+|---|---|
+| Backend | Java 21, Spring Boot 4.2 (monolito modular), Spring Data JPA, Flyway, Bean Validation |
+| Lectura de PDF | Apache PDFBox para el texto y Tesseract para el OCR de páginas escaneadas |
+| LLM | Claude (Anthropic), con el SDK oficial `anthropic-java` y salida estructurada con esquema JSON |
+| Base de datos | PostgreSQL |
+| Frontend | React 19 + TypeScript, Vite, Tailwind CSS + shadcn/ui, TanStack Query, Zod, pdf.js |
+| Tests | JUnit 5, AssertJ y Testcontainers en el backend; Vitest y Playwright (con axe) en la web |
+| Entorno | Docker Compose: PostgreSQL, backend y web (nginx, que también hace de proxy de la API) |
+| Especificaciones | OpenSpec: cada cambio se especifica y se revisa antes de programarlo (`openspec/`) |
+
+## Un proveedor de LLM intercambiable
+
+La lógica de negocio no conoce a ningún proveedor de LLM. Solo usa dos interfaces propias del módulo `extraction`:
+
+- `DocumentClassifier`: decide si el PDF es una factura, un albarán o un documento no soportado.
+- `DocumentExtractor`: extrae los campos, cada uno con su valor, su página y la cita que lo respalda.
+
+Claude es el primer proveedor y vive en un adaptador, `extraction/adapter/claude`. Es el único sitio del proyecto que importa
+el SDK de Anthropic. Para añadir otro proveedor:
+
+1. Crea un adaptador nuevo, por ejemplo `extraction/adapter/otro`, que implemente las dos interfaces.
+2. Haz que devuelva los mismos resultados normalizados y lance `ExtractionFailedException` cuando falle.
+3. Registra sus beans de Spring en lugar de los de Claude.
+
+Como el resto del sistema no cambia, la validación, la revisión y la web funcionan igual con cualquier proveedor. Además, en
+cada extracción se guardan el proveedor, el modelo exacto, la versión del prompt, los tokens, la latencia y el coste estimado.
+Así se pueden comparar modelos.
+
 ## Requisitos
 
 - Docker con Compose v2.
