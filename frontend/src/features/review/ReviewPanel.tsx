@@ -45,7 +45,7 @@ export function ReviewPanel() {
           </p>
         )}
         <div className="flex flex-wrap justify-between gap-3 max-sm:*:grow">
-          <Button variant="outline" {...button} onClick={() => openDialog('REJECTION')}>
+          <Button variant="destructive" {...button} onClick={() => openDialog('REJECTION')}>
             <Ban aria-hidden />
             {t('review.reject')}
           </Button>

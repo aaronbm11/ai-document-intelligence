@@ -159,7 +159,7 @@ Al terminar, está completo el flujo: corregir, aprobar y rechazar.
     final, como `scripts/e2e.sh`). Ni su código de salida ni los escenarios de limpieza cambian.
   - Al acabar, repetir la verificación de 6.4.
 
-- [ ] 5.7 Paleta cálida (decisión 11, «Color», y decisión 12, «Colores de la secuencia»; petición del usuario tras probar la web):
+- [x] 5.7 Paleta cálida (decisión 11, «Color», y decisión 12, «Colores de la secuencia»; petición del usuario tras probar la web):
   - Tokens de los dos temas en `frontend/src/styles/index.css` con los valores de la tabla, incluido el nuevo `marker-edge` (solo en
     claro) y `--marker-foreground` `#2B1D16`.
   - Colores escritos a mano que siguen con la paleta verde: `--primary` y `--muted` de `src/features/upload/processing.css` (la línea

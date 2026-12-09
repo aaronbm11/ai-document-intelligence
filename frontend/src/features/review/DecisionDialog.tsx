@@ -1,4 +1,4 @@
-import { TriangleAlert } from 'lucide-react'
+import { Ban, Stamp, TriangleAlert } from 'lucide-react'
 import { useId } from 'react'
 import {
   AlertDialog,
@@ -101,7 +101,13 @@ function Decision({ type }: { type: DecisionType }) {
         <Button variant="outline" disabled={sending} focusableWhenDisabled onClick={closeDialog}>
           {t('review.cancel')}
         </Button>
-        <Button disabled={activity.phase !== 'idle'} focusableWhenDisabled onClick={singleClick(decide)}>
+        <Button
+          variant={type === 'APPROVAL' ? 'default' : 'destructive'}
+          disabled={activity.phase !== 'idle'}
+          focusableWhenDisabled
+          onClick={singleClick(decide)}
+        >
+          {type === 'APPROVAL' ? <Stamp aria-hidden /> : <Ban aria-hidden />}
           {t(sending ? 'review.sending' : type === 'APPROVAL' ? 'review.approve' : 'review.reject')}
         </Button>
       </AlertDialogActions>

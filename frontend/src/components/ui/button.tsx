@@ -12,6 +12,9 @@ export const buttonVariants = cva(
           'border-primary bg-primary text-primary-foreground not-disabled:not-aria-disabled:hover:bg-[color-mix(in_oklab,var(--primary),var(--foreground)_18%)]',
         outline:
           'border-input bg-card text-foreground not-disabled:not-aria-disabled:hover:bg-muted aria-expanded:bg-muted disabled:border-border disabled:text-muted-foreground aria-disabled:border-border aria-disabled:text-muted-foreground',
+        // Lo destructivo nunca va relleno: así no se confunde con la acción, que tiene una claridad parecida.
+        destructive:
+          'border-destructive bg-card text-destructive not-disabled:not-aria-disabled:hover:bg-destructive-surface disabled:border-border disabled:text-muted-foreground aria-disabled:border-border aria-disabled:text-muted-foreground',
         ghost:
           'border-transparent text-foreground not-disabled:not-aria-disabled:hover:bg-muted aria-expanded:bg-muted',
       },

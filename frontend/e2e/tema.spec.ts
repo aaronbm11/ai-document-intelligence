@@ -1,8 +1,8 @@
 import { expect, type Page } from '@playwright/test'
 import { test } from './web'
 
-const LIGHT = 'rgb(237, 241, 240)'
-const DARK = 'rgb(12, 20, 19)'
+const LIGHT = 'rgb(245, 237, 227)'
+const DARK = 'rgb(22, 16, 12)'
 
 const background = (page: Page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor)
 

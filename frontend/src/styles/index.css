@@ -9,25 +9,27 @@
 :root {
   color-scheme: light dark;
 
-  --background: light-dark(#edf1f0, #0c1413);
-  --card: light-dark(#ffffff, #141f1d);
-  --muted: light-dark(#e2e8e6, #1d2a28);
-  --foreground: light-dark(#12211f, #e7efed);
-  --muted-foreground: light-dark(#4a5c58, #a3b4b0);
-  --border: light-dark(#c9d3d0, #2c3b38);
-  --input: light-dark(#6e807b, #748883);
-  --primary: light-dark(#0b5a57, #6fd0c5);
-  --primary-foreground: light-dark(#ffffff, #08211f);
+  --background: light-dark(#f5ede3, #16100c);
+  --card: light-dark(#fffbf5, #201814);
+  --muted: light-dark(#ece1d3, #2c221c);
+  --foreground: light-dark(#2b1d16, #f4eae0);
+  --muted-foreground: light-dark(#664d40, #c4af9f);
+  --border: light-dark(#dccbb9, #45362c);
+  --input: light-dark(#8a6f5e, #9c8473);
+  --primary: light-dark(#9a3a16, #ef9466);
+  --primary-foreground: light-dark(#ffffff, #2a0d05);
   --marker: #ffe04a;
-  --marker-foreground: #12211f;
-  --ok: light-dark(#1e6b3c, #84d6a0);
-  --ok-surface: light-dark(#dff1e4, #12301d);
-  --warn: light-dark(#7f4a00, #f5bf66);
-  --warn-surface: light-dark(#ffebc7, #3a2803);
-  --destructive: light-dark(#a3262a, #ff9d98);
-  --destructive-surface: light-dark(#fbe3e2, #41171a);
-  --info: light-dark(#24558f, #9cc4f5);
-  --info-surface: light-dark(#e0ebf8, #152c47);
+  --marker-foreground: #2b1d16;
+  /* Solo en claro: sobre el papel crema, el amarillo apenas se distingue por claridad. */
+  --marker-edge: light-dark(#8a6a00, transparent);
+  --ok: light-dark(#3d6420, #a8d483);
+  --ok-surface: light-dark(#e6f0d6, #1e2d13);
+  --warn: light-dark(#7e4e00, #f1be5e);
+  --warn-surface: light-dark(#fbe7be, #392805);
+  --destructive: light-dark(#9b1546, #ff92b4);
+  --destructive-surface: light-dark(#f9e0ea, #441425);
+  --info: light-dark(#2c5a86, #9ec3ee);
+  --info-surface: light-dark(#e1eaf4, #172a40);
 }
 
 :root[data-theme='light'] {
@@ -73,6 +75,7 @@
   --color-ring: var(--primary);
   --color-marker: var(--marker);
   --color-marker-foreground: var(--marker-foreground);
+  --color-marker-edge: var(--marker-edge);
   --color-ok: var(--ok);
   --color-ok-surface: var(--ok-surface);
   --color-warn: var(--warn);
@@ -247,7 +250,7 @@
   }
 
   & ::selection {
-    background: rgb(11 90 87 / 0.3);
+    background: rgb(154 58 22 / 0.3);
     color: transparent;
   }
 }

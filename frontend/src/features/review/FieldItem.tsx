@@ -420,7 +420,7 @@ function EvidenceButton({
       <span
         className={cn(
           'inline-flex items-center gap-1.5 rounded-sm px-1.5 py-0.5 font-[550] whitespace-nowrap tabular-nums group-hover:underline',
-          marker ? 'bg-marker text-marker-foreground' : 'border border-input text-foreground',
+          marker ? 'border border-marker-edge bg-marker text-marker-foreground' : 'border border-input text-foreground',
         )}
       >
         {marker && <Highlighter aria-hidden className="size-3.5 shrink-0" />}
