@@ -236,7 +236,7 @@ sembrados detectados, latencia media y p90, tokens y coste estimado (total y por
 los documentos que los tres modelos han procesado y clasificado bien, y el informe nombra el modelo con mejor relación
 calidad/coste (el más barato entre los que quedan a 2 puntos o menos del mejor acierto por campo).
 
-**Regenerar el dataset** (gratis, sin LLM; los bytes son deterministas):
+**Regenerar el dataset** (gratis, sin LLM; con la misma versión de Java los bytes salen idénticos):
 
 ```bash
 cd backend && ./mvnw -Pdataset -Dgroups=dataset test
@@ -269,7 +269,7 @@ El coste es una estimación con los precios configurados, no la factura del prov
 `attempts.jsonl`, y entonces no cuenta para el tope. Si hay que pararlo, mejor esperar a que termine el par en curso (cada
 par se anota en la salida en cuanto acaba).
 
-**Coste esperado:** unos 0,11 USD la piloto y unos 1,5 USD la pasada completa (2,3 USD con un 50 % de margen).
+**Coste esperado:** unos 0,11 USD la piloto y unos 1,5 USD la pasada completa (unos 2,2 USD con un 50 % de margen).
 
 Códigos de salida: 0 (plan o fase terminada), 2 (argumentos no válidos o se niega antes de gastar), 3 (tope), 4
 (interrumpida: se reanuda con la misma orden) y 5 (abortada: credenciales, configuración o petición rechazada).
