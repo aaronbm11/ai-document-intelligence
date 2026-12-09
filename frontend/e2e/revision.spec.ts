@@ -1,5 +1,5 @@
 import { type APIRequestContext, expect, type Page } from '@playwright/test'
-import { doubtfulInvoicePdf } from './pdfs'
+import { doubtfulInvoicePdf, twoLineInvoicePdf } from './pdfs'
 import { processPdf, test, uniqueReference, uploadWithApi } from './web'
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
@@ -113,4 +113,31 @@ test('una fecha a medias no se guarda', { tag: '@firefox' }, async ({ page, requ
   await date.fill('2026-12-27')
   await expect(page.getByText('La fecha está incompleta.')).toBeHidden()
   await expect(page.getByText('1 cambio sin guardar')).toBeVisible()
+})
+
+// En navegadores de verdad, que borran los saltos de un control, y con la API, que rechaza los caracteres no admitidos.
+// Spec: web-review / Requirement: Textos extraídos de varios renglones / Scenario: Corregir una dirección de dos renglones
+// Spec: web-review / Requirement: Textos extraídos de varios renglones / Scenario: Confirmar un valor con caracteres de control
+test('corregir y confirmar direcciones de dos renglones', { tag: '@firefox' }, async ({ page, request }) => {
+  const { id } = await uploadWithApi(request, 'direcciones.pdf', await twoLineInvoicePdf())
+  const extracted = await (await request.get(`/api/documents/${id}`)).json()
+  expect(extracted.review.extraction.fields.issuer.address.value).toBe('C/ Mayor 1\n28001 Madrid')
+  await page.goto(`/documents/${id}`)
+
+  const issuer = page.locator('[data-field="issuer.address"]')
+  await issuer.getByRole('button', { name: /^Corregir/ }).click()
+  await expect(issuer.locator('input')).toHaveValue('C/ Mayor 1 28001 Madrid')
+  await page.keyboard.press('End')
+  await expect(page.getByText(/sin guardar$/)).toHaveCount(0)
+  await page.keyboard.type(' (España)')
+  await page.locator('[data-field="recipient.address"]').getByRole('button', { name: /^Confirmar valor/ }).click()
+  await expect(page.getByText('Se guardará C/ Sol 4 46001 Valencia')).toBeVisible()
+  await expect(page.getByText('2 cambios sin guardar')).toBeVisible()
+  await page.getByLabel('Tu nombre').fill('Ana López')
+  await button(page, 'Guardar').click()
+  await expect(page.getByText('Cambios guardados.')).toBeVisible()
+
+  const { review } = await (await request.get(`/api/documents/${id}`)).json()
+  expect(review.extraction.fields.issuer.address.value).toBe('C/ Mayor 1 28001 Madrid (España)')
+  expect(review.extraction.fields.recipient.address.value).toBe('C/ Sol 4 46001 Valencia')
 })

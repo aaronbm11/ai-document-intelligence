@@ -145,6 +145,19 @@ Al terminar, está completo el flujo: corregir, aprobar y rechazar.
 - [x] 5.5 Recorridos en la web real. El completo, también en Firefox.
   - Escenarios: `web-review` / «Revisión completa contra el backend real» (todos); `web-app` / «Sin terceros ni datos guardados en el
     navegador» (todos).
+- [x] 5.6 Correcciones de la revisión de código:
+  - Conversión de los textos extraídos y firma sin opción marcada (decisión 6). La conversión es una función pura que usan el control y
+    «Confirmar valor».
+  - Escenarios de `web-review`: «Textos extraídos de varios renglones» y «Firma con formato no reconocido» (todos).
+  - Tests que faltan de la decisión 7:
+    - `reviewState.ts`: una corrección idéntica de otra persona no se toma como propia; una decisión con otro motivo, tampoco; y «Tu
+      corrección anterior sí se guardó» no sale si la entrada se iba a borrar.
+    - `useReview.ts`, donde se pueda observar: la cancelación de las cargas en curso, la guarda de envío en curso y `forget()` tras un 422 y
+      un 409.
+    - `queryClient.ts`: `networkMode: 'always'` en consultas y acciones.
+  - `scripts/smoke-compose.sh` borra al terminar las imágenes `docintel-smoke-*` que construye, y solo esas (`--rmi local` en la limpieza
+    final, como `scripts/e2e.sh`). Ni su código de salida ni los escenarios de limpieza cambian.
+  - Al acabar, repetir la verificación de 6.4.
 
 ## 6. Acabado y cierre
 

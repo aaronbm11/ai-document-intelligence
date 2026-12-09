@@ -168,6 +168,22 @@ zona horaria no cambie el día.
 «Dejar vacío» aparece en los campos con valor o con formato no reconocido. Al pulsarlo, el control se sustituye por «Se dejará vacío» y
 «Deshacer».
 
+**Firma con formato no reconocido.** Mientras no se edite, no hay ninguna opción marcada: ni «Sí» ni «No consta» describen lo que hay. Así,
+elegir «No consta» es un cambio y envía `null`.
+
+**Textos extraídos con caracteres que la API no admite.** El backend guarda el texto del LLM tal cual, pero en una corrección rechaza las
+categorías Unicode `Cc`, `Cf`, `Cs`, `Zl` y `Zp`. Además, `<input type="text">` borra los saltos de línea sin dejar un espacio. Por eso, al
+abrir el control de un campo de texto y al pulsar «Confirmar valor», el valor del documento se convierte así, en orden:
+
+1. Se quitan los caracteres invisibles (`Cf`, como el guion opcional, y `Cs`).
+2. Cada grupo de saltos de línea, tabuladores y demás caracteres de control (`Cc`, `Zl` y `Zp`), con los espacios de alrededor (también U+00A0
+   y U+202F), pasa a ser un solo espacio.
+3. Se quitan los espacios exteriores.
+
+Los demás espacios no cambian. El control contiene el texto convertido, y al confirmar se ve «Se guardará …» si difiere del original. Abrir
+el control, o volver a dejar ese texto, no es un cambio. Si el resultado está en blanco o pasa de 500 caracteres, confirmar da el mismo error
+que escribirlo. Lo que escribe la persona no se convierte: un carácter no admitido sigue siendo un error.
+
 **Mensajes de los hallazgos.** La API escribe las cifras en formato canónico («El total (180.00) no coincide…»). En los 5
 códigos cuyos argumentos son cifras o fechas (`SUMA_LINEAS_INCOHERENTE`, `TOTAL_INCOHERENTE`, `CUOTA_IVA_INCOHERENTE`,
 `VENCIMIENTO_ANTERIOR_A_EMISION` y `CANTIDAD_NO_POSITIVA`), el frontend cambia `-?\d+\.\d+` y `\d{4}-\d{2}-\d{2}` por su

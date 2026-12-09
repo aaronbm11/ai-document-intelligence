@@ -10,7 +10,8 @@
 # - Nunca llama al LLM real: exporta ANTHROPIC_API_KEY vacía (el shell tiene prioridad en la interpolación sobre el
 #   fichero de entorno, que lleva una clave ficticia) y comprueba dentro del contenedor que la clave está vacía antes
 #   de enviar ningún PDF. Si el forzado fallara, la clave ficticia daría un 401 gratuito, no un gasto.
-# - Limpia (down -v y el fichero temporal) al empezar y al terminar, también si falla o se interrumpe.
+# - Limpia (down -v y el fichero temporal) al empezar y al terminar, también si falla o se interrumpe. Al terminar borra
+#   además las imágenes docintel-smoke-* que ha construido, y ninguna otra.
 # - Sale con un código distinto de 0 si falla cualquier comprobación.
 #
 # Uso, desde cualquier sitio y con Docker en marcha: scripts/smoke-compose.sh
@@ -63,7 +64,7 @@ cleanup() {
     fi
     CLEANED=1
     echo "Limpieza: down -v del proyecto ${PROJECT}" >&3
-    compose down -v --remove-orphans >/dev/null 2>&1 || true
+    compose down -v --rmi local --remove-orphans >/dev/null 2>&1 || true
     rm -f "$TMP_ENV"
     rm -f "$WORK_DIR"/*
     rmdir "$WORK_DIR" 2>/dev/null || true

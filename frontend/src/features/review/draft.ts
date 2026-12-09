@@ -3,7 +3,7 @@ import type { Extraction, ReviewDocument } from '@/api/schemas'
 import type { Language } from '@/i18n'
 import { entriesOf, type Reading, readingAt } from './documentView'
 import { parsePath } from './history'
-import { type InputError, parseInput, sameValue } from './input'
+import { cleanText, type InputError, type Parsed, parseInput, sameValue } from './input'
 
 /**
  * Borrador de correcciones (add-web-ui, decisión 7), sin React. No guarda operaciones, sino el resultado que quiere la
@@ -27,7 +27,7 @@ export type Edit =
   | { kind: 'value'; value: string; text: string; language: Language; confirmed?: true }
   | { kind: 'blank' }
   | { kind: 'clear' }
-  | { kind: 'error'; error: InputError; text: string; language: Language }
+  | { kind: 'error'; error: InputError; text: string; language: Language; confirmed?: true }
 
 /** Operación de la API. `slot` es el hueco, o la clave de la entrada, del que sale. */
 export type Operation =
@@ -122,9 +122,14 @@ export function clear(draft: Draft, slot: string): Draft {
   return withEdit(draft, slot, { kind: 'clear' })
 }
 
-/** «Confirmar valor»: se envía el mismo valor, que es como la API registra que una persona lo da por bueno. */
-export function confirm(draft: Draft, slot: string, value: string, language: Language): Draft {
-  return withEdit(draft, slot, { kind: 'value', value, text: value, language, confirmed: true })
+/**
+ * «Confirmar valor»: se envía el mismo valor, que es como la API registra que una persona lo da por bueno. Un texto se convierte
+ * antes, como en su control, y si no se puede guardar es el mismo error que al escribirlo.
+ */
+export function confirm(draft: Draft, slot: string, control: FieldControl, value: string, language: Language): Draft {
+  const text = control === 'text' ? cleanText(value) : value
+  const parsed: Parsed = control === 'text' ? parseInput(control, text, language) : { kind: 'value', value }
+  return withEdit(draft, slot, parsed.kind === 'blank' ? parsed : { ...parsed, text, language, confirmed: true })
 }
 
 export function undoEdit(draft: Draft, slot: string): Draft {
@@ -176,8 +181,12 @@ export function effectOf(edit: Edit | undefined, reading: Reading, control: Fiel
   switch (edit?.kind) {
     case undefined:
       return { kind: 'none' }
-    case 'error':
-      return { kind: 'error', error: edit.error }
+    case 'error': {
+      // Un texto demasiado largo del documento, vuelto a dejar como estaba.
+      const untouched =
+        control === 'text' && !edit.confirmed && reading.value !== null && edit.text.trim() === cleanText(reading.value)
+      return untouched ? { kind: 'none' } : { kind: 'error', error: edit.error }
+    }
     case 'blank':
       // Borrar el texto no vacía el campo.
       return empty ? { kind: 'none' } : { kind: 'error', error: { kind: 'blank' } }

@@ -28,6 +28,7 @@ export const HTML_ISSUER = '<img src=x onerror="window.__xss=1">'
 export const WRONG_PAGE_MARK = 'PRUEBA-PAGINA-9'
 export const HTML_ISSUER_MARK = 'PRUEBA-EMISOR-HTML'
 export const WRONG_TOTAL_MARK = 'PRUEBA-TOTAL-180'
+export const TWO_LINE_MARK = 'PRUEBA-DOS-RENGLONES'
 
 const documents: KnownDocument[] = [
   // Las variantes van primero, porque también llevan el número de la factura.
@@ -48,6 +49,16 @@ const documents: KnownDocument[] = [
     type: 'INVOICE',
     fixture: 'invoice-f-2026-001.json',
     changes: { total: { value: '180.00', page: 1, quote: 'TOTAL 181,50' } },
+  },
+  {
+    number: TWO_LINE_MARK,
+    type: 'INVOICE',
+    fixture: 'invoice-f-2026-001.json',
+    changes: {
+      'issuer.address': { value: 'C/ Mayor 1\n28001 Madrid', page: 1, quote: 'C/ Mayor 1, Valencia' },
+      // Con una cita que no está en la página: sin respaldo, para poder confirmarla.
+      'recipient.address': { value: 'C/ Sol 4 \r\n 46001\tVa\u00ADlencia', page: 1, quote: 'C/ Sol 4, Valencia' },
+    },
   },
   // Antes que la factura, porque el albarán también cita su número.
   { number: 'ALB-0457', type: 'DELIVERY_NOTE', fixture: 'delivery-note-alb-0457.json' },

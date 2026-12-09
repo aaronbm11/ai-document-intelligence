@@ -356,6 +356,105 @@ describe('lo que se escribe', () => {
     expect(posts()).toHaveLength(0)
   })
 
+  const twoLines = (value: string) => {
+    const document = valid()
+    Object.assign(nodeAt(document, 'issuer.address') as object, { value })
+    return document
+  }
+  const unsupported = (value: string) => {
+    const document = twoLines(value)
+    const message = 'La cita no aparece en la página.'
+    document.review.validation = {
+      decision: 'NEEDS_REVIEW',
+      findings: [{ code: 'SIN_RESPALDO', severity: 'ERROR', path: 'issuer.address', message }],
+    }
+    return document
+  }
+
+  // Spec: web-review / Requirement: Textos extraídos de varios renglones / Scenario: Corregir una dirección de dos renglones
+  test('corregir una dirección de dos renglones', async () => {
+    const { user, server, bodies } = await open(twoLines('C/ Mayor 1\n28001 Madrid'))
+    server.post = networkError
+    await sign(user)
+    await user.click(button('Corregir Dirección', field('issuer.address')))
+    expect(control('issuer.address')).toHaveValue('C/ Mayor 1 28001 Madrid')
+    expect(counter()).toBeNull()
+
+    await user.type(control('issuer.address'), ' (España)', { initialSelectionStart: 99 })
+    await user.click(button('Guardar'))
+    expect(bodies()[0]?.changes).toEqual([
+      { op: 'SET', path: 'issuer.address', value: 'C/ Mayor 1 28001 Madrid (España)' },
+    ])
+  })
+
+  test('volver a dejar el texto convertido no es un cambio', async () => {
+    const { user } = await open(twoLines('C/ Mayor 1\n28001 Madrid'))
+    await correct(user, 'issuer.address', 'Otra')
+    expect(counter()).toBe('1 cambio sin guardar')
+    await correct(user, 'issuer.address', 'C/ Mayor 1 28001 Madrid')
+    expect(counter()).toBeNull()
+  })
+
+  test('un texto demasiado largo del documento se puede dejar como estaba', async () => {
+    const { user } = await open(twoLines('x'.repeat(501)))
+    await user.click(button('Corregir Dirección', field('issuer.address')))
+    fireEvent.change(control('issuer.address'), { target: { value: 'x'.repeat(502) } })
+    expect(counter()).toBe('1 cambio sin guardar')
+    fireEvent.change(control('issuer.address'), { target: { value: 'x'.repeat(501) } })
+    expect(counter()).toBeNull()
+  })
+
+  // Spec: web-review / Requirement: Textos extraídos de varios renglones / Scenario: Confirmar un valor con caracteres de control
+  test('confirmar un valor con caracteres de control', async () => {
+    const { user, server, bodies } = await open(unsupported('C/ Mayor 1 \r\n 28001\tMad­rid'))
+    server.post = networkError
+    await sign(user)
+    await user.click(button(/Confirmar valor/, field('issuer.address')))
+    expect(screen.getByText('Se guardará C/ Mayor 1 28001 Madrid')).toBeVisible()
+    await user.click(button('Guardar'))
+    expect(bodies()[0]?.changes).toEqual([{ op: 'SET', path: 'issuer.address', value: 'C/ Mayor 1 28001 Madrid' }])
+  })
+
+  test.each([
+    { value: 'x'.repeat(501), message: 'Como máximo, 500 caracteres.', shown: 'x'.repeat(501) },
+    { value: '​\n', message: 'Escribe un valor o pulsa «Dejar vacío».', shown: '' },
+  ])('confirmar un texto que no se puede guardar es un error: $message', async ({ value, message, shown }) => {
+    const { user, posts } = await open(unsupported(value))
+    await sign(user)
+    await user.click(button(/Confirmar valor/, field('issuer.address')))
+    expect(control('issuer.address')).toHaveValue(shown)
+    expect(control('issuer.address')).toHaveAccessibleDescription(message)
+    expect(control('issuer.address')).toHaveFocus()
+    await user.click(button('Guardar'))
+    expect(posts()).toHaveLength(0)
+  })
+
+  // Spec: web-review / Requirement: Firma con formato no reconocido / Scenario: Aclarar que la firma no consta
+  test('aclarar que la firma no consta', async () => {
+    const document = deliveryNote()
+    const path = 'receiptSignaturePresent'
+    Object.assign(nodeAt(document, path) as object, { value: null, page: null, quote: null })
+    document.review.extraction?.formatIssues.push({ path, rawValue: 'false', page: 1, quote: 'Recibí conforme' })
+    document.review.validation = {
+      decision: 'NEEDS_REVIEW',
+      findings: [{ code: 'FORMATO_INVALIDO', severity: 'ERROR', path, message: 'Formato no reconocido.' }],
+    }
+    const { user, server, bodies } = await open(document)
+    server.post = networkError
+    await sign(user)
+    await user.click(button('Corregir Firma de recepción'))
+    const [yes, absent] = within(field(path)).getAllByRole('radio')
+    expect(yes).not.toBeChecked()
+    expect(absent).not.toBeChecked()
+    expect(yes).toHaveFocus()
+    expect(counter()).toBeNull()
+
+    await user.click(within(field(path)).getByRole('radio', { name: 'No consta' }))
+    expect(absent).toBeChecked()
+    await user.click(button('Guardar'))
+    expect(bodies()[0]?.changes).toEqual([{ op: 'SET', path, value: null }])
+  })
+
   // Spec: web-review / Requirement: Dejar un campo vacío / Scenario: Borrar el texto no vacía el campo
   test('borrar el texto no vacía el campo', async () => {
     const { user, server, posts, bodies } = await open(valid())
@@ -693,6 +792,28 @@ describe('respuesta perdida al guardar', () => {
     expect(document.querySelector('[data-slot=draft-bar]')).toBeNull()
   })
 
+  test('se reconoce un texto que se envió convertido', async () => {
+    const document = doubtful()
+    Object.assign(nodeAt(document, 'issuer.address') as object, { value: 'C/ Mayor 1\n28001 Madrid' })
+    const message = 'La cita no aparece en la página.'
+    document.review.validation = {
+      decision: 'NEEDS_REVIEW',
+      findings: [{ code: 'SIN_RESPALDO', severity: 'ERROR', path: 'issuer.address', message }],
+    }
+    const { user, server } = await open(document)
+    server.post = networkError
+    await user.click(button(/Confirmar valor/, field('issuer.address')))
+    await sign(user)
+    await user.click(button('Guardar'))
+    const value = 'C/ Mayor 1 28001 Madrid'
+    server.document = after(document, 'Ana López', [{ op: 'SET', path: 'issuer.address', value }])
+    await user.click(await screen.findByRole('button', { name: 'Comprobar' }))
+
+    await waitFor(() => expect(field('issuer.address')).toHaveTextContent('Corregido a mano'))
+    expect(counter()).toBeNull()
+    expect(screen.queryByText(conflictText)).toBeNull()
+  })
+
   // Spec: web-review / Requirement: Respuesta perdida al guardar / Scenario: La versión siguiente es de otra persona
   test('la versión siguiente es de otra persona', async () => {
     const { user, server } = await open(doubtful())
@@ -746,6 +867,70 @@ describe('respuesta perdida al cerrar la revisión', () => {
     await user.click(button('Rechazar', dialog()))
     await waitFor(() => expect(bodies()).toHaveLength(2))
     expect(bodies()[1]).toEqual({ version: 0, reviewer: 'Ana López', reason: 'Duplicada' })
+  })
+})
+
+/** Dos pulsaciones sin `detail`, como las del teclado, antes de que la pantalla cambie. */
+const pressTwice = (target: HTMLElement) =>
+  act(async () => {
+    target.click()
+    target.click()
+  })
+
+describe('envíos', () => {
+  test('guardar cancela la carga en curso del documento', async () => {
+    const { user, api, posts } = await open(doubtful())
+    await correct(user, 'total', '181,50')
+    await sign(user)
+    api.respond(() => heldResponse().promise)
+    await user.click(button('EN, English'))
+    const load = api.requests.at(-1)
+    expect(load).toMatchObject({ method: 'GET', signal: { aborted: false } })
+
+    await user.click(button('Save'))
+    await waitFor(() => expect(posts()).toHaveLength(1))
+    expect(load?.signal?.aborted).toBe(true)
+  })
+
+  test('con un envío en curso no sale otro', async () => {
+    const { user, server, posts } = await open(valid())
+    server.post = () => heldResponse().promise
+    await sign(user)
+    await user.click(button('Aprobar'))
+    await pressTwice(button('Aprobar', dialog()))
+    expect(posts()).toHaveLength(1)
+  })
+
+  test('con un guardado en curso no sale otro', async () => {
+    const { user, server, posts } = await open(doubtful())
+    server.post = () => heldResponse().promise
+    await correct(user, 'total', '181,50')
+    await sign(user)
+    await pressTwice(button('Guardar'))
+    expect(posts()).toHaveLength(1)
+  })
+
+  test.each([
+    { name: '422', first: 'invalid-review' },
+    { name: '409 sin versión nueva', first: 'version-conflict' },
+  ])('una corrección que la API no guardó no se reconoce después como propia ($name)', async ({ first }) => {
+    const { user, server, posts } = await open(doubtful())
+    server.post = () => problem(first)
+    await correct(user, 'total', '181,50')
+    await sign(user)
+    await user.click(button('Guardar'))
+    await waitFor(() => expect(button('Guardar')).toBeEnabled())
+    expect(posts()).toHaveLength(1)
+
+    await user.click(button('Deshacer Total'))
+    await correct(user, 'currency', 'EUR')
+    // Otra persona con el mismo nombre hace justo la corrección que se rechazó.
+    server.document = after(doubtful(), 'Ana López', [{ op: 'SET', path: 'total', value: '181.50' }])
+    server.post = () => problem('version-conflict')
+    await user.click(button('Guardar'))
+
+    expect(await screen.findByText(conflictText)).toBeVisible()
+    expect(screen.queryByText('Tu corrección anterior sí se guardó.')).toBeNull()
   })
 })
 

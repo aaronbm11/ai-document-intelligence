@@ -12,6 +12,7 @@ export function FieldControl({
   control,
   name,
   value,
+  unrecognised,
   edit,
   invalid,
   describedBy,
@@ -21,6 +22,8 @@ export function FieldControl({
   name: string
   /** Valor actual del documento. */
   value: string | null
+  /** El documento tiene algo, pero con un formato no reconocido. */
+  unrecognised: boolean
   edit: Edit | undefined
   invalid: boolean
   describedBy: string | undefined
@@ -34,7 +37,8 @@ export function FieldControl({
     'aria-describedby': describedBy,
   }
   if (control === 'affirmative') {
-    return <AffirmativeControl slot={slot} name={name} yes={edit ? edit.kind === 'value' : value !== null} />
+    const chosen = edit ? edit.kind === 'value' : unrecognised ? null : value !== null
+    return <AffirmativeControl slot={slot} name={name} chosen={chosen} />
   }
 
   const text = edit ? editText(edit, control) : value === null ? '' : toInputText(control, value, language)
@@ -81,29 +85,36 @@ export function FieldControl({
   )
 }
 
-/** Firma de recepción: la API solo admite «sí» o ausente. */
-function AffirmativeControl({ slot, name, yes }: { slot: string; name: string; yes: boolean }) {
+/** Firma de recepción: la API solo admite «sí» o ausente. `chosen` es `null` si ninguna de las dos describe lo que hay. */
+function AffirmativeControl({ slot, name, chosen }: { slot: string; name: string; chosen: boolean | null }) {
   const { t, language } = useI18n()
   const review = useCurrentReview()
   const group = useId()
   const options = [
     {
       label: t('value.yes'),
-      checked: yes,
+      checked: chosen === true,
+      // El foco va a la opción marcada o, si no hay, a la primera.
+      focusable: chosen !== false,
       choose: () => review.edit((draft) => write(draft, slot, 'affirmative', { text: 'true' }, language), slot),
     },
-    { label: t('edit.absent'), checked: !yes, choose: () => review.edit((draft) => clear(draft, slot), slot) },
+    {
+      label: t('edit.absent'),
+      checked: chosen === false,
+      focusable: chosen === false,
+      choose: () => review.edit((draft) => clear(draft, slot), slot),
+    },
   ]
   return (
     <div role="radiogroup" aria-label={name} className="flex flex-wrap gap-x-5">
-      {options.map(({ label, checked, choose }) => (
+      {options.map(({ label, checked, focusable, choose }) => (
         <label key={label} className="flex h-11 cursor-pointer items-center gap-2">
           <input
             type="radio"
             name={group}
             checked={checked}
             onChange={choose}
-            data-control={checked ? slot : undefined}
+            data-control={focusable ? slot : undefined}
             className="size-5 accent-primary"
           />
           {label}

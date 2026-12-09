@@ -183,7 +183,8 @@ function ConfirmButton({
   row: React.RefObject<HTMLElement | null>
 }) {
   const { t, language } = useI18n()
-  const { edit } = useCurrentReview()
+  const { document, edit } = useCurrentReview()
+  const control = controlOf(document.review.extraction?.type ?? 'INVOICE', slot)
   if (value === null) {
     return null
   }
@@ -193,8 +194,9 @@ function ConfirmButton({
       aria-label={`${t('edit.confirm')}: ${name}`}
       className="mt-2"
       onClick={() => {
-        flushSync(() => edit((draft) => confirm(draft, slot, value, language), slot))
-        row.current?.querySelector<HTMLElement>('[data-action=undo]')?.focus()
+        flushSync(() => edit((draft) => confirm(draft, slot, control, value, language), slot))
+        // Si no se puede guardar, queda abierto su control.
+        row.current?.querySelector<HTMLElement>('[data-control], [data-action=undo]')?.focus()
       }}
     >
       <Check aria-hidden />
@@ -231,12 +233,14 @@ function FieldEditor({
   const control = controlOf(document.review.extraction?.type ?? 'INVOICE', slot)
   const apiError = activity.fieldErrors[slot]
   const error = effect?.kind === 'error' ? editErrorText(edit, effect.error) : apiError
+  const confirming = edit?.kind === 'value' && edit.confirmed
+  // Un texto ya se ve en su control. Al confirmarlo no hay control, y puede no ser idéntico al del documento.
+  const explained = control === 'text' ? confirming && edit.value !== field.value : control !== 'affirmative'
   const understood =
-    effect?.kind === 'set' && effect.value !== null && control !== 'text' && control !== 'affirmative'
+    effect?.kind === 'set' && effect.value !== null && explained
       ? t('edit.willSave', { value: formatValue(effect.value, field.format, currency) })
       : null
   const clearing = effect?.kind === 'set' && effect.value === null && control !== 'affirmative'
-  const confirming = edit?.kind === 'value' && edit.confirmed
   const hasValue = field.value !== null || field.rawValue !== null
 
   return (
@@ -254,6 +258,7 @@ function FieldEditor({
               control={control}
               name={name}
               value={field.value}
+              unrecognised={field.rawValue !== null}
               edit={edit}
               invalid={error !== undefined}
               describedBy={error !== undefined || understood !== null ? id : undefined}

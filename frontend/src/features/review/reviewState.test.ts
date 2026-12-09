@@ -455,6 +455,16 @@ const start = (edit: (state: ReviewState) => ReviewState['draft']) => {
   return { server, state: { ...state, draft: edit(state) } }
 }
 
+/** La misma petición perdida en todos: la persona añade una línea y cambia el importe de la primera. */
+function lost() {
+  const { server, state } = start(({ draft }) =>
+    write(addEntry(draft, 'lines'), `${draft.entries.lines?.[0]}.amount`, 'decimal', { text: '3' }, 'es'),
+  )
+  const { operations } = analyse(state.document, state.draft)
+  const sent: Sent = { type: 'CORRECTION', version: 0, reviewer: 'Ana López', operations, draft: state.draft }
+  return { server, changes: operations as Change[], state: { ...state, sent: [sent] } }
+}
+
 describe('casos concretos', () => {
   test('de dos peticiones perdidas iguales se reconoce la última, y la línea no se duplica', () => {
     const server = new Server(1, 0)
@@ -485,7 +495,7 @@ describe('casos concretos', () => {
   })
 
   test('un valor confirmado se quita si otra persona ya lo ha corregido a ese mismo', () => {
-    const { server, state } = start(({ draft }) => confirm(draft, 'total', '1', 'es'))
+    const { server, state } = start(({ draft }) => confirm(draft, 'total', 'decimal', '1', 'es'))
     expect(analyse(state.document, state.draft).operations).toMatchObject([{ op: 'SET', path: 'total', value: '1' }])
 
     server.apply('Luis Gil', [{ op: 'SET', path: 'taxableBase', value: '3' }])
@@ -495,6 +505,55 @@ describe('casos concretos', () => {
     server.apply('Luis Gil', [{ op: 'SET', path: 'total', value: '1.00' }])
     const settled = receive(unrelated, server.document())
     expect(analyse(settled.document, settled.draft).count).toBe(0)
+  })
+
+  test('una corrección idéntica de otra persona no se toma como propia', () => {
+    const { server, changes, state } = lost()
+    server.apply('Luis Gil', changes)
+
+    const next = receive(state, server.document())
+
+    // La línea de Luis no es la de Ana, que sigue pendiente. El importe ya es el que quería.
+    expect(analyse(next.document, next.draft).operations).toMatchObject([{ op: 'ADD', path: 'lines' }])
+    expect(next.notices).toMatchObject({ conflict: true, earlierSaved: false })
+  })
+
+  test('si la entrada se iba a borrar entera, no se avisa de lo que se deshizo en ella', () => {
+    const { server, changes, state } = lost()
+    const key = state.draft.entries.lines?.[0] ?? ''
+    const undone = undoEdit(state.draft, `${key}.amount`)
+    server.apply('Ana López', changes)
+
+    expect(receive({ ...state, draft: undone }, server.document()).notices.earlierSaved).toBe(true)
+    const next = receive({ ...state, draft: removeEntry(undone, key) }, server.document())
+    expect(next.notices).toMatchObject({ conflict: false, earlierSaved: false })
+    expect(analyse(next.document, next.draft).operations).toMatchObject([{ op: 'REMOVE', path: 'lines[0]' }])
+  })
+
+  test.each([
+    { name: 'el mismo motivo', reason: 'Correcta', own: true },
+    { name: 'otro motivo', reason: 'Revisada', own: false },
+    { name: 'sin motivo', reason: null, own: false },
+  ])('una decisión se reconoce por su motivo: $name', ({ reason, own }) => {
+    const { server, state } = start(({ draft }) => draft)
+    const sent: Sent = { type: 'APPROVAL', version: 0, reviewer: 'Ana López', reason: 'Correcta' }
+    server.apply('Ana López', [])
+    Object.assign(server.history[0]!, { type: 'APPROVAL', reason })
+    server.closed = true
+
+    const next = receive(
+      {
+        ...state,
+        sent: [sent],
+        dialog: { type: 'APPROVAL', version: 0 },
+        reasons: { APPROVAL: 'Correcta', REJECTION: '' },
+      },
+      server.document(),
+    )
+
+    expect(next.dialog).toBeNull()
+    expect(next.notices.closed).toBe(!own)
+    expect(next.aside).toEqual(own ? [] : [{ kind: 'reason', text: 'Correcta' }])
   })
 
   test('una versión menor se descarta', () => {

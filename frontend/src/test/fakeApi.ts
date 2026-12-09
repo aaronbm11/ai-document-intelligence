@@ -6,6 +6,7 @@ export interface RecordedRequest {
   path: string
   headers: Headers
   body: BodyInit | null
+  signal: AbortSignal | null
 }
 
 type Handler = (request: RecordedRequest) => Response | Promise<Response>
@@ -23,6 +24,7 @@ export function fakeApi(handler?: Handler) {
       path: String(input),
       headers: new Headers(init.headers),
       body: init.body ?? null,
+      signal: init.signal ?? null,
     }
     requests.push(request)
     if (!current) {

@@ -121,15 +121,39 @@ function withoutLeadingZeros(digits: string): string {
   return digits.replace(/^0+(?=[0-9])/, '')
 }
 
-/** Un valor canónico, como se escribe en su control. */
-export function toInputText(control: FieldControl, value: string, language: Language): string {
-  return control === 'decimal' ? value.replace('.', decimalSeparators[language]) : value
+/**
+ * Un texto del documento, como se puede enviar. El LLM puede devolver saltos de línea y caracteres que la API no admite en una
+ * corrección, y un control de una línea borra los saltos sin dejar un espacio: «Mayor 1» y «28001» serían «Mayor 128001».
+ */
+export function cleanText(value: string): string {
+  return value
+    .replace(/[\p{Cf}\p{Cs}]/gu, '')
+    .replace(/\p{Zs}*[\p{Cc}\p{Zl}\p{Zp}][\p{Cc}\p{Zl}\p{Zp}\p{Zs}]*/gu, ' ')
+    .trim()
 }
 
-/** ¿Es el mismo valor? En un número, los ceros finales no cuentan: 180 y 180.00. */
+/** Un valor del documento, como se escribe en su control. */
+export function toInputText(control: FieldControl, value: string, language: Language): string {
+  switch (control) {
+    case 'decimal':
+      return value.replace('.', decimalSeparators[language])
+    case 'text':
+      return cleanText(value)
+    default:
+      return value
+  }
+}
+
+/**
+ * ¿Es el mismo valor? En un número, los ceros finales no cuentan: 180 y 180.00. En un texto, tampoco lo que cambia al pasarlo a
+ * su control.
+ */
 export function sameValue(control: FieldControl, a: string | null, b: string | null): boolean {
   if (control === 'decimal' && a !== null && b !== null) {
     return withoutTrailingZeros(a) === withoutTrailingZeros(b)
+  }
+  if (control === 'text' && a !== null && b !== null) {
+    return cleanText(a) === cleanText(b)
   }
   return a === b
 }

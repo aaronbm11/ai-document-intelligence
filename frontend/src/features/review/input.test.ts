@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import type { FieldControl } from '@/api/catalog'
 import type { Language } from '@/i18n'
-import { parseInput, sameValue, toInputText } from './input'
+import { checkText, cleanText, parseInput, sameValue, toInputText } from './input'
 
 const valueOf = (control: FieldControl, text: string, language: Language = 'es') => {
   const parsed = parseInput(control, text, language)
@@ -112,4 +112,28 @@ test('los ceros finales no cambian un número', () => {
   expect(sameValue('decimal', '1.10', '1.1')).toBe(true)
   expect(sameValue('text', '1.0', '1')).toBe(false)
   expect(sameValue('decimal', null, '0')).toBe(false)
+})
+
+describe('textos extraídos', () => {
+  test.each([
+    ['C/ Mayor 1\n28001 Madrid', 'C/ Mayor 1 28001 Madrid'],
+    ['C/ Mayor 1 \r\n 28001\tMad­rid', 'C/ Mayor 1 28001 Madrid'],
+    ['a \n\n b', 'a b'],
+    ['a b c\u0085d\u0000e', 'a b c d e'],
+    ['﻿a​\n​b\uD800', 'a b'],
+    // Los espacios que no rodean un salto no cambian.
+    ['a  b c', 'a  b c'],
+    ['\n a \t', 'a'],
+    ['​\n', ''],
+    ['Café 😀', 'Café 😀'],
+  ])('%j queda en %j', (value, expected) => {
+    expect(cleanText(value)).toBe(expected)
+    expect(toInputText('text', value, 'es')).toBe(expected)
+    expect(sameValue('text', expected, value)).toBe(true)
+    expect(checkText(cleanText(value), 500)).toBeNull()
+  })
+
+  test('lo que escribe la persona no se convierte', () => {
+    expect(parseInput('text', 'Mad­rid', 'es')).toEqual({ kind: 'error', error: { kind: 'characters' } })
+  })
 })

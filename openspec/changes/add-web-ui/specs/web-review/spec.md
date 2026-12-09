@@ -235,6 +235,35 @@ caracteres, sin saltos de línea ni caracteres de control.
 - **CUANDO** (WHEN) se escribe, por separado, `EURO` en `currency`, 501 caracteres en `issuer.name` y `2,5` en `packageCount`
 - **ENTONCES** (THEN) cada campo muestra su error y no se puede guardar
 
+### Requirement: Textos extraídos de varios renglones
+Al editar o confirmar un texto extraído, la web DEBE (MUST) quitar sus caracteres invisibles (`Cf` y `Cs`) y cambiar por un solo espacio cada
+grupo de saltos de línea, tabuladores y otros caracteres de control (`Cc`, `Zl` y `Zp`), con los espacios de alrededor. DEBE mostrar, antes de
+guardar, el texto que se enviará. Abrir el control sin tocarlo NO DEBE ser un cambio.
+
+#### Scenario: Corregir una dirección de dos renglones
+- **DADO** (GIVEN) la web de prueba con la factura completa, pero con `issuer.address` `"C/ Mayor 1\n28001 Madrid"`
+- **CUANDO** (WHEN) se abre su control, se añade ` (España)` al final y se guarda
+- **ENTONCES** (THEN) al abrirlo, el control contiene `C/ Mayor 1 28001 Madrid` y no hay cambios sin guardar
+- **Y** `changes` es `[{"op": "SET", "path": "issuer.address", "value": "C/ Mayor 1 28001 Madrid (España)"}]`
+
+#### Scenario: Confirmar un valor con caracteres de control
+- **DADO** (GIVEN) la web de prueba con la factura completa, pero con `SIN_RESPALDO` en `issuer.address`, cuyo valor es
+  `"C/ Mayor 1 \r\n 28001\tMad\u00ADrid"`
+- **CUANDO** (WHEN) se pulsa «Confirmar valor» y se guarda
+- **ENTONCES** (THEN) antes de guardar se ve `"Se guardará C/ Mayor 1 28001 Madrid"`
+- **Y** `changes` es `[{"op": "SET", "path": "issuer.address", "value": "C/ Mayor 1 28001 Madrid"}]`
+
+### Requirement: Firma con formato no reconocido
+Si la firma de recepción tiene un formato no reconocido y no se ha editado, su control NO DEBE (MUST NOT) tener ninguna opción marcada. Elegir
+«No consta» DEBE ser un cambio que envía `null`.
+
+#### Scenario: Aclarar que la firma no consta
+- **DADO** (GIVEN) la web de prueba con el albarán, pero con `receiptSignaturePresent` ausente, una incidencia de formato en esa ruta con
+  `rawValue` `"false"` y su hallazgo `FORMATO_INVALIDO`
+- **CUANDO** (WHEN) se abre su control, se elige «No consta» y se guarda
+- **ENTONCES** (THEN) al abrirlo, ni «Sí» ni «No consta» están marcados y no hay cambios sin guardar
+- **Y** `changes` es `[{"op": "SET", "path": "receiptSignaturePresent", "value": null}]`
+
 ### Requirement: Dejar un campo vacío
 Solo «Dejar vacío» y, en la firma de recepción, «No consta» DEBEN (MUST) enviar `null`. En un campo con valor, un control en blanco o una
 fecha incompleta DEBE ser un error junto al campo e impedir guardar. En un campo ausente o de una entrada nueva, en blanco DEBE contar como

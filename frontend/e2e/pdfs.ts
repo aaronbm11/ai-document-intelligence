@@ -1,5 +1,5 @@
 import { chromium, type Page } from '@playwright/test'
-import { HTML_ISSUER, HTML_ISSUER_MARK, WRONG_PAGE_MARK, WRONG_TOTAL_MARK } from './llm-falso.ts'
+import { HTML_ISSUER, HTML_ISSUER_MARK, TWO_LINE_MARK, WRONG_PAGE_MARK, WRONG_TOTAL_MARK } from './llm-falso.ts'
 import { uniqueReference } from './web.ts'
 
 /**
@@ -91,6 +91,9 @@ export const wrongPageInvoicePdf = () => pdfOf(invoiceHtml({ mark: WRONG_PAGE_MA
 
 /** La factura dudosa: el LLM falso lee mal su total, 180,00 en lugar de 181,50. */
 export const doubtfulInvoicePdf = () => pdfOf(invoiceHtml({ mark: WRONG_TOTAL_MARK }))
+
+/** La factura, pero el LLM falso da las direcciones en dos renglones, y la del cliente sin respaldo. */
+export const twoLineInvoicePdf = () => pdfOf(invoiceHtml({ mark: TWO_LINE_MARK }))
 
 /** La factura, con un emisor que es HTML. */
 export const htmlIssuerInvoicePdf = () => pdfOf(invoiceHtml({ issuer: HTML_ISSUER, mark: HTML_ISSUER_MARK }))

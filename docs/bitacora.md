@@ -856,6 +856,14 @@ del `implementer`: 569 tests en el front, 29 con navegador y 138 de 138 escenari
 - **Una corrección en la spec:** el escenario «Conversión de cada tipo» pedía enviar un NIF igual al que ya había, y eso no es
   un cambio.
 
+**Revisión de código, ronda 1: cambios necesarios.** Al corregir un texto de dos renglones, como una dirección, el campo de
+texto del navegador quitaba el salto sin poner un espacio, y se guardaba «C/ Mayor 128001 Madrid» sin avisar. La spec no
+contemplaba valores de varios renglones. Se añadió la regla (los saltos y caracteres de control pasan a un espacio, y los
+invisibles se quitan) con la tarea 5.6, y los tests que faltaban.
+
+**Ronda 2: aprobada.** El revisor probó la conversión con 2 millones de textos aleatorios, y repitió las mutaciones: los tests
+nuevos detectan todas las que cambian el comportamiento.
+
 ## Pendiente de documentar
 
 - [x] Explicación de la interfaz `DocumentExtractor` y del patrón de adaptadores.
