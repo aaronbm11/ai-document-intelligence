@@ -33,9 +33,13 @@
 		<pdfbox.version>3.0.8</pdfbox.version>
 		<jbig2-imageio.version>3.0.5</jbig2-imageio.version>
 		<anthropic-java.version>3.15.0</anthropic-java.version>
-		<!-- Tests con Tesseract real (etiqueta ocr) y con el LLM real (etiqueta llm): excluidos por defecto;
-		     el perfil ocr incluye los de OCR y el perfil llm la prueba real. -->
-		<excludedGroups>ocr,llm</excludedGroups>
+		<!-- Tests con Tesseract real (etiqueta ocr), con el LLM real (etiqueta llm) y el que escribe el dataset de
+		     evaluación (etiqueta dataset): excluidos por defecto; el perfil ocr incluye los de OCR, el perfil llm la
+		     prueba real y el perfil dataset la escritura del dataset. -->
+		<excludedGroups>ocr,llm,dataset</excludedGroups>
+		<!-- Clase principal del jar y de spring-boot:run: la demo. El perfil eval solo la cambia por el lanzador de la
+		     evaluación de modelos, así que el jar de la demo no cambia. -->
+		<start-class>com.docintel.BackendApplication</start-class>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -154,14 +158,29 @@
 		<profile>
 			<id>ocr</id>
 			<properties>
-				<excludedGroups>llm</excludedGroups>
+				<excludedGroups>llm,dataset</excludedGroups>
 			</properties>
 		</profile>
 		<!-- ./mvnw -Pllm -Dgroups=llm test: prueba real con Claude (cuesta dinero; solo con confirmación del usuario). -->
 		<profile>
 			<id>llm</id>
 			<properties>
-				<excludedGroups>ocr</excludedGroups>
+				<excludedGroups>ocr,dataset</excludedGroups>
+			</properties>
+		</profile>
+		<!-- ./mvnw -Pdataset -Dgroups=dataset test: regenera evaluation/dataset/v1/ (sin LLM, sin coste). -->
+		<profile>
+			<id>dataset</id>
+			<properties>
+				<excludedGroups>ocr,llm</excludedGroups>
+			</properties>
+		</profile>
+		<!-- Evaluación de modelos: ./mvnw -Peval spring-boot:run con los argumentos de la orden (ver el README). Sin
+		     confirmación de gasto solo enseña el plan; con ella, llama al LLM y cuesta dinero. -->
+		<profile>
+			<id>eval</id>
+			<properties>
+				<start-class>com.docintel.evaluation.app.EvaluationApplication</start-class>
 			</properties>
 		</profile>
 	</profiles>

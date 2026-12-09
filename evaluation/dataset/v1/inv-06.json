@@ -1,0 +1,678 @@
+{
+  "id" : "inv-06",
+  "expectedType" : "INVOICE",
+  "pageCount" : 2,
+  "scanned" : false,
+  "layout" : "C",
+  "tags" : [
+    "iva-21",
+    "varias-paginas",
+    "totales-en-pagina-2"
+  ],
+  "expectedDecision" : "VALID",
+  "expectedFindings" : [ ],
+  "extraction" : {
+    "number" : {
+      "value" : "0623",
+      "page" : 1,
+      "quote" : "0623"
+    },
+    "series" : {
+      "value" : "2026",
+      "page" : 1,
+      "quote" : "Serie: 2026"
+    },
+    "issueDate" : {
+      "value" : "2026-04-06",
+      "page" : 1,
+      "quote" : "06.04.2026"
+    },
+    "dueDate" : {
+      "value" : "2026-05-06",
+      "page" : 1,
+      "quote" : "06.05.2026"
+    },
+    "taxableBase" : {
+      "value" : "8893.25",
+      "page" : 2,
+      "quote" : "8.893,25"
+    },
+    "total" : {
+      "value" : "10760.83",
+      "page" : 2,
+      "quote" : "10.760,83"
+    },
+    "currency" : {
+      "value" : "EUR",
+      "page" : 2,
+      "quote" : "EUR"
+    },
+    "paymentMethod" : {
+      "value" : "Transferencia bancaria",
+      "page" : 2,
+      "quote" : "Transferencia bancaria"
+    },
+    "issuer" : {
+      "name" : {
+        "value" : "Maderas del Moncayo SA",
+        "page" : 1,
+        "quote" : "Maderas del Moncayo SA"
+      },
+      "taxId" : {
+        "value" : "A79052791",
+        "page" : 1,
+        "quote" : "A79052791"
+      },
+      "address" : {
+        "value" : "Pº de la Castellana 210, 28046 Madrid",
+        "page" : 1,
+        "quote" : "Pº de la Castellana 210 28046 Madrid"
+      }
+    },
+    "recipient" : {
+      "name" : {
+        "value" : "Recambios Urbión SA",
+        "page" : 1,
+        "quote" : "Recambios Urbión SA"
+      },
+      "taxId" : {
+        "value" : "B95099727",
+        "page" : 1,
+        "quote" : "B95099727"
+      },
+      "address" : {
+        "value" : "Avda. Andalucía 9, 29007 Málaga",
+        "page" : 1,
+        "quote" : "Avda. Andalucía 9 29007 Málaga"
+      }
+    },
+    "lines" : [
+      {
+        "description" : {
+          "value" : "Guantes de nitrilo talla L",
+          "page" : 1,
+          "quote" : "Guantes de nitrilo talla L"
+        },
+        "quantity" : {
+          "value" : "1",
+          "page" : 1,
+          "quote" : "1"
+        },
+        "unitPrice" : {
+          "value" : "6.73",
+          "page" : 1,
+          "quote" : "6,73"
+        },
+        "amount" : {
+          "value" : "6.73",
+          "page" : 1,
+          "quote" : "6,73"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Tablero de pino 200x60",
+          "page" : 1,
+          "quote" : "Tablero de pino 200x60"
+        },
+        "quantity" : {
+          "value" : "3",
+          "page" : 1,
+          "quote" : "3"
+        },
+        "unitPrice" : {
+          "value" : "30.19",
+          "page" : 1,
+          "quote" : "30,19"
+        },
+        "amount" : {
+          "value" : "90.57",
+          "page" : 1,
+          "quote" : "90,57"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Aceite de motor 5W30 5 l",
+          "page" : 1,
+          "quote" : "Aceite de motor 5W30 5 l"
+        },
+        "quantity" : {
+          "value" : "2",
+          "page" : 1,
+          "quote" : "2"
+        },
+        "unitPrice" : {
+          "value" : "34.53",
+          "page" : 1,
+          "quote" : "34,53"
+        },
+        "amount" : {
+          "value" : "69.06",
+          "page" : 1,
+          "quote" : "69,06"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Aceite de motor 5W30 5 l",
+          "page" : 1,
+          "quote" : "Aceite de motor 5W30 5 l"
+        },
+        "quantity" : {
+          "value" : "9",
+          "page" : 1,
+          "quote" : "9"
+        },
+        "unitPrice" : {
+          "value" : "27.73",
+          "page" : 1,
+          "quote" : "27,73"
+        },
+        "amount" : {
+          "value" : "249.57",
+          "page" : 1,
+          "quote" : "249,57"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Cable flexible 2,5 mm",
+          "page" : 1,
+          "quote" : "Cable flexible 2,5 mm"
+        },
+        "quantity" : {
+          "value" : "16",
+          "page" : 1,
+          "quote" : "16"
+        },
+        "unitPrice" : {
+          "value" : "1.23",
+          "page" : 1,
+          "quote" : "1,23"
+        },
+        "amount" : {
+          "value" : "19.68",
+          "page" : 1,
+          "quote" : "19,68"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Tablero de pino 200x60",
+          "page" : 1,
+          "quote" : "Tablero de pino 200x60"
+        },
+        "quantity" : {
+          "value" : "20",
+          "page" : 1,
+          "quote" : "20"
+        },
+        "unitPrice" : {
+          "value" : "28.11",
+          "page" : 1,
+          "quote" : "28,11"
+        },
+        "amount" : {
+          "value" : "562.20",
+          "page" : 1,
+          "quote" : "562,20"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Guantes de nitrilo talla L",
+          "page" : 1,
+          "quote" : "Guantes de nitrilo talla L"
+        },
+        "quantity" : {
+          "value" : "17",
+          "page" : 1,
+          "quote" : "17"
+        },
+        "unitPrice" : {
+          "value" : "9.91",
+          "page" : 1,
+          "quote" : "9,91"
+        },
+        "amount" : {
+          "value" : "168.47",
+          "page" : 1,
+          "quote" : "168,47"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Harina de trigo 25 kg",
+          "page" : 1,
+          "quote" : "Harina de trigo 25 kg"
+        },
+        "quantity" : {
+          "value" : "20",
+          "page" : 1,
+          "quote" : "20"
+        },
+        "unitPrice" : {
+          "value" : "11.38",
+          "page" : 1,
+          "quote" : "11,38"
+        },
+        "amount" : {
+          "value" : "227.60",
+          "page" : 1,
+          "quote" : "227,60"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Aceite de oliva 5 l",
+          "page" : 1,
+          "quote" : "Aceite de oliva 5 l"
+        },
+        "quantity" : {
+          "value" : "6",
+          "page" : 1,
+          "quote" : "6"
+        },
+        "unitPrice" : {
+          "value" : "26.98",
+          "page" : 1,
+          "quote" : "26,98"
+        },
+        "amount" : {
+          "value" : "161.88",
+          "page" : 1,
+          "quote" : "161,88"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Taladro percutor 18 V",
+          "page" : 1,
+          "quote" : "Taladro percutor 18 V"
+        },
+        "quantity" : {
+          "value" : "17",
+          "page" : 1,
+          "quote" : "17"
+        },
+        "unitPrice" : {
+          "value" : "151.32",
+          "page" : 1,
+          "quote" : "151,32"
+        },
+        "amount" : {
+          "value" : "2572.44",
+          "page" : 1,
+          "quote" : "2.572,44"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Filtro de aire",
+          "page" : 1,
+          "quote" : "Filtro de aire"
+        },
+        "quantity" : {
+          "value" : "17",
+          "page" : 1,
+          "quote" : "17"
+        },
+        "unitPrice" : {
+          "value" : "20.51",
+          "page" : 1,
+          "quote" : "20,51"
+        },
+        "amount" : {
+          "value" : "348.67",
+          "page" : 1,
+          "quote" : "348,67"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Tornillo hexagonal M8",
+          "page" : 1,
+          "quote" : "Tornillo hexagonal M8"
+        },
+        "quantity" : {
+          "value" : "6",
+          "page" : 1,
+          "quote" : "6"
+        },
+        "unitPrice" : {
+          "value" : "0.18",
+          "page" : 1,
+          "quote" : "0,18"
+        },
+        "amount" : {
+          "value" : "1.08",
+          "page" : 1,
+          "quote" : "1,08"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Aceite de oliva 5 l",
+          "page" : 1,
+          "quote" : "Aceite de oliva 5 l"
+        },
+        "quantity" : {
+          "value" : "3",
+          "page" : 1,
+          "quote" : "3"
+        },
+        "unitPrice" : {
+          "value" : "34.75",
+          "page" : 1,
+          "quote" : "34,75"
+        },
+        "amount" : {
+          "value" : "104.25",
+          "page" : 1,
+          "quote" : "104,25"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Taladro percutor 18 V",
+          "page" : 1,
+          "quote" : "Taladro percutor 18 V"
+        },
+        "quantity" : {
+          "value" : "9",
+          "page" : 1,
+          "quote" : "9"
+        },
+        "unitPrice" : {
+          "value" : "120.00",
+          "page" : 1,
+          "quote" : "120,00"
+        },
+        "amount" : {
+          "value" : "1080.00",
+          "page" : 1,
+          "quote" : "1.080,00"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Bombilla LED 12 W",
+          "page" : 1,
+          "quote" : "Bombilla LED 12 W"
+        },
+        "quantity" : {
+          "value" : "19",
+          "page" : 1,
+          "quote" : "19"
+        },
+        "unitPrice" : {
+          "value" : "3.65",
+          "page" : 1,
+          "quote" : "3,65"
+        },
+        "amount" : {
+          "value" : "69.35",
+          "page" : 1,
+          "quote" : "69,35"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Aceite de motor 5W30 5 l",
+          "page" : 1,
+          "quote" : "Aceite de motor 5W30 5 l"
+        },
+        "quantity" : {
+          "value" : "14",
+          "page" : 1,
+          "quote" : "14"
+        },
+        "unitPrice" : {
+          "value" : "28.38",
+          "page" : 1,
+          "quote" : "28,38"
+        },
+        "amount" : {
+          "value" : "397.32",
+          "page" : 1,
+          "quote" : "397,32"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Rollo de film estirable",
+          "page" : 1,
+          "quote" : "Rollo de film estirable"
+        },
+        "quantity" : {
+          "value" : "16",
+          "page" : 1,
+          "quote" : "16"
+        },
+        "unitPrice" : {
+          "value" : "14.03",
+          "page" : 1,
+          "quote" : "14,03"
+        },
+        "amount" : {
+          "value" : "224.48",
+          "page" : 1,
+          "quote" : "224,48"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Guantes de nitrilo talla L",
+          "page" : 1,
+          "quote" : "Guantes de nitrilo talla L"
+        },
+        "quantity" : {
+          "value" : "15",
+          "page" : 1,
+          "quote" : "15"
+        },
+        "unitPrice" : {
+          "value" : "8.79",
+          "page" : 1,
+          "quote" : "8,79"
+        },
+        "amount" : {
+          "value" : "131.85",
+          "page" : 1,
+          "quote" : "131,85"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Tubo de PVC 40 mm",
+          "page" : 1,
+          "quote" : "Tubo de PVC 40 mm"
+        },
+        "quantity" : {
+          "value" : "18",
+          "page" : 1,
+          "quote" : "18"
+        },
+        "unitPrice" : {
+          "value" : "2.40",
+          "page" : 1,
+          "quote" : "2,40"
+        },
+        "amount" : {
+          "value" : "43.20",
+          "page" : 1,
+          "quote" : "43,20"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Caja de cartón 40x30x30",
+          "page" : 1,
+          "quote" : "Caja de cartón 40x30x30"
+        },
+        "quantity" : {
+          "value" : "18",
+          "page" : 1,
+          "quote" : "18"
+        },
+        "unitPrice" : {
+          "value" : "1.78",
+          "page" : 1,
+          "quote" : "1,78"
+        },
+        "amount" : {
+          "value" : "32.04",
+          "page" : 1,
+          "quote" : "32,04"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Bombilla LED 12 W",
+          "page" : 1,
+          "quote" : "Bombilla LED 12 W"
+        },
+        "quantity" : {
+          "value" : "18",
+          "page" : 1,
+          "quote" : "18"
+        },
+        "unitPrice" : {
+          "value" : "3.16",
+          "page" : 1,
+          "quote" : "3,16"
+        },
+        "amount" : {
+          "value" : "56.88",
+          "page" : 1,
+          "quote" : "56,88"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Taladro percutor 18 V",
+          "page" : 1,
+          "quote" : "Taladro percutor 18 V"
+        },
+        "quantity" : {
+          "value" : "7",
+          "page" : 1,
+          "quote" : "7"
+        },
+        "unitPrice" : {
+          "value" : "158.30",
+          "page" : 1,
+          "quote" : "158,30"
+        },
+        "amount" : {
+          "value" : "1108.10",
+          "page" : 1,
+          "quote" : "1.108,10"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Rollo de film estirable",
+          "page" : 1,
+          "quote" : "Rollo de film estirable"
+        },
+        "quantity" : {
+          "value" : "17",
+          "page" : 1,
+          "quote" : "17"
+        },
+        "unitPrice" : {
+          "value" : "8.57",
+          "page" : 1,
+          "quote" : "8,57"
+        },
+        "amount" : {
+          "value" : "145.69",
+          "page" : 1,
+          "quote" : "145,69"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Pintura plástica blanca 15 l",
+          "page" : 1,
+          "quote" : "Pintura plástica blanca 15 l"
+        },
+        "quantity" : {
+          "value" : "17",
+          "page" : 1,
+          "quote" : "17"
+        },
+        "unitPrice" : {
+          "value" : "57.32",
+          "page" : 1,
+          "quote" : "57,32"
+        },
+        "amount" : {
+          "value" : "974.44",
+          "page" : 1,
+          "quote" : "974,44"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Tubo de PVC 40 mm",
+          "page" : 1,
+          "quote" : "Tubo de PVC 40 mm"
+        },
+        "quantity" : {
+          "value" : "10",
+          "page" : 1,
+          "quote" : "10"
+        },
+        "unitPrice" : {
+          "value" : "4.77",
+          "page" : 1,
+          "quote" : "4,77"
+        },
+        "amount" : {
+          "value" : "47.70",
+          "page" : 1,
+          "quote" : "47,70"
+        }
+      }
+    ],
+    "taxBreakdown" : [
+      {
+        "base" : {
+          "value" : "8893.25",
+          "page" : 2,
+          "quote" : "8.893,25"
+        },
+        "rate" : {
+          "value" : "21",
+          "page" : 2,
+          "quote" : "21 %"
+        },
+        "amount" : {
+          "value" : "1867.58",
+          "page" : 2,
+          "quote" : "1.867,58"
+        }
+      }
+    ],
+    "withholding" : {
+      "base" : {
+        "value" : null,
+        "page" : null,
+        "quote" : null
+      },
+      "rate" : {
+        "value" : null,
+        "page" : null,
+        "quote" : null
+      },
+      "amount" : {
+        "value" : null,
+        "page" : null,
+        "quote" : null
+      }
+    }
+  }
+}

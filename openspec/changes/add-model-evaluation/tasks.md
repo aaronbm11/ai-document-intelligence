@@ -14,17 +14,17 @@
 
 ## 1. Puerto de la fábrica de extractores
 
-- [ ] 1.1 `DocumentExtractorFactory`, `ExtractorSettings` y `TokenPrice` en `com.docintel.extraction` (decisión 4), con sus
+- [x] 1.1 `DocumentExtractorFactory`, `ExtractorSettings` y `TokenPrice` en `com.docintel.extraction` (decisión 4), con sus
   validaciones, y la comprobación de arquitectura de la fábrica en `ArchitectureTest`.
   - Escenarios: `extraction-schema` / «Fábrica de extractores por modelo» y «Ajustes y precios de la fábrica» (todos).
-- [ ] 1.2 `ClaudeDocumentExtractorFactory` en `com.docintel.extraction.adapter.claude` y su bean en `ClaudeConfiguration`
+- [x] 1.2 `ClaudeDocumentExtractorFactory` en `com.docintel.extraction.adapter.claude` y su bean en `ClaudeConfiguration`
   (con `destroyMethod = "close"`). Tests con el servidor HTTP falso.
   - Escenarios: `claude-extraction` / «Fábrica de extractores de Claude por modelo», «Instancias y cierre de la fábrica de
     Claude» y «Ajustes y precios de la fábrica de Claude» (todos).
 
 ## 2. Reglas de arquitectura
 
-- [ ] 2.1 `ArchitectureTest`: la regla «ningún módulo depende de document» pasa a excluir `evaluation`, que solo puede usar el
+- [x] 2.1 `ArchitectureTest`: la regla «ningún módulo depende de document» pasa a excluir `evaluation`, que solo puede usar el
   paquete raíz de `document` (decisión 3); el núcleo de `document` no depende de `evaluation`; y las reglas nuevas de
   `evaluation`. La prueba de la regla con clases de ejemplo usa clases de test importadas solo en ese test.
   - Escenarios:
@@ -33,7 +33,7 @@
 
 ## 3. Formato de las etiquetas
 
-- [ ] 3.1 En `com.docintel.evaluation`: `DatasetManifest`, `DatasetDocument` (etiqueta con la `extraction` cargada como
+- [x] 3.1 En `com.docintel.evaluation`: `DatasetManifest`, `DatasetDocument` (etiqueta con la `extraction` cargada como
   `InvoiceExtraction` o `DeliveryNoteExtraction`), `ExpectedFinding` y `DatasetReader`, con Jackson 3, comprobación del
   SHA-256 y validación de las etiquetas. Tests con etiquetas pequeñas escritas a mano en `src/test/resources/evaluation/`.
   - Escenarios:
@@ -43,12 +43,12 @@
 
 ## 4. Generador y dataset v1
 
-- [ ] 4.1 Generador en `backend/src/test/java/com/docintel/evaluation/dataset/` (decisiones 1 y 2): catálogo de datos
+- [x] 4.1 Generador en `backend/src/test/java/com/docintel/evaluation/dataset/` (decisiones 1 y 2): catálogo de datos
   inventados, las tres maquetaciones, las direcciones en dos líneas, el cálculo de NIF/CIF con control, los errores sembrados, los escaneados y los metadatos
   fijos. Test de escritura con la etiqueta `dataset` y perfil de Maven `dataset`; `excludedGroups` pasa a `ocr,llm,dataset` por
   defecto, a `llm,dataset` en el perfil `ocr` y a `ocr,dataset` en el perfil `llm`.
   - Escenarios: `evaluation-dataset` / «Generador determinista» / «Dos generaciones idénticas» y «Metadatos fijos del PDF».
-- [ ] 4.2 Generar `evaluation/dataset/v1/` con `./mvnw -Pdataset -Dgroups=dataset test` y añadir los tests sobre el dataset del
+- [x] 4.2 Generar `evaluation/dataset/v1/` con `./mvnw -Pdataset -Dgroups=dataset test` y añadir los tests sobre el dataset del
   repositorio (leído desde `../evaluation/dataset/v1`). El test de OCR real lleva la etiqueta `ocr`.
   - Escenarios:
     - `evaluation-dataset` / «Ubicación y manifiesto del dataset» (todos);
@@ -60,17 +60,17 @@
 
 ## 5. Intentos, huella y comparación
 
-- [ ] 5.1 `Attempt` (con su conversión desde `PipelineResult` y a una línea JSON, con el coste imputado y el tipo de extracción, sin el
+- [x] 5.1 `Attempt` (con su conversión desde `PipelineResult` y a una línea JSON, con el coste imputado y el tipo de extracción, sin el
   mensaje de los fallos ni rutas), `AttemptLog` (añadir con `flush` y `force`, leer tolerando una última línea cortada y rechazando una dañada
   en medio), el gasto acumulado de todos los `<out>/*/attempts.jsonl` y `RunFingerprint` (`run.json`) (decisión 8).
   - Escenarios: `model-evaluation` / «Registro de intentos y reanudación» / «Última línea cortada».
-- [ ] 5.2 `FieldComparison` y sus resultados (`CORRECTO`, `OMITIDO`, `INVENTADO`, `DISTINTO`, `SIN_EXTRACCION`) (decisión 9).
+- [x] 5.2 `FieldComparison` y sus resultados (`CORRECTO`, `OMITIDO`, `INVENTADO`, `DISTINTO`, `SIN_EXTRACCION`) (decisión 9).
   - Escenarios: `model-evaluation` / «Resultado de la comparación de un campo», «Reglas de comparación por clase de campo» y
     «Reglas de comparación de textos» (todos).
 
 ## 6. Métricas, coste e informe
 
-- [ ] 6.1 Métricas por modelo a partir de las etiquetas y los intentos definitivos, sobre el conjunto común y el conjunto común
+- [x] 6.1 Métricas por modelo a partir de las etiquetas y los intentos definitivos, sobre el conjunto común y el conjunto común
   de extracción (decisión 10); un `Failed` en `EXTRACTION` cuenta como bien clasificado si su tipo de extracción es el
   esperado.
   - Escenarios:
@@ -78,21 +78,21 @@
       «Citas sin respaldo», «Acuerdo con la decisión esperada y errores sembrados», «Latencia y tokens», «Coste por modelo» y
       «Conjunto común de comparación» (todos);
     - `model-evaluation` / «Acierto de la clasificación» / «Ambigua y fallida cuentan como error».
-- [ ] 6.2 `CostEstimate` (esperado de referencia, calibrado, peor caso y su parte de clasificación o de extracción para el coste
+- [x] 6.2 `CostEstimate` (esperado de referencia, calibrado, peor caso y su parte de clasificación o de extracción para el coste
   imputado) y la comprobación del tope (decisión 7).
   - Escenarios:
     - `model-evaluation` / «Coste esperado de referencia», «Coste esperado calibrado», «Coste en el peor caso» y «Coste imputado
       a llamadas sin metadatos» (todos);
     - `model-evaluation` / «Tope de gasto acumulado» / «Tope superado por el siguiente documento» y «Tope alcanzado justo».
-- [ ] 6.3 `ReportWriter`: `report.json` y `report.md` con la configuración, la tabla comparativa, la tabla de campos fallados,
+- [x] 6.3 `ReportWriter`: `report.json` y `report.md` con la configuración, la tabla comparativa, la tabla de campos fallados,
   el detalle de fallos, las notas y la conclusión automática.
   - Escenarios: `model-evaluation` / «Conclusión automática» (todos).
 
 ## 7. Ejecutor
 
-- [ ] 7.1 `EvaluationCommand` (argumentos).
+- [x] 7.1 `EvaluationCommand` (argumentos).
   - Escenarios: `model-evaluation` / «Argumentos de la orden» y «Argumentos rechazados» (todos).
-- [ ] 7.2 `EvaluationRunner`, sin Spring: carga del dataset, procesado previo con `PdfTextExtractor`, plan y comprobaciones
+- [x] 7.2 `EvaluationRunner`, sin Spring: carga del dataset, procesado previo con `PdfTextExtractor`, plan y comprobaciones
   antes de gastar (decisiones 6 y 7). Tests con «el ejecutor de prueba» y «el dataset de prueba» (copia de `inv-02`, `dn-01` y
   `uns-01` del dataset del repositorio).
   - Escenarios:
@@ -101,7 +101,7 @@
     - `model-evaluation` / «Estado previo coherente» / «Pasada completa sin piloto terminada», «Piloto con un fallo
       definitivo» y «Línea dañada en otra ejecución» (las carpetas se preparan con `AttemptLog`);
     - `model-evaluation` / «Registro de intentos y reanudación» / «Línea dañada en medio».
-- [ ] 7.3 Bucle de `EvaluationRunner`: `DocumentPipeline` por modelo, orden documento a documento, tope, registro tras cada par,
+- [x] 7.3 Bucle de `EvaluationRunner`: `DocumentPipeline` por modelo, orden documento a documento, tope, registro tras cada par,
   reanudación, el `ProgressListener` que guarda el tipo de extracción, tratamiento de los fallos con el coste imputado, el registro en un `finally`, proyección tras la piloto, escritura
   de `run.json` y regeneración del informe al terminar; fase `report`.
   - Escenarios:
@@ -116,7 +116,7 @@
 
 ## 8. Lanzador y documentación
 
-- [ ] 8.1 `com.docintel.evaluation.app`: `EvaluationApplication` sin autoconfiguración, con `WebApplicationType.NONE`, el
+- [x] 8.1 `com.docintel.evaluation.app`: `EvaluationApplication` sin autoconfiguración, con `WebApplicationType.NONE`, el
   perfil `evaluation` y el escaneo de la decisión 5; `application-evaluation.properties` con `max-retries=0` y `timeout=600s`;
   el bean del ejecutor; un `ApplicationRunner` que traduce el estado a los códigos de salida (0, 2, 3, 4 y 5);
   `@Profile("evaluation")` en todas sus clases; la propiedad `start-class` del `pom.xml` y el perfil de Maven `eval` que la
@@ -130,9 +130,9 @@
     - `model-evaluation` / «Tests de la evaluación sin LLM real» / «Base-url que no es de bucle local».
   - Escenario que se comprueba con una orden y verifica `qa-evaluator`: `model-evaluation` / «Lanzamiento manual» / «El jar
     de la demo no cambia de clase principal».
-- [ ] 8.2 README (sección «Evaluación de modelos»: qué mide, cómo regenerar el dataset, las órdenes de plan, piloto, pasada
+- [x] 8.2 README (sección «Evaluación de modelos»: qué mide, cómo regenerar el dataset, las órdenes de plan, piloto, pasada
   completa e informe, el tope global y el coste esperado) y entrada en `docs/bitacora.md`.
-- [ ] 8.3 Verificación sin gasto: `env -u ANTHROPIC_API_KEY ./mvnw -o verify` y `./mvnw -Pocr verify` en verde.
+- [x] 8.3 Verificación sin gasto: `env -u ANTHROPIC_API_KEY ./mvnw -o verify` y `./mvnw -Pocr verify` en verde.
   - Escenarios que se comprueban con órdenes y verifica `qa-evaluator`:
     - `model-evaluation` / «Tests de la evaluación sin LLM real» / «Build por defecto sin gasto»;
     - `evaluation-dataset` / «Escritura del dataset» / «El build por defecto no escribe el dataset»;

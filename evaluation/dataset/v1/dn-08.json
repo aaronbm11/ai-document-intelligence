@@ -1,0 +1,204 @@
+{
+  "id" : "dn-08",
+  "expectedType" : "DELIVERY_NOTE",
+  "pageCount" : 1,
+  "scanned" : false,
+  "layout" : "B",
+  "tags" : [
+    "valorado",
+    "con-firma",
+    "error-sembrado",
+    "total-incoherente"
+  ],
+  "expectedDecision" : "NEEDS_REVIEW",
+  "expectedFindings" : [
+    {
+      "code" : "SUMA_LINEAS_INCOHERENTE",
+      "path" : "total"
+    }
+  ],
+  "extraction" : {
+    "number" : {
+      "value" : "AL/26/0906",
+      "page" : 1,
+      "quote" : "AL/26/0906"
+    },
+    "date" : {
+      "value" : "2026-06-06",
+      "page" : 1,
+      "quote" : "06-06-2026"
+    },
+    "deliveryAddress" : {
+      "value" : "C/ Fuencarral 64, 28004 Madrid",
+      "page" : 1,
+      "quote" : "C/ Fuencarral 64 28004 Madrid"
+    },
+    "orderReference" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "relatedInvoiceNumber" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "carrier" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "packageCount" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "totalWeight" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "weightUnit" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "receiptSignaturePresent" : {
+      "value" : true,
+      "page" : 1,
+      "quote" : "Recibí conforme: Marta Iglesias Soler"
+    },
+    "total" : {
+      "value" : "452.46",
+      "page" : 1,
+      "quote" : "452,46"
+    },
+    "currency" : {
+      "value" : "EUR",
+      "page" : 1,
+      "quote" : "EUR"
+    },
+    "supplier" : {
+      "name" : {
+        "value" : "Distribuciones Montejurra SA",
+        "page" : 1,
+        "quote" : "Distribuciones Montejurra SA"
+      },
+      "taxId" : {
+        "value" : "A62466537",
+        "page" : 1,
+        "quote" : "A62466537"
+      }
+    },
+    "customer" : {
+      "name" : {
+        "value" : "Pinturas Bardenas SL",
+        "page" : 1,
+        "quote" : "Pinturas Bardenas SL"
+      },
+      "taxId" : {
+        "value" : "A58592155",
+        "page" : 1,
+        "quote" : "A58592155"
+      }
+    },
+    "lines" : [
+      {
+        "articleCode" : {
+          "value" : "SIL-TR-78",
+          "page" : 1,
+          "quote" : "SIL-TR-78"
+        },
+        "description" : {
+          "value" : "Silicona transparente 300 ml",
+          "page" : 1,
+          "quote" : "Silicona transparente 300 ml"
+        },
+        "quantity" : {
+          "value" : "18",
+          "page" : 1,
+          "quote" : "18"
+        },
+        "unit" : {
+          "value" : "ud",
+          "page" : 1,
+          "quote" : "ud"
+        },
+        "unitPrice" : {
+          "value" : "5.35",
+          "page" : 1,
+          "quote" : "5,35"
+        },
+        "amount" : {
+          "value" : "96.30",
+          "page" : 1,
+          "quote" : "96,30"
+        }
+      },
+      {
+        "articleCode" : {
+          "value" : "ROL-FI-22",
+          "page" : 1,
+          "quote" : "ROL-FI-22"
+        },
+        "description" : {
+          "value" : "Rollo de film estirable",
+          "page" : 1,
+          "quote" : "Rollo de film estirable"
+        },
+        "quantity" : {
+          "value" : "15",
+          "page" : 1,
+          "quote" : "15"
+        },
+        "unit" : {
+          "value" : "ud",
+          "page" : 1,
+          "quote" : "ud"
+        },
+        "unitPrice" : {
+          "value" : "14.04",
+          "page" : 1,
+          "quote" : "14,04"
+        },
+        "amount" : {
+          "value" : "210.60",
+          "page" : 1,
+          "quote" : "210,60"
+        }
+      },
+      {
+        "articleCode" : {
+          "value" : "CIN-AM-38",
+          "page" : 1,
+          "quote" : "CIN-AM-38"
+        },
+        "description" : {
+          "value" : "Cinta americana 50 m",
+          "page" : 1,
+          "quote" : "Cinta americana 50 m"
+        },
+        "quantity" : {
+          "value" : "17",
+          "page" : 1,
+          "quote" : "17"
+        },
+        "unit" : {
+          "value" : "ud",
+          "page" : 1,
+          "quote" : "ud"
+        },
+        "unitPrice" : {
+          "value" : "7.68",
+          "page" : 1,
+          "quote" : "7,68"
+        },
+        "amount" : {
+          "value" : "130.56",
+          "page" : 1,
+          "quote" : "130,56"
+        }
+      }
+    ]
+  }
+}

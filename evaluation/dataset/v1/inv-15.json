@@ -1,0 +1,199 @@
+{
+  "id" : "inv-15",
+  "expectedType" : "INVOICE",
+  "pageCount" : 1,
+  "scanned" : false,
+  "layout" : "C",
+  "tags" : [
+    "iva-21",
+    "error-sembrado",
+    "suma-lineas-incoherente"
+  ],
+  "expectedDecision" : "NEEDS_REVIEW",
+  "expectedFindings" : [
+    {
+      "code" : "SUMA_LINEAS_INCOHERENTE",
+      "path" : "taxableBase"
+    }
+  ],
+  "extraction" : {
+    "number" : {
+      "value" : "0633",
+      "page" : 1,
+      "quote" : "0633"
+    },
+    "series" : {
+      "value" : "2026",
+      "page" : 1,
+      "quote" : "Serie: 2026"
+    },
+    "issueDate" : {
+      "value" : "2026-06-07",
+      "page" : 1,
+      "quote" : "07.06.2026"
+    },
+    "dueDate" : {
+      "value" : "2026-07-07",
+      "page" : 1,
+      "quote" : "07.07.2026"
+    },
+    "taxableBase" : {
+      "value" : "519.92",
+      "page" : 1,
+      "quote" : "519,92"
+    },
+    "total" : {
+      "value" : "629.10",
+      "page" : 1,
+      "quote" : "629,10"
+    },
+    "currency" : {
+      "value" : "EUR",
+      "page" : 1,
+      "quote" : "EUR"
+    },
+    "paymentMethod" : {
+      "value" : "Pago al contado",
+      "page" : 1,
+      "quote" : "Pago al contado"
+    },
+    "issuer" : {
+      "name" : {
+        "value" : "Recambios Urbión SA",
+        "page" : 1,
+        "quote" : "Recambios Urbión SA"
+      },
+      "taxId" : {
+        "value" : "B14394191",
+        "page" : 1,
+        "quote" : "B14394191"
+      },
+      "address" : {
+        "value" : "Pza. del Carmen 3, 37002 Salamanca",
+        "page" : 1,
+        "quote" : "Pza. del Carmen 3 37002 Salamanca"
+      }
+    },
+    "recipient" : {
+      "name" : {
+        "value" : "Climatización Teide SL",
+        "page" : 1,
+        "quote" : "Climatización Teide SL"
+      },
+      "taxId" : {
+        "value" : "B46808580",
+        "page" : 1,
+        "quote" : "B46808580"
+      },
+      "address" : {
+        "value" : "C/ Ancha 88, 24003 León",
+        "page" : 1,
+        "quote" : "C/ Ancha 88 24003 León"
+      }
+    },
+    "lines" : [
+      {
+        "description" : {
+          "value" : "Tablero de pino 200x60",
+          "page" : 1,
+          "quote" : "Tablero de pino 200x60"
+        },
+        "quantity" : {
+          "value" : "15",
+          "page" : 1,
+          "quote" : "15"
+        },
+        "unitPrice" : {
+          "value" : "28.48",
+          "page" : 1,
+          "quote" : "28,48"
+        },
+        "amount" : {
+          "value" : "427.20",
+          "page" : 1,
+          "quote" : "427,20"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Tornillo hexagonal M8",
+          "page" : 1,
+          "quote" : "Tornillo hexagonal M8"
+        },
+        "quantity" : {
+          "value" : "12",
+          "page" : 1,
+          "quote" : "12"
+        },
+        "unitPrice" : {
+          "value" : "0.56",
+          "page" : 1,
+          "quote" : "0,56"
+        },
+        "amount" : {
+          "value" : "6.72",
+          "page" : 1,
+          "quote" : "6,72"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Bombilla LED 12 W",
+          "page" : 1,
+          "quote" : "Bombilla LED 12 W"
+        },
+        "quantity" : {
+          "value" : "20",
+          "page" : 1,
+          "quote" : "20"
+        },
+        "unitPrice" : {
+          "value" : "4.05",
+          "page" : 1,
+          "quote" : "4,05"
+        },
+        "amount" : {
+          "value" : "81.00",
+          "page" : 1,
+          "quote" : "81,00"
+        }
+      }
+    ],
+    "taxBreakdown" : [
+      {
+        "base" : {
+          "value" : "519.92",
+          "page" : 1,
+          "quote" : "519,92"
+        },
+        "rate" : {
+          "value" : "21",
+          "page" : 1,
+          "quote" : "21 %"
+        },
+        "amount" : {
+          "value" : "109.18",
+          "page" : 1,
+          "quote" : "109,18"
+        }
+      }
+    ],
+    "withholding" : {
+      "base" : {
+        "value" : null,
+        "page" : null,
+        "quote" : null
+      },
+      "rate" : {
+        "value" : null,
+        "page" : null,
+        "quote" : null
+      },
+      "amount" : {
+        "value" : null,
+        "page" : null,
+        "quote" : null
+      }
+    }
+  }
+}

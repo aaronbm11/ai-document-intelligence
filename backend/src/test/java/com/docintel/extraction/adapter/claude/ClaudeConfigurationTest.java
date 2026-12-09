@@ -3,6 +3,7 @@ package com.docintel.extraction.adapter.claude;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.docintel.extraction.DocumentExtractor;
+import com.docintel.extraction.DocumentExtractorFactory;
 import com.docintel.extraction.LlmModel;
 import com.docintel.extraction.adapter.claude.config.ClaudeConfiguration;
 import com.docintel.extraction.adapter.claude.config.ClaudeConfigurationProperties;
@@ -115,5 +116,23 @@ class ClaudeConfigurationTest {
                         PREFIX + "classification.model=claude-opus-5-5")
                 .run(context -> assertThat(context.getBean(DocumentExtractor.class).model())
                         .contains(new LlmModel("anthropic", "claude-sonnet-5-5")));
+    }
+
+    // Spec: claude-extraction / Requirement: Instancias y cierre de la fábrica de Claude / Scenario: Bean de la fábrica
+    @Test
+    void beanDeLaFabrica() {
+        ClaudeDocumentExtractorFactory[] factory = new ClaudeDocumentExtractorFactory[1];
+        runner.run(context -> {
+            assertThat(context).hasNotFailed();
+            assertThat(context).hasSingleBean(DocumentExtractorFactory.class);
+            assertThat(context.getBean(DocumentExtractorFactory.class))
+                    .isInstanceOf(ClaudeDocumentExtractorFactory.class);
+            factory[0] = (ClaudeDocumentExtractorFactory) context.getBean(DocumentExtractorFactory.class);
+            assertThat(factory[0].closed()).isFalse();
+            assertThat(context.getBean(DocumentExtractor.class)).isInstanceOf(ClaudeDocumentExtractor.class);
+            assertThat(context.getBean(DocumentExtractor.class).model())
+                    .contains(new LlmModel("anthropic", "claude-opus-5-5"));
+        });
+        assertThat(factory[0].closed()).isTrue();
     }
 }

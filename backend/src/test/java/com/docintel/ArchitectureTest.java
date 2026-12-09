@@ -3,15 +3,27 @@ package com.docintel;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.tngtech.archunit.base.DescribedPredicate;
+import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
+import com.tngtech.archunit.lang.ArchRule;
+import java.io.IOException;
+import java.net.URISyntaxException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.text.MessageFormat;
 import java.util.List;
 import java.util.ResourceBundle;
+import java.util.Set;
+import javax.tools.JavaCompiler;
+import javax.tools.ToolProvider;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.FieldSource;
 import org.springframework.context.MessageSource;
@@ -72,6 +84,23 @@ class ArchitectureTest {
                 .check(productionClasses);
     }
 
+    // Spec: extraction-schema / Requirement: Fábrica de extractores por modelo / Scenario: La fábrica no depende del proveedor
+    @Test
+    void laFabricaNoDependeDelProveedor() {
+        List<String> names = List.of("com.docintel.extraction.DocumentExtractorFactory",
+                "com.docintel.extraction.ExtractorSettings", "com.docintel.extraction.TokenPrice");
+        for (String name : names) {
+            assertThat(productionClasses.get(name).getPackageName()).isEqualTo("com.docintel.extraction");
+        }
+        noClasses()
+                .that().haveFullyQualifiedName(names.get(0))
+                .or().haveFullyQualifiedName(names.get(1))
+                .or().haveFullyQualifiedName(names.get(2))
+                .should().dependOnClassesThat().resideInAnyPackage("com.anthropic..", "com.docintel.extraction.adapter..")
+                .because("la fábrica es un puerto: quien la usa no conoce el proveedor")
+                .check(productionClasses);
+    }
+
     // Spec: pdf-text-extraction / Requirement: Independencia del módulo de procesamiento / Scenario: Reglas de arquitectura del módulo
     @Test
     void processingNoDependeDeExtractionValidationNiDeUnSdkDeLlm() {
@@ -105,12 +134,137 @@ class ArchitectureTest {
 
     // Spec: document-pipeline / Requirement: Independencia del módulo document / Scenario: Reglas de arquitectura de document
     @Test
-    void ningunModuloDependeDeDocument() {
+    void ningunModuloSalvoEvaluationDependeDeDocument() {
         noClasses()
                 .that().resideInAnyPackage("com.docintel.processing..", "com.docintel.extraction..",
-                        "com.docintel.validation..", "com.docintel.review..", "com.docintel.evaluation..")
+                        "com.docintel.validation..", "com.docintel.review..")
                 .should().dependOnClassesThat().resideInAPackage("com.docintel.document..")
-                .because("document es la capa superior que orquesta el flujo: nadie depende de él")
+                .because("document es la capa superior que orquesta el flujo: solo evaluation usa su pipeline")
+                .check(productionClasses);
+    }
+
+    /** Tipos del núcleo de document que evaluation puede usar (además, los records anidados de los marcados). */
+    static final Set<String> PIPELINE_TYPES = Set.of("DocumentPipeline", "DocumentPipelineProperties",
+            "PipelineResult", "PipelineStage", "PipelineOutcome", "DocumentStatus", "LlmUsage", "LlmCall",
+            "ProgressListener", "ProcessingStep");
+    private static final Set<String> PIPELINE_TYPES_WITH_NESTED = Set.of("PipelineResult", "ProcessingStep");
+
+    private static boolean isAllowedPipelineType(JavaClass type) {
+        if (!type.getPackageName().equals("com.docintel.document")) {
+            return false;
+        }
+        String local = type.getName().substring("com.docintel.document.".length());
+        int nested = local.indexOf('$');
+        if (nested < 0) {
+            return PIPELINE_TYPES.contains(local);
+        }
+        return PIPELINE_TYPES_WITH_NESTED.contains(local.substring(0, nested));
+    }
+
+    /** Regla de evaluation sobre document: dentro de document, solo los tipos del pipeline. */
+    static ArchRule evaluationSoloUsaElPipelineDeDocument() {
+        return noClasses()
+                .that().resideInAPackage("com.docintel.evaluation..")
+                .should().dependOnClassesThat(DescribedPredicate.describe(
+                        "están en com.docintel.document.. y no son tipos del pipeline",
+                        (JavaClass type) -> type.getPackageName().startsWith("com.docintel.document")
+                                && !isAllowedPipelineType(type)))
+                .because("evaluation reutiliza DocumentPipeline tal cual, sin la API, la persistencia ni la"
+                        + " configuración de document");
+    }
+
+    // Spec: document-pipeline / Requirement: Independencia del módulo document / Scenario: Reglas de arquitectura de document
+    // Spec: model-evaluation / Requirement: Independencia del módulo evaluation / Scenario: Reglas de arquitectura de evaluation
+    @Test
+    void evaluationSoloDependeDeLosTiposDelPipeline() {
+        evaluationSoloUsaElPipelineDeDocument().check(productionClasses);
+    }
+
+    /** Fichero de clase de una clase de test (por ejemplo, una anidada de {@code ArchitectureSamples}). */
+    private static Path classFile(Class<?> type) throws URISyntaxException {
+        String simple = type.getName().substring(type.getPackageName().length() + 1);
+        return Path.of(type.getResource(simple + ".class").toURI());
+    }
+
+    /**
+     * Compila, en una carpeta temporal, una clase de prueba de {@code com.docintel.evaluation} que usa
+     * {@code com.docintel.document.persistence.DocumentWriter}. Esa clase es privada de su paquete, así que no se puede
+     * usar desde el código de test; se compila contra una copia pública vacía con el mismo nombre, que no se importa.
+     */
+    private static Path compileSampleUsingDocumentWriter(Path dir) throws IOException {
+        Path sources = Files.createDirectories(dir.resolve("src"));
+        Path writer = sources.resolve("DocumentWriter.java");
+        Files.writeString(writer, "package com.docintel.document.persistence; public class DocumentWriter {}");
+        Path sample = sources.resolve("UsesDocumentWriter.java");
+        Files.writeString(sample, "package com.docintel.evaluation; public class UsesDocumentWriter {"
+                + " com.docintel.document.persistence.DocumentWriter writer; }");
+        Path classes = Files.createDirectories(dir.resolve("classes"));
+        JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
+        int status = compiler.run(null, null, null, "-d", classes.toString(), writer.toString(), sample.toString());
+        assertThat(status).isZero();
+        return classes.resolve("com/docintel/evaluation/UsesDocumentWriter.class");
+    }
+
+    // Spec: document-pipeline / Requirement: Independencia del módulo document / Scenario: La evaluación usa el pipeline sin tocar la persistencia
+    @Test
+    void laEvaluacionUsaElPipelineSinTocarLaPersistencia(@TempDir Path dir) throws Exception {
+        JavaClasses failing = new ClassFileImporter().importPaths(List.of(compileSampleUsingDocumentWriter(dir),
+                classFile(samplesNamed("UsesDocumentService"))));
+        assertThat(failing.contain("com.docintel.evaluation.UsesDocumentWriter")).isTrue();
+
+        assertThatThrownBy(() -> evaluationSoloUsaElPipelineDeDocument().check(failing))
+                .isInstanceOf(AssertionError.class)
+                .hasMessageContaining("com.docintel.evaluation.UsesDocumentWriter")
+                .hasMessageContaining("com.docintel.document.persistence.DocumentWriter")
+                .hasMessageContaining("UsesDocumentService")
+                .hasMessageContaining("com.docintel.document.DocumentService");
+
+        JavaClasses passing =
+                new ClassFileImporter().importPaths(List.of(classFile(samplesNamed("UsesOnlyDocumentPipeline"))));
+        assertThatCode(() -> evaluationSoloUsaElPipelineDeDocument().check(passing)).doesNotThrowAnyException();
+    }
+
+    /** Clase anidada de {@code com.docintel.evaluation.ArchitectureSamples}, que es privada de su paquete. */
+    private static Class<?> samplesNamed(String simpleName) throws ClassNotFoundException {
+        return Class.forName("com.docintel.evaluation.ArchitectureSamples$" + simpleName);
+    }
+
+    // Spec: model-evaluation / Requirement: Independencia del módulo evaluation / Scenario: Reglas de arquitectura de evaluation
+    @Test
+    void ningunModuloDependeDeEvaluation() {
+        noClasses()
+                .that().resideOutsideOfPackage("com.docintel.evaluation..")
+                .should().dependOnClassesThat().resideInAPackage("com.docintel.evaluation..")
+                .because("evaluation es una capa superior que orquesta: nadie depende de ella")
+                .check(productionClasses);
+    }
+
+    // Spec: model-evaluation / Requirement: Independencia del módulo evaluation / Scenario: Reglas de arquitectura de evaluation
+    @Test
+    void evaluationNoConoceElProveedorNiLaRevision() {
+        noClasses()
+                .that().resideInAPackage("com.docintel.evaluation..")
+                .should().dependOnClassesThat().resideInAnyPackage("com.anthropic..",
+                        "com.docintel.extraction.adapter..", "com.docintel.review..")
+                .because("la evaluación pide los extractores a la fábrica, sin ver el adaptador ni el SDK")
+                .check(productionClasses);
+        noClasses()
+                .that().resideInAPackage("com.docintel.evaluation..")
+                .should().dependOnClassesThat().resideInAnyPackage("com.docintel.processing.internal..",
+                        "com.docintel.extraction.internal..", "com.docintel.validation.internal..",
+                        "com.docintel.review.internal..")
+                .because("un módulo no accede a las clases internas de otro")
+                .check(productionClasses);
+    }
+
+    // Spec: model-evaluation / Requirement: Independencia del módulo evaluation / Scenario: Reglas de arquitectura de evaluation
+    @Test
+    void soloEvaluationAppUsaSpring() {
+        noClasses()
+                .that().resideInAPackage("com.docintel.evaluation..")
+                .and().resideOutsideOfPackage("com.docintel.evaluation.app..")
+                .should().dependOnClassesThat().resideInAPackage("org.springframework..")
+                .because("la lógica de la evaluación se prueba sin Spring; evaluation.app solo conecta los beans")
                 .check(productionClasses);
     }
 
@@ -120,8 +274,8 @@ class ArchitectureTest {
         noClasses()
                 .that().resideInAPackage("com.docintel.document")
                 .should().dependOnClassesThat().resideInAnyPackage("org.springframework..", "jakarta..",
-                        "tools.jackson..", "com.fasterxml.jackson..", "com.anthropic..")
-                .because("el pipeline es lógica de negocio testeable sin Spring")
+                        "tools.jackson..", "com.fasterxml.jackson..", "com.anthropic..", "com.docintel.evaluation..")
+                .because("el pipeline es lógica de negocio testeable sin Spring y no conoce a quien lo evalúa")
                 .check(productionClasses);
     }
 

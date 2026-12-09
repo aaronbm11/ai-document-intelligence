@@ -1,0 +1,199 @@
+{
+  "id" : "inv-14",
+  "expectedType" : "INVOICE",
+  "pageCount" : 1,
+  "scanned" : false,
+  "layout" : "B",
+  "tags" : [
+    "iva-21",
+    "error-sembrado",
+    "vencimiento-anterior"
+  ],
+  "expectedDecision" : "NEEDS_REVIEW",
+  "expectedFindings" : [
+    {
+      "code" : "VENCIMIENTO_ANTERIOR_A_EMISION",
+      "path" : "dueDate"
+    }
+  ],
+  "extraction" : {
+    "number" : {
+      "value" : "FV-2026-0500",
+      "page" : 1,
+      "quote" : "FV-2026-0500"
+    },
+    "series" : {
+      "value" : "B",
+      "page" : 1,
+      "quote" : "Serie: B"
+    },
+    "issueDate" : {
+      "value" : "2026-10-12",
+      "page" : 1,
+      "quote" : "12-10-2026"
+    },
+    "dueDate" : {
+      "value" : "2026-09-27",
+      "page" : 1,
+      "quote" : "27-09-2026"
+    },
+    "taxableBase" : {
+      "value" : "210.64",
+      "page" : 1,
+      "quote" : "210,64"
+    },
+    "total" : {
+      "value" : "254.87",
+      "page" : 1,
+      "quote" : "254,87"
+    },
+    "currency" : {
+      "value" : "EUR",
+      "page" : 1,
+      "quote" : "EUR"
+    },
+    "paymentMethod" : {
+      "value" : "Confirming a 60 días",
+      "page" : 1,
+      "quote" : "Confirming a 60 días"
+    },
+    "issuer" : {
+      "name" : {
+        "value" : "Electricidad Arganza SL",
+        "page" : 1,
+        "quote" : "Electricidad Arganza SL"
+      },
+      "taxId" : {
+        "value" : "A21881230",
+        "page" : 1,
+        "quote" : "A21881230"
+      },
+      "address" : {
+        "value" : "C/ Mayor 12, 46001 Valencia",
+        "page" : 1,
+        "quote" : "C/ Mayor 12 46001 Valencia"
+      }
+    },
+    "recipient" : {
+      "name" : {
+        "value" : "Asesores Gredos SLP",
+        "page" : 1,
+        "quote" : "Asesores Gredos SLP"
+      },
+      "taxId" : {
+        "value" : "A59819003",
+        "page" : 1,
+        "quote" : "A59819003"
+      },
+      "address" : {
+        "value" : "Avda. Andalucía 9, 29007 Málaga",
+        "page" : 1,
+        "quote" : "Avda. Andalucía 9 29007 Málaga"
+      }
+    },
+    "lines" : [
+      {
+        "description" : {
+          "value" : "Silicona transparente 300 ml",
+          "page" : 1,
+          "quote" : "Silicona transparente 300 ml"
+        },
+        "quantity" : {
+          "value" : "16",
+          "page" : 1,
+          "quote" : "16"
+        },
+        "unitPrice" : {
+          "value" : "3.92",
+          "page" : 1,
+          "quote" : "3,92"
+        },
+        "amount" : {
+          "value" : "62.72",
+          "page" : 1,
+          "quote" : "62,72"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Rollo de film estirable",
+          "page" : 1,
+          "quote" : "Rollo de film estirable"
+        },
+        "quantity" : {
+          "value" : "7",
+          "page" : 1,
+          "quote" : "7"
+        },
+        "unitPrice" : {
+          "value" : "11.20",
+          "page" : 1,
+          "quote" : "11,20"
+        },
+        "amount" : {
+          "value" : "78.40",
+          "page" : 1,
+          "quote" : "78,40"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Cinta americana 50 m",
+          "page" : 1,
+          "quote" : "Cinta americana 50 m"
+        },
+        "quantity" : {
+          "value" : "11",
+          "page" : 1,
+          "quote" : "11"
+        },
+        "unitPrice" : {
+          "value" : "6.32",
+          "page" : 1,
+          "quote" : "6,32"
+        },
+        "amount" : {
+          "value" : "69.52",
+          "page" : 1,
+          "quote" : "69,52"
+        }
+      }
+    ],
+    "taxBreakdown" : [
+      {
+        "base" : {
+          "value" : "210.64",
+          "page" : 1,
+          "quote" : "210,64"
+        },
+        "rate" : {
+          "value" : "21",
+          "page" : 1,
+          "quote" : "21 %"
+        },
+        "amount" : {
+          "value" : "44.23",
+          "page" : 1,
+          "quote" : "44,23"
+        }
+      }
+    ],
+    "withholding" : {
+      "base" : {
+        "value" : null,
+        "page" : null,
+        "quote" : null
+      },
+      "rate" : {
+        "value" : null,
+        "page" : null,
+        "quote" : null
+      },
+      "amount" : {
+        "value" : null,
+        "page" : null,
+        "quote" : null
+      }
+    }
+  }
+}

@@ -198,8 +198,10 @@ socket, define `DOCKER_HOST` (por ejemplo, `DOCKER_HOST=unix:///ruta/docker.sock
 ## Desarrollo sin Compose
 
 ```bash
-cd backend && ./mvnw spring-boot:test-run
+cd backend && ./mvnw spring-boot:test-run -Dstart-class=com.docintel.TestBackendApplication
 ```
+
+(El `pom.xml` fija la clase principal en `start-class`, así que hay que indicar la de los tests.)
 
 Lanza `TestBackendApplication` contra un PostgreSQL efímero de Testcontainers: no hace falta construir la imagen, pero
 los datos se pierden al pararla.
@@ -221,3 +223,49 @@ de coincidir. Al cambiar la API, regenéralos y revisa las diferencias:
 ```bash
 cd backend && ./mvnw test -Dtest=ApiContractFilesTest -Dcontract.update=true
 ```
+
+## Evaluación de modelos
+
+Compara Claude Haiku 5.5, Sonnet 5.5 y Opus 5.5 como extractores con el **pipeline real** sobre un dataset sintético
+etiquetado (`evaluation/dataset/v1/`: 15 facturas, 8 albaranes y 3 documentos no soportados, 4 de ellos escaneados). El
+clasificador es siempre el mismo (Haiku 5.5), así que su acierto se da aparte.
+
+**Qué mide**, por modelo: acierto de la clasificación, acierto por campo de cabecera (global y en los campos con valor),
+campos inventados, acierto de líneas y del desglose de IVA, citas sin respaldo, acuerdo con la decisión esperada, errores
+sembrados detectados, latencia media y p90, tokens y coste estimado (total y por documento). La calidad se compara sobre
+los documentos que los tres modelos han procesado y clasificado bien, y el informe nombra el modelo con mejor relación
+calidad/coste (el más barato entre los que quedan a 2 puntos o menos del mejor acierto por campo).
+
+**Regenerar el dataset** (gratis, sin LLM; los bytes son deterministas):
+
+```bash
+cd backend && ./mvnw -Pdataset -Dgroups=dataset test
+```
+
+**Órdenes**, siempre a mano y desde `backend/` (ningún test ni build lanza una evaluación):
+
+```bash
+# Plan de la piloto (inv-02 y dn-01): coste esperado y peor caso por modelo. No llama al LLM ni escribe nada.
+./mvnw -Peval spring-boot:run -Dspring-boot.run.arguments="--run=2026-12-10 --phase=pilot"
+
+# Piloto: gasta dinero. La clave se exporta solo en la shell de la orden.
+ANTHROPIC_API_KEY=... ./mvnw -Peval spring-boot:run -Dspring-boot.run.arguments="--run=2026-12-10 --phase=pilot --confirm-spend"
+
+# Pasada completa (los 26 documentos; salta los pares de la piloto). Se niega si la piloto no terminó bien.
+ANTHROPIC_API_KEY=... ./mvnw -Peval spring-boot:run -Dspring-boot.run.arguments="--run=2026-12-10 --phase=full --confirm-spend"
+
+# Recalcular el informe sin llamar al LLM.
+./mvnw -Peval spring-boot:run -Dspring-boot.run.arguments="--run=2026-12-10 --phase=report"
+```
+
+Cada ejecución deja en `docs/evaluacion/<id>/` la huella (`run.json`), un intento por línea (`attempts.jsonl`, para
+reanudar tras un corte con la misma orden) y el informe (`report.md` y `report.json`), sin la clave ni rutas absolutas.
+
+**Tope global:** `--max-usd` (4 USD por defecto, como mucho 4,50) limita lo gastado **en todas las ejecuciones** de
+`docs/evaluacion/`. Antes de cada par (documento, modelo), si lo gastado más su peor caso supera el tope, para sin llamar.
+El coste es una estimación con los precios configurados, no la factura del proveedor.
+
+**Coste esperado:** unos 0,11 USD la piloto y unos 1,5 USD la pasada completa (2,3 USD con un 50 % de margen).
+
+Códigos de salida: 0 (plan o fase terminada), 2 (argumentos no válidos o se niega antes de gastar), 3 (tope), 4
+(interrumpida: se reanuda con la misma orden) y 5 (abortada: credenciales, configuración o petición rechazada).

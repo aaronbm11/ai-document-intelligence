@@ -889,6 +889,29 @@ con comprobar que compila y pasan los tests, y el usuario prueba y decide.
 
 **`CLAUDE.md` sin tocar:** las normas del frontend quedan redactadas en la tarea 6.3, pendientes del visto bueno del usuario.
 
+## 2026-12-10 · Cambio 11: `add-model-evaluation` (implementación)
+
+**Objetivo:** comparar Haiku, Sonnet y Opus 5.5 como extractores con el pipeline real y un dataset etiquetado, sin gastar
+nada en el desarrollo: todas las llamadas reales (tareas 9.x) se hacen después, con el visto bueno del usuario.
+
+**Qué se ha hecho (bloques 1 a 8):**
+- **Fábrica de extractores por modelo** (`DocumentExtractorFactory`): un extractor por modelo con los mismos ajustes, su
+  huella (`promptsSha256` de los prompts y los esquemas) y los precios. La lógica no conoce el SDK.
+- **Dataset v1 generado en Java** (`evaluation/dataset/v1/`, unos 800 KB): 26 PDF con tres maquetaciones, datos inventados
+  con CIF de control válido, errores sembrados y 4 escaneados. Es determinista: dos generaciones dan los mismos bytes. Al
+  principio no lo era, porque las fuentes compartidas entre documentos arrastraban números de objeto; ahora cada PDF
+  tiene las suyas.
+- **Verdad de referencia comprobada:** las 23 etiquetas pasan por los validadores reales y dan justo la decisión y los
+  hallazgos esperados, sin ninguna cita sin respaldo.
+- **Ejecutor sin Spring** (`EvaluationRunner`): plan gratis, comprobaciones antes de gastar (clave, reintentos, precios,
+  OCR, huella, piloto terminada), tope global con el peor caso, registro de cada intento vaciado al disco, reanudación,
+  coste imputado a los cortes sin metadatos y el informe en Markdown y JSON.
+- **Lanzador aislado** (`EvaluationApplication`, perfil de Maven `eval`): sin autoconfiguración, sin base de datos ni
+  servidor web, sin reintentos y con 600 s de tiempo máximo. La demo no lo carga y su jar no cambia de clase principal.
+
+**Un efecto lateral:** al fijar `start-class` en el `pom.xml`, `./mvnw spring-boot:test-run` ya no encuentra solo la clase de
+los tests; el README indica ahora `-Dstart-class=com.docintel.TestBackendApplication`.
+
 ## Pendiente de documentar
 
 - [x] Explicación de la interfaz `DocumentExtractor` y del patrón de adaptadores.

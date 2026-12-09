@@ -1,0 +1,261 @@
+{
+  "id" : "dn-02",
+  "expectedType" : "DELIVERY_NOTE",
+  "pageCount" : 1,
+  "scanned" : false,
+  "layout" : "B",
+  "tags" : [
+    "sin-importes",
+    "con-firma"
+  ],
+  "expectedDecision" : "VALID",
+  "expectedFindings" : [ ],
+  "extraction" : {
+    "number" : {
+      "value" : "AL/26/0640",
+      "page" : 1,
+      "quote" : "AL/26/0640"
+    },
+    "date" : {
+      "value" : "2026-05-05",
+      "page" : 1,
+      "quote" : "05-05-2026"
+    },
+    "deliveryAddress" : {
+      "value" : "Avda. de la Libertad 45, 50014 Zaragoza",
+      "page" : 1,
+      "quote" : "Avda. de la Libertad 45 50014 Zaragoza"
+    },
+    "orderReference" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "relatedInvoiceNumber" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "carrier" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "packageCount" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "totalWeight" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "weightUnit" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "receiptSignaturePresent" : {
+      "value" : true,
+      "page" : 1,
+      "quote" : "Recibí conforme: Javier Peñas Ortega"
+    },
+    "total" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "currency" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "supplier" : {
+      "name" : {
+        "value" : "Recambios Urbión SA",
+        "page" : 1,
+        "quote" : "Recambios Urbión SA"
+      },
+      "taxId" : {
+        "value" : "A38149225",
+        "page" : 1,
+        "quote" : "A38149225"
+      }
+    },
+    "customer" : {
+      "name" : {
+        "value" : "Construcciones Valdecañas SL",
+        "page" : 1,
+        "quote" : "Construcciones Valdecañas SL"
+      },
+      "taxId" : {
+        "value" : "B75726059",
+        "page" : 1,
+        "quote" : "B75726059"
+      }
+    },
+    "lines" : [
+      {
+        "articleCode" : {
+          "value" : "CAJ-CA-97",
+          "page" : 1,
+          "quote" : "CAJ-CA-97"
+        },
+        "description" : {
+          "value" : "Caja de cartón 40x30x30",
+          "page" : 1,
+          "quote" : "Caja de cartón 40x30x30"
+        },
+        "quantity" : {
+          "value" : "6",
+          "page" : 1,
+          "quote" : "6"
+        },
+        "unit" : {
+          "value" : "ud",
+          "page" : 1,
+          "quote" : "ud"
+        },
+        "unitPrice" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        },
+        "amount" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        }
+      },
+      {
+        "articleCode" : {
+          "value" : "LED-12-66",
+          "page" : 1,
+          "quote" : "LED-12-66"
+        },
+        "description" : {
+          "value" : "Bombilla LED 12 W",
+          "page" : 1,
+          "quote" : "Bombilla LED 12 W"
+        },
+        "quantity" : {
+          "value" : "12",
+          "page" : 1,
+          "quote" : "12"
+        },
+        "unit" : {
+          "value" : "ud",
+          "page" : 1,
+          "quote" : "ud"
+        },
+        "unitPrice" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        },
+        "amount" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        }
+      },
+      {
+        "articleCode" : {
+          "value" : "ACE-5W-16",
+          "page" : 1,
+          "quote" : "ACE-5W-16"
+        },
+        "description" : {
+          "value" : "Aceite de motor 5W30 5 l",
+          "page" : 1,
+          "quote" : "Aceite de motor 5W30 5 l"
+        },
+        "quantity" : {
+          "value" : "11",
+          "page" : 1,
+          "quote" : "11"
+        },
+        "unit" : {
+          "value" : "ud",
+          "page" : 1,
+          "quote" : "ud"
+        },
+        "unitPrice" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        },
+        "amount" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        }
+      },
+      {
+        "articleCode" : {
+          "value" : "HAR-TR-60",
+          "page" : 1,
+          "quote" : "HAR-TR-60"
+        },
+        "description" : {
+          "value" : "Harina de trigo 25 kg",
+          "page" : 1,
+          "quote" : "Harina de trigo 25 kg"
+        },
+        "quantity" : {
+          "value" : "7",
+          "page" : 1,
+          "quote" : "7"
+        },
+        "unit" : {
+          "value" : "saco",
+          "page" : 1,
+          "quote" : "saco"
+        },
+        "unitPrice" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        },
+        "amount" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        }
+      },
+      {
+        "articleCode" : {
+          "value" : "SAC-CE-62",
+          "page" : 1,
+          "quote" : "SAC-CE-62"
+        },
+        "description" : {
+          "value" : "Saco de cemento 25 kg",
+          "page" : 1,
+          "quote" : "Saco de cemento 25 kg"
+        },
+        "quantity" : {
+          "value" : "23",
+          "page" : 1,
+          "quote" : "23"
+        },
+        "unit" : {
+          "value" : "saco",
+          "page" : 1,
+          "quote" : "saco"
+        },
+        "unitPrice" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        },
+        "amount" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        }
+      }
+    ]
+  }
+}

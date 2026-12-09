@@ -1,0 +1,198 @@
+{
+  "id" : "dn-06",
+  "expectedType" : "DELIVERY_NOTE",
+  "pageCount" : 1,
+  "scanned" : true,
+  "layout" : "C",
+  "tags" : [
+    "sin-importes",
+    "con-firma",
+    "escaneado"
+  ],
+  "expectedDecision" : "VALID",
+  "expectedFindings" : [ ],
+  "extraction" : {
+    "number" : {
+      "value" : "E-2026-1271",
+      "page" : 1,
+      "quote" : "E-2026-1271"
+    },
+    "date" : {
+      "value" : "2026-06-23",
+      "page" : 1,
+      "quote" : "23.06.2026"
+    },
+    "deliveryAddress" : {
+      "value" : "C/ Doctor Fleming 21, 03004 Alicante",
+      "page" : 1,
+      "quote" : "C/ Doctor Fleming 21 03004 Alicante"
+    },
+    "orderReference" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "relatedInvoiceNumber" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "carrier" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "packageCount" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "totalWeight" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "weightUnit" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "receiptSignaturePresent" : {
+      "value" : true,
+      "page" : 1,
+      "quote" : "Recibí conforme: Javier Peñas Ortega"
+    },
+    "total" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "currency" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "supplier" : {
+      "name" : {
+        "value" : "Envases Somontano SL",
+        "page" : 1,
+        "quote" : "Envases Somontano SL"
+      },
+      "taxId" : {
+        "value" : "A68670645",
+        "page" : 1,
+        "quote" : "A68670645"
+      }
+    },
+    "customer" : {
+      "name" : {
+        "value" : "Climatización Teide SL",
+        "page" : 1,
+        "quote" : "Climatización Teide SL"
+      },
+      "taxId" : {
+        "value" : "A42569251",
+        "page" : 1,
+        "quote" : "A42569251"
+      }
+    },
+    "lines" : [
+      {
+        "articleCode" : {
+          "value" : "FIL-AI-59",
+          "page" : 1,
+          "quote" : "FIL-AI-59"
+        },
+        "description" : {
+          "value" : "Filtro de aire",
+          "page" : 1,
+          "quote" : "Filtro de aire"
+        },
+        "quantity" : {
+          "value" : "6",
+          "page" : 1,
+          "quote" : "6"
+        },
+        "unit" : {
+          "value" : "ud",
+          "page" : 1,
+          "quote" : "ud"
+        },
+        "unitPrice" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        },
+        "amount" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        }
+      },
+      {
+        "articleCode" : {
+          "value" : "CAB-25-99",
+          "page" : 1,
+          "quote" : "CAB-25-99"
+        },
+        "description" : {
+          "value" : "Cable flexible 2,5 mm",
+          "page" : 1,
+          "quote" : "Cable flexible 2,5 mm"
+        },
+        "quantity" : {
+          "value" : "21",
+          "page" : 1,
+          "quote" : "21"
+        },
+        "unit" : {
+          "value" : "m",
+          "page" : 1,
+          "quote" : "m"
+        },
+        "unitPrice" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        },
+        "amount" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        }
+      },
+      {
+        "articleCode" : {
+          "value" : "CIN-AM-62",
+          "page" : 1,
+          "quote" : "CIN-AM-62"
+        },
+        "description" : {
+          "value" : "Cinta americana 50 m",
+          "page" : 1,
+          "quote" : "Cinta americana 50 m"
+        },
+        "quantity" : {
+          "value" : "24",
+          "page" : 1,
+          "quote" : "24"
+        },
+        "unit" : {
+          "value" : "ud",
+          "page" : 1,
+          "quote" : "ud"
+        },
+        "unitPrice" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        },
+        "amount" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        }
+      }
+    ]
+  }
+}
