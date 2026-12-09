@@ -353,26 +353,73 @@ se usa en botones ni en avisos.
 
 ### Color
 
+Paleta cálida, de papel crema y tinta parda, con la acción en terracota oscura (petición del usuario tras probar la
+primera versión, que era verde grisácea).
+
 | Token (variable de shadcn/ui) | Claro | Oscuro | Uso |
 |---|---|---|---|
-| mesa (`background`) | `#EDF1F0` | `#0C1413` | Fondo |
-| papel (`card`, `popover`) | `#FFFFFF` | `#141F1D` | Superficies |
-| hundido (`muted`) | `#E2E8E6` | `#1D2A28` | Fila activa, campos desactivados |
-| tinta (`foreground`) | `#12211F` | `#E7EFED` | Texto |
-| suave (`muted-foreground`) | `#4A5C58` | `#A3B4B0` | Texto secundario |
-| línea (`border`) | `#C9D3D0` | `#2C3B38` | Separadores |
-| borde (`input`) | `#6E807B` | `#748883` | Contorno de controles |
-| acción (`primary`, `ring`) | `#0B5A57` | `#6FD0C5` | Botón principal, enlaces y foco |
-| sobre acción (`primary-foreground`) | `#FFFFFF` | `#08211F` | Texto del botón principal |
-| rotulador (`marker`) | `#FFE04A` | `#FFE04A` | Evidencia, con texto `#12211F` |
-| bien / fondo (`ok`) | `#1E6B3C` / `#DFF1E4` | `#84D6A0` / `#12301D` | |
-| duda / fondo (`warn`) | `#7F4A00` / `#FFEBC7` | `#F5BF66` / `#3A2803` | |
-| mal / fondo (`destructive`) | `#A3262A` / `#FBE3E2` | `#FF9D98` / `#41171A` | |
-| nota / fondo (`info`) | `#24558F` / `#E0EBF8` | `#9CC4F5` / `#152C47` | |
+| mesa (`background`) | `#F5EDE3` | `#16100C` | Fondo, crema |
+| papel (`card`, `popover`) | `#FFFBF5` | `#201814` | Superficies, marfil |
+| hundido (`muted`) | `#ECE1D3` | `#2C221C` | Fila activa, campos desactivados |
+| tinta (`foreground`) | `#2B1D16` | `#F4EAE0` | Texto, pardo casi negro |
+| suave (`muted-foreground`) | `#664D40` | `#C4AF9F` | Texto secundario |
+| línea (`border`) | `#DCCBB9` | `#45362C` | Separadores (decorativos, sin mínimo de contraste) |
+| borde (`input`) | `#8A6F5E` | `#9C8473` | Contorno de controles |
+| acción (`primary`, `ring`) | `#9A3A16` | `#EF9466` | Botón principal, enlaces y foco. Terracota, tono 16° / 20° |
+| sobre acción (`primary-foreground`) | `#FFFFFF` | `#2A0D05` | Texto del botón principal |
+| rotulador (`marker`) | `#FFE04A` | `#FFE04A` | Evidencia, con texto `#2B1D16` en los dos temas |
+| filo del rotulador (`marker-edge`) | `#8A6A00` | — | Contorno de 1 px de la etiqueta de evidencia, solo en claro |
+| bien / fondo (`ok`) | `#3D6420` / `#E6F0D6` | `#A8D483` / `#1E2D13` | Verde oliva, tono 94° |
+| duda / fondo (`warn`) | `#7E4E00` / `#FBE7BE` | `#F1BE5E` / `#392805` | Ámbar, tono 37° / 39° |
+| mal / fondo (`destructive`) | `#9B1546` / `#F9E0EA` | `#FF92B4` / `#441425` | Carmesí frambuesa, tono 338° / 341° |
+| nota / fondo (`info`) | `#2C5A86` / `#E1EAF4` | `#9EC3EE` / `#172A40` | Azul tinta, tono 209° / 212° |
 
-**Comprobado:** todos los pares de texto superan 5,5:1 y los bordes de los controles, 3,3:1 (el mínimo es 3,36:1, sobre el fondo hundido claro).
+**Contraste comprobado** (fórmula de luminancia relativa de WCAG 2.x). Mínimos: 4,5:1 para texto y 3:1 para contornos
+de controles y foco.
 
-La página del PDF es siempre blanca, también en oscuro. El subrayado usa `mix-blend-mode: multiply`.
+| Par | Claro | Oscuro | Mínimo |
+|---|---|---|---|
+| tinta sobre mesa / papel / hundido | 14,03 / 15,79 / 12,62 | 15,89 / 14,72 / 13,08 | 4,5 |
+| suave sobre mesa / papel / hundido | 6,70 / 7,54 / 6,03 | 8,96 / 8,30 / 7,38 | 4,5 |
+| sobre acción sobre acción (texto del botón) | 7,02 | 7,86 | 4,5 |
+| acción sobre papel (enlaces) | 6,81 | 7,57 | 4,5 |
+| acción sobre mesa / hundido (enlaces) | 6,05 / 5,44 | 8,17 / 6,73 | 4,5 |
+| borde sobre papel / mesa / hundido | 4,51 / 4,01 / 3,60 | 4,96 / 5,35 / 4,41 | 3 |
+| foco (acción) sobre mesa / papel | 6,05 / 6,81 | 8,17 / 7,57 | 3 |
+| texto sobre rotulador | 12,41 | 12,41 | 4,5 |
+| filo del rotulador sobre papel / mesa / hundido | 4,92 / 4,37 / 3,93 | — | 3 |
+| bien sobre su fondo / sobre papel | 5,85 / 6,70 | 8,62 / 10,32 | 4,5 |
+| duda sobre su fondo / sobre papel | 5,80 / 6,84 | 8,29 / 10,20 | 4,5 |
+| mal sobre su fondo / sobre papel | 6,52 / 7,87 | 7,30 / 8,34 | 4,5 |
+| nota sobre su fondo / sobre papel | 5,93 / 6,99 | 7,97 / 9,56 | 4,5 |
+
+El mínimo de toda la tabla es 3,60:1 (borde sobre hundido claro), por encima de 3:1.
+
+**Acción y mal no se confunden.** Su luminancia es casi igual (1,16:1 en claro, 1,10:1 en oscuro), así que no se
+distinguen por claridad sino por cuatro vías a la vez:
+
+1. **Tono:** la acción es terracota anaranjada (16° / 20°) y mal es carmesí frambuesa, hacia el rosa (338° / 341°); hay
+   unos 38° de diferencia en la rueda, en lados opuestos del rojo puro.
+2. **Forma:** la acción es el único botón **relleno**. Lo destructivo (el botón «Rechazar» y su confirmación) nunca se
+   rellena: texto y contorno de 1 px en color mal sobre papel, como los botones secundarios.
+3. **Icono:** lo destructivo lleva siempre su icono (`Ban` en «Rechazar» y en el estado `REJECTED`); la acción, el suyo
+   o ninguno, nunca `Ban`.
+4. **Texto:** el verbo dice lo que pasa («Rechazar», «Aprobar»), y el estado `REJECTED` aparece con su fondo propio de mal,
+   que la acción no usa nunca.
+
+Bien, duda y nota se han calentado un poco (oliva, ámbar y azul tinta), pero quedan lejos de la acción y entre sí: oliva
+94°, ámbar 37°, azul 209°. La duda es la más cercana a la acción (unos 20°), y se separa por ir siempre sobre su fondo
+ámbar claro con `TriangleAlert`, nunca como botón.
+
+**El rotulador sobre crema.** `#FFE04A` sobre la mesa crema queda a 1,13:1 y sobre el papel marfil a 1,27:1: el amarillo se
+distingue por saturación, pero la luminancia apenas cambia. Se mantiene el color, porque es el que se pide para la evidencia
+y sobre la página del PDF, que es blanca, se ve igual que antes. Para que la etiqueta «pág. N» no dependa de ese matiz, en
+claro lleva un filo de 1 px en `#8A6A00` (el mismo amarillo, oscurecido; 4,92:1 sobre papel), además de su icono
+`Highlighter` y su texto. En oscuro no hace falta: el rotulador destaca a 13,32:1 sobre el papel. El filo no es un color
+nuevo para otra cosa: solo aparece alrededor del rotulador.
+
+La página del PDF es siempre blanca, también en oscuro. El subrayado usa `mix-blend-mode: multiply`. La selección de texto sobre el PDF
+usa la acción clara al 30 %, y el fondo tras un diálogo, `#16100C` al 60 % en los dos temas. El favicon pasa a la acción clara.
 
 ### Letra y medidas
 
@@ -382,7 +429,7 @@ La página del PDF es siempre blanca, también en oscuro. El subrayado usa `mix-
 - Tamaños: 13, 15 (base), 18, 24 y 34 px. Interlineado 1,45 en texto y 1,15 en títulos.
 - Espaciado en múltiplos de 4 px. Filas de datos de 44 px como mínimo.
 - Radios: 2 px en papel y tique, 6 px en controles. Una sola sombra, corta y sin difuminar: `0 1px 0` del color línea.
-- Foco: contorno de 2 px en color acción, separado 2 px.
+- Foco: contorno de 2 px en color acción (terracota), separado 2 px. Nunca en color mal.
 
 ### Estados, siempre con icono y texto
 
@@ -398,7 +445,7 @@ La página del PDF es siempre blanca, también en oscuro. El subrayado usa `mix-
 
 | Evidencia de un campo | Icono | Aspecto además del color | es / en |
 |---|---|---|---|
-| Con respaldo | `Highlighter` | Etiqueta «pág. 1» con fondo de rotulador | pág. N / p. N |
+| Con respaldo | `Highlighter` | Etiqueta «pág. 1» con fondo de rotulador y, en claro, filo de 1 px | pág. N / p. N |
 | Sin respaldo | `Unlink` | Subrayado discontinuo bajo el valor. Sin página o sin cita, además, «La IA no indicó dónde lo leyó» | Sin respaldo / Unsupported by the page |
 | Corregido | `PencilLine` | Barra vertical continua a la izquierda | Corregido a mano / Corrected by hand |
 | Vaciado a mano | `Eraser` | Barra vertical continua y raya «—» | Vaciado a mano / Cleared by hand |
@@ -415,7 +462,7 @@ habrá.
 | Momento | La hoja | El tique |
 |---|---|---|
 | **0. Enviando** (petición en curso, sin eventos) | Entra desde abajo 24 px y se posa (320 ms) | Sale de la ranura con el nombre, el tamaño y «Enviando el PDF» |
-| **1. `PDF_READING`** | Una línea de luz de 2 px en color acción baja por la hoja, 1,8 s por pasada, en bucle | Se imprime «Leyendo el PDF»: la línea aparece de arriba abajo (180 ms) |
+| **1. `PDF_READING`** | Una línea de luz de 2 px en color acción (terracota) baja por la hoja, 1,8 s por pasada, en bucle | Se imprime «Leyendo el PDF»: la línea aparece de arriba abajo (180 ms) |
 | **2. `OCR`** | La hoja pasa a la página del evento, con un giro de 200 ms. Una trama de puntos la recorre por bandas, 2,4 s por pasada | «Reconociendo texto · página 2 de 3». Con varias páginas, se actualiza la misma línea |
 | **3. `CLASSIFICATION`** | Vuelve a la página 1. Dos esquinas de encuadre se abren y cierran 4 px, 1,6 s por ciclo | «Decidiendo qué documento es» y el modelo en monoespaciada, con un cursor que parpadea |
 | **4. `EXTRACTION`** | Cae el sello con el tipo real, FACTURA o ALBARÁN: escala 1,25 → 1 y giro de −4°, en 220 ms. Después, una franja de rotulador al 35 % cruza la hoja de izquierda a derecha, 2,2 s por pasada. No se para en ningún texto, porque aún no hay citas | «Extrayendo los datos», con el tipo y el modelo |
@@ -425,6 +472,11 @@ habrá.
 | **`error`** | El bucle se para y la hoja queda al 60 % de opacidad | La línea en curso se marca con una cruz. Debajo, título, detalle y la acción posible |
 | **Corte** | El bucle se para | La línea en curso pasa a discontinua: «Se ha perdido la conexión» |
 
+- **Colores de la secuencia.** La hoja es siempre blanca, así que lo que se dibuja sobre ella usa los valores claros en los
+  dos temas: la línea de luz va en la acción clara `#9A3A16` (7,02:1 sobre blanco; la acción oscura quedaría a 2,31:1), y
+  la franja y los subrayados, en rotulador `#FFE04A` con `multiply`. El sello va en acción clara, con contorno doble y sin
+  relleno: es el tipo del documento, no un error, y nunca usa el color mal. El tique es papel con texto en tinta y suave;
+  la cruz de la línea con error y el título del error van en mal, con su icono y su texto.
 - Cada línea terminada lleva una marca y su duración real. La línea en curso lleva un contador de segundos.
 - Al terminar no se cambia de pantalla sola: el foco va al título del resultado.
 - Si pdf.js no puede abrir el fichero (cifrado o dañado), la hoja es una silueta en blanco y el envío sigue.

@@ -159,6 +159,23 @@ Al terminar, está completo el flujo: corregir, aprobar y rechazar.
     final, como `scripts/e2e.sh`). Ni su código de salida ni los escenarios de limpieza cambian.
   - Al acabar, repetir la verificación de 6.4.
 
+- [ ] 5.7 Paleta cálida (decisión 11, «Color», y decisión 12, «Colores de la secuencia»; petición del usuario tras probar la web):
+  - Tokens de los dos temas en `frontend/src/styles/index.css` con los valores de la tabla, incluido el nuevo `marker-edge` (solo en
+    claro) y `--marker-foreground` `#2B1D16`.
+  - Colores escritos a mano que siguen con la paleta verde: `--primary` y `--muted` de `src/features/upload/processing.css` (la línea
+    de luz y el sello usan la acción clara en los dos temas, porque la hoja es siempre blanca); la selección de texto del visor en
+    `index.css` (`rgb(11 90 87 / 0.3)`, pasa a la acción clara al 30 %); y el fondo del diálogo en `src/components/ui/alert-dialog.tsx`
+    (`#0c1413` al 60 %, pasa a `#16100C` al 60 %). Los blancos de la hoja (`#fff`) se quedan.
+  - Botón «Rechazar» y su confirmación: contorno y texto en mal, sin relleno, con `Ban`. El único botón relleno es el de acción.
+  - `frontend/public/favicon.svg`: `#0B5A57` pasa a `#9A3A16`. No hay `<meta name="theme-color">` y no se añade.
+  - Un test unitario que lee los valores de `index.css`, calcula el contraste de cada par de la tabla de la decisión 11 y falla si
+    alguno baja de su mínimo. Lee cada token del fichero (también `--marker-foreground` y `--marker-edge`), sin valores copiados en
+    el propio test.
+  - `frontend/e2e/tema.spec.ts` pasa de `rgb(237, 241, 240)` y `rgb(12, 20, 19)` a `rgb(245, 237, 227)` y `rgb(22, 16, 12)`.
+  - Escenarios: `web-app` / «Tema claro y oscuro» / «Tema recordado» (valores nuevos) y «Accesibilidad» / «Sin infracciones
+    automáticas», en claro y en oscuro.
+  - Regenerar las capturas de 6.2 y revisarlas con la decisión 11 delante. Al acabar, repetir la verificación de 6.4.
+
 ## 6. Acabado y cierre
 
 - [x] 6.1 Accesibilidad y pantallas estrechas. Corregir lo que descubran estos tests.

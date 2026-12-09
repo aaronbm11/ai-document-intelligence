@@ -145,8 +145,8 @@ antes de pintar la página. La página del PDF DEBE verse igual en los dos temas
 #### Scenario: Tema recordado
 - **DADO** (GIVEN) la web real con el sistema en claro
 - **CUANDO** (WHEN) se abre `/`, se elige el tema oscuro y se recarga
-- **ENTONCES** (THEN) el fondo es `rgb(237, 241, 240)` al abrir y `rgb(12, 20, 19)` al elegir el oscuro
-- **Y** tras recargar es `rgb(12, 20, 19)` desde el primer pintado
+- **ENTONCES** (THEN) el fondo es `rgb(245, 237, 227)` al abrir y `rgb(22, 16, 12)` al elegir el oscuro
+- **Y** tras recargar es `rgb(22, 16, 12)` desde el primer pintado
 
 ### Requirement: Accesibilidad
 Cada pantalla DEBE (MUST) pasar las reglas de axe para WCAG 2.2 A y AA en los dos temas y poder usarse solo con el teclado, con
