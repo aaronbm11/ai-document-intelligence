@@ -177,8 +177,8 @@ Hay dos estimaciones, con fines distintos:
   (documento, modelo), si `gastado + peor caso > tope`, el ejecutor para sin llamar.
 
 - **Gasto acumulado global:** la suma de todos los `<out>/*/attempts.jsonl` (por defecto `docs/evaluacion/*`), no solo de la ejecución actual, con el
-  coste de las llamadas y el coste imputado. Un intento `Failed` por `TIMEOUT` o `PROVIDER_UNAVAILABLE` sin metadatos de la llamada que
-  falló (Anthropic puede haber cobrado lo generado) se imputa con el peor caso de esa llamada. Los 429, 401/403,
+  coste de las llamadas y el coste imputado. Un intento `Failed` sin metadatos de la llamada que falló (por `TIMEOUT`,
+  `PROVIDER_UNAVAILABLE` o una respuesta ilegible; Anthropic puede haber cobrado lo generado) se imputa con el peor caso de esa llamada. Los 429, 401/403,
   `NOT_CONFIGURED` y `REQUEST_REJECTED` no se cobran y no imputan nada; si no, unas pocas interrupciones por 429 llevarían al
   tope sin haber gastado.
 - `--max-usd` vale 4 por defecto y como mucho 4,50. El tope es un control con estimaciones, no una garantía: si la entrada

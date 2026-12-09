@@ -259,15 +259,25 @@ tope, DEBE continuar.
 - **Y** el plan y el informe muestran el gasto de todas las ejecuciones de la carpeta de salida
 
 ### Requirement: Coste imputado a llamadas sin metadatos
-Si un intento `Failed` por `TIMEOUT` o `PROVIDER_UNAVAILABLE` no trae metadatos de la llamada que falló, el ejecutor DEBE
-(MUST) guardarle como coste imputado el peor caso de esa llamada (la parte de clasificación o la de extracción de la fórmula).
-Los demás motivos no se cobran y no imputan nada. Un intento sin resultado del pipeline lleva imputado el peor caso del par.
+Si un intento `Failed` no trae metadatos de la llamada que falló, el ejecutor DEBE (MUST) guardarle como coste imputado el
+peor caso de esa llamada (la parte de clasificación o la de extracción), salvo con `RATE_LIMITED`, `AUTHENTICATION_FAILED`,
+`NOT_CONFIGURED` o `REQUEST_REJECTED`, que la API no cobra. Un intento sin resultado del pipeline imputa el peor caso del par.
 
 #### Scenario: Tiempo agotado sin metadatos con el peor caso imputado
 - **DADO** (GIVEN) una carpeta de salida con un único intento: no definitivo, de `claude-sonnet-5-5` (2/10), fallido en `EXTRACTION` por `TIMEOUT` sin metadatos, con la llamada de clasificación de coste `0.00016`, sobre un documento con `c` 1 200 y `maxTokens` 16 000
 - **CUANDO** (WHEN) se calcula el gasto acumulado
 - **ENTONCES** (THEN) el intento tiene un coste imputado de `0.1692` (4 600 × 2 / 10⁶ + 16 000 × 10 / 10⁶)
 - **Y** el gasto acumulado es numéricamente `0.16936`
+
+#### Scenario: Respuesta ilegible sin metadatos con el peor caso imputado
+- **DADO** (GIVEN) el mismo intento, pero fallido en `EXTRACTION` por `INVALID_RESPONSE` sin metadatos
+- **CUANDO** (WHEN) se calcula el gasto acumulado
+- **ENTONCES** (THEN) el coste imputado es también `0.1692`
+
+#### Scenario: Límite de peticiones sin coste imputado
+- **DADO** (GIVEN) el mismo intento, pero fallido en `EXTRACTION` por `RATE_LIMITED` sin metadatos
+- **CUANDO** (WHEN) se calcula el gasto acumulado
+- **ENTONCES** (THEN) el coste imputado es `0` y el gasto acumulado es numéricamente `0.00016`
 
 ### Requirement: Piloto y proyección de la pasada completa
 Al terminar una piloto confirmada, el ejecutor DEBE (MUST) mostrar el gasto real por modelo, el gasto acumulado y la
@@ -526,7 +536,7 @@ porcentaje de documentos con estado observado igual a `expectedDecision`, y la d
 de hallazgos esperados (código y ruta) observados.
 
 #### Scenario: Acuerdo con un desacuerdo y un fallo
-- **DADO** (GIVEN) cuatro intentos definitivos: esperado `VALID` y observado `VALID`; esperado `VALID` y observado `NEEDS_REVIEW`; esperado `NEEDS_REVIEW` y observado `NEEDS_REVIEW`; esperado `UNSUPPORTED` y `FAILED`
+- **DADO** (GIVEN) cuatro intentos definitivos: esperado `VALID` y observado `VALID`; esperado `VALID` y observado `NEEDS_REVIEW`; esperado `NEEDS_REVIEW` y observado `NEEDS_REVIEW`; esperado `VALID` y `FAILED` en `EXTRACTION` con tipo de extracción `INVOICE` (el documento sigue en el conjunto común de extracción)
 - **CUANDO** (WHEN) se calcula el acuerdo
 - **ENTONCES** (THEN) es `50.0` % (2 de 4)
 
