@@ -1,0 +1,8 @@
+{
+  "detail" : "El fichero supera el tamaño máximo permitido.",
+  "instance" : "/api/documents",
+  "status" : 413,
+  "title" : "Fichero demasiado grande",
+  "type" : "urn:docintel:problem:file-too-large",
+  "code" : "TOO_LARGE"
+}

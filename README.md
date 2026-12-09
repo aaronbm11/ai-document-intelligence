@@ -1,12 +1,52 @@
 # AI Document Intelligence
 
 Recibe PDF de facturas y albaranes, extrae sus datos con un LLM (Claude) y los convierte en datos estructurados,
-validados y revisables por una persona. Backend en Java 21 + Spring Boot con PostgreSQL.
+validados y revisables por una persona. Backend en Java 21 + Spring Boot con PostgreSQL y web en React + TypeScript.
+
+## Cómo levantarlo, en corto
+
+1. Instala Docker con Compose v2.
+2. `cp .env.example .env` y pon tu clave de Anthropic en `ANTHROPIC_API_KEY`.
+3. `docker compose up --build`.
+4. Abre **`http://127.0.0.1:3000`** y sube un PDF.
+
+Los detalles están en [Arrancar la demo](#arrancar-la-demo).
+
+## Stack tecnológico
+
+| Parte | Tecnología |
+|---|---|
+| Backend | Java 21, Spring Boot 4.2 (monolito modular), Spring Data JPA, Flyway, Bean Validation |
+| Lectura de PDF | Apache PDFBox para el texto y Tesseract para el OCR de páginas escaneadas |
+| LLM | Claude (Anthropic), con el SDK oficial `anthropic-java` y salida estructurada con esquema JSON |
+| Base de datos | PostgreSQL |
+| Frontend | React 19 + TypeScript, Vite, Tailwind CSS + shadcn/ui, TanStack Query, Zod, pdf.js |
+| Tests | JUnit 5, AssertJ y Testcontainers en el backend; Vitest y Playwright (con axe) en la web |
+| Entorno | Docker Compose: PostgreSQL, backend y web (nginx, que también hace de proxy de la API) |
+| Especificaciones | OpenSpec: cada cambio se especifica y se revisa antes de programarlo (`openspec/`) |
+
+## Un proveedor de LLM intercambiable
+
+La lógica de negocio no conoce a ningún proveedor de LLM. Solo usa dos interfaces propias del módulo `extraction`:
+
+- `DocumentClassifier`: decide si el PDF es una factura, un albarán o un documento no soportado.
+- `DocumentExtractor`: extrae los campos, cada uno con su valor, su página y la cita que lo respalda.
+
+Claude es el primer proveedor y vive en un adaptador, `extraction/adapter/claude`. Es el único sitio del proyecto que importa
+el SDK de Anthropic. Para añadir otro proveedor:
+
+1. Crea un adaptador nuevo, por ejemplo `extraction/adapter/otro`, que implemente las dos interfaces.
+2. Haz que devuelva los mismos resultados normalizados y lance `ExtractionFailedException` cuando falle.
+3. Registra sus beans de Spring en lugar de los de Claude.
+
+Como el resto del sistema no cambia, la validación, la revisión y la web funcionan igual con cualquier proveedor. Además, en
+cada extracción se guardan el proveedor, el modelo exacto, la versión del prompt, los tokens, la latencia y el coste estimado.
+Así se pueden comparar modelos.
 
 ## Requisitos
 
 - Docker con Compose v2.
-- Para desarrollar: Java 21 (el proyecto trae `./mvnw`).
+- Para desarrollar: Java 21 (el proyecto trae `./mvnw`) y, para la web, Node 26.
 
 ## Arrancar la demo
 
@@ -15,11 +55,21 @@ cp .env.example .env    # cambia POSTGRES_PASSWORD y, si quieres usar el LLM, re
 docker compose up --build
 ```
 
-La API escucha solo en `http://127.0.0.1:8080`. Sin `ANTHROPIC_API_KEY`, la demo arranca y el procesado de un PDF con
-texto responde 503.
+Abre **`http://127.0.0.1:3000`**: sube un PDF, mira cada paso del procesado y revisa el resultado, con cada dato señalado
+sobre el PDF. Puedes corregirlo, aprobarlo o rechazarlo. La web está en castellano y en inglés, con tema claro y oscuro.
+
+Solo se puede abrir desde tu ordenador. Sin `ANTHROPIC_API_KEY`, la demo arranca, pero un PDF con texto no se puede
+procesar.
 
 > **Aviso de coste:** con clave, cada documento **nuevo** llama a la API de Anthropic y cuesta dinero. Subir otra vez
 > el mismo PDF devuelve el documento guardado sin volver a llamar al LLM.
+
+**Si ya tenías una demo creada**, `docker compose up --build -d` añade la web y conserva los datos.
+`docker compose down -v` los borra.
+
+### Usar la API
+
+La API escucha solo en `http://127.0.0.1:8080`. Sin `ANTHROPIC_API_KEY`, el procesado de un PDF con texto responde 503.
 
 ```bash
 # Subir un PDF: 201 con Location si es nuevo, 200 si ya estaba guardado
@@ -60,7 +110,7 @@ data: {"step":"CLASSIFICATION","provider":"anthropic","model":"claude-haiku-5-5"
   `error` al final no dice si se ha guardado: vuelve a subir el mismo PDF. Si ya estaba guardado, lo recibes sin llamar
   al LLM; si el primer procesado aún no ha terminado, las llamadas al LLM se repiten.
 
-### Revisar un documento
+### Revisar un documento con la API
 
 Cada documento tiene un estado de revisión: `NOT_REQUIRED`, `PENDING`, `APPROVED` o `REJECTED`. Los datos originales del
 LLM no cambian nunca: los corregidos, su validación y el historial están en el campo `review` de la respuesta. Ninguna de
@@ -129,8 +179,18 @@ La última orden arranca la versión del código que tengas descargada. Para vol
   Ningún test llama al LLM real.
 - `scripts/smoke-compose.sh`: arranca la demo con su propio proyecto (`docintel-smoke`) y su propio fichero de entorno,
   sin leer tu `.env` y con la clave vacía (no cuesta dinero). Comprueba los errores, el flujo de eventos, un
-  documento guardado y rechazado que sobrevive al reinicio y los secretos, y lo borra todo al terminar. Usa el puerto
-  18080, así que se puede lanzar con la demo en marcha. Necesita `curl`, `jq` y ese puerto libre.
+  documento guardado y rechazado que sobrevive al reinicio, la web y los secretos, y lo borra todo al terminar. Usa los
+  puertos 18080 y 18081, así que se puede lanzar con la demo en marcha. Necesita `curl`, `jq`, `openssl` y esos puertos
+  libres.
+- `cd frontend && npm ci && npm run check`: tipos, lint, tests y build de la web. No necesita Docker.
+- `scripts/e2e.sh`: prueba la web con Chromium y Firefox contra las imágenes de la demo y un LLM falso, en una red sin
+  salida a Internet (no cuesta dinero). Usa su propio proyecto (`docintel-e2e`) y el puerto 28081, y lo borra todo al
+  terminar. Los argumentos se pasan a Playwright: `scripts/e2e.sh --grep @capturas` guarda capturas de todas las pantallas
+  en `frontend/e2e/capturas/`. La primera vez hay que descargar los navegadores:
+
+  ```bash
+  cd frontend && npm ci && npx playwright install chromium firefox
+  ```
 
 Testcontainers encuentra Docker Desktop en Linux sin configuración (`~/.docker/desktop/docker.sock`). Con otro
 socket, define `DOCKER_HOST` (por ejemplo, `DOCKER_HOST=unix:///ruta/docker.sock ./mvnw verify`).
@@ -143,3 +203,21 @@ cd backend && ./mvnw spring-boot:test-run
 
 Lanza `TestBackendApplication` contra un PostgreSQL efímero de Testcontainers: no hace falta construir la imagen, pero
 los datos se pierden al pararla.
+
+Para la web, con recarga al guardar un fichero:
+
+```bash
+cd frontend && npm ci && npm run dev
+```
+
+`npm run dev` envía `/api` a `http://127.0.0.1:8080`. Si ahí está tu demo, usa **sus datos y su clave**, así que subir un PDF
+nuevo cuesta dinero. `DOCINTEL_API` apunta a otro backend: `DOCINTEL_API=http://127.0.0.1:18080 npm run dev`.
+
+### Regenerar el contrato
+
+`frontend/contract/` tiene respuestas reales de la API, que usan los tests de la web. Los tests del backend fallan si dejan
+de coincidir. Al cambiar la API, regenéralos y revisa las diferencias:
+
+```bash
+cd backend && ./mvnw test -Dtest=ApiContractFilesTest -Dcontract.update=true
+```

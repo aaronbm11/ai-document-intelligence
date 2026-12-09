@@ -810,6 +810,85 @@ copia, y los tests detectaron los seis.
 **QA: LISTO.** 966 tests (967 con `-Pocr`) y 51 de 51 escenarios. En la aplicación real, sin LLM: los avisos del OCR llegan
 página a página, un cliente que se desconecta a mitad no impide guardar el documento, y los errores salen en es y en.
 
+## 2026-12-08 · Cambio 10: `add-web-ui` (spec)
+
+**Objetivo:** la interfaz web completa en React, para probar todo el flujo desde el navegador: subir un PDF, ver el procesado
+en directo, consultar la lista, y revisar cada documento con el PDF al lado.
+
+Las decisiones del usuario sobre alcance, aspecto, carga y estilos están en la entrada del cambio 9.
+
+**Revisión de la spec, ronda 1: bloqueada** por cuatro casos que permitían guardar un dato equivocado o aprobar sin verlo:
+- si se pierde la respuesta al guardar una línea nueva, repetir la guardaba dos veces;
+- una fecha a medio escribir podía borrar la que había, porque el navegador la entrega igual que una vacía;
+- la recarga automática al volver a la pestaña podía hacer que se aprobara una versión que la persona no había visto;
+- `1.234` se rechaza en castellano por ambiguo, pero al cambiar a inglés pasaba a valer 1,234.
+
+**Ronda 2: aprobada**, con tres mejoras pequeñas ya aplicadas. Resultado: 73 requisitos, 138 escenarios y 26 tareas en 6
+bloques. El usuario pidió hacer el front de una tirada, así que no aprueba esta spec antes de implementarla.
+
+**Diseño:**
+- **Un solo origen:** nginx sirve la web en `127.0.0.1:3000` y reenvía `/api` al backend, así que no hace falta CORS. Rechaza
+  las peticiones que llegan desde otras webs.
+- **El código de producción del backend no cambia.** Un test suyo genera respuestas JSON reales, que el front valida con sus
+  esquemas: si los dos se separan, falla un test.
+- **Tests con navegador** contra las imágenes reales y un servidor falso de Anthropic, en una red sin salida a Internet.
+- **Aspecto «la mesa de revisión»:** papel, tinta, tique y rotulador. El amarillo solo marca evidencia del documento.
+- **Pantalla de carga:** las páginas reales del PDF y un tique que imprime una línea con cada evento recibido.
+
+**Implementación, bloques 1 y 2** (base, lista, despliegue y entorno con navegador), según el informe del `implementer`: 992
+tests en el backend, 137 en el front y 6 con navegador.
+- **Un fallo que solo apareció con el navegador real:** zod compila sus esquemas con `new Function`, y la política de
+  seguridad de la página lo bloquea. Se resuelve con `jitless: true`.
+
+**Implementación, bloques 3 y 4** (detalle con visor, y subida con procesado en directo), según el informe del
+`implementer`: 366 tests en el front y 20 con navegador.
+- **Esperas largas:** la pantalla de carga se probó con un LLM falso a 13 s por llamada. La línea en curso imprime un punto por
+  segundo, para que no parezca colgada.
+- **Un hueco que costaba dinero:** si el servidor fallaba al instante, la segunda pulsación de un doble clic en «Reintentar»
+  enviaba otra petición. Está corregido y tiene su test.
+
+**Implementación, bloques 5 y 6** (corregir, aprobar, rechazar, conflictos, accesibilidad y documentación), según el informe
+del `implementer`: 569 tests en el front, 29 con navegador y 138 de 138 escenarios citados.
+- **Secuencias aleatorias contra un modelo independiente:** 600, de 40 pasos. Encontraron un fallo real, ya corregido: con dos
+  peticiones perdidas iguales se duplicaba una línea nueva.
+- **Un fallo que solo se veía en la imagen de producción:** en el tema oscuro, el sello era casi ilegible, porque el
+  compilador de CSS reescribe `light-dark()`.
+- **Una corrección en la spec:** el escenario «Conversión de cada tipo» pedía enviar un NIF igual al que ya había, y eso no es
+  un cambio.
+
+**Revisión de código, ronda 1: cambios necesarios.** Al corregir un texto de dos renglones, como una dirección, el campo de
+texto del navegador quitaba el salto sin poner un espacio, y se guardaba «C/ Mayor 128001 Madrid» sin avisar. La spec no
+contemplaba valores de varios renglones. Se añadió la regla (los saltos y caracteres de control pasan a un espacio, y los
+invisibles se quitan) con la tarea 5.6, y los tests que faltaban.
+
+**Ronda 2: aprobada.** El revisor probó la conversión con 2 millones de textos aleatorios, y repitió las mutaciones: los tests
+nuevos detectan todas las que cambian el comportamiento.
+
+**QA: LISTO.** 992 tests en el backend (993 con `-Pocr`), 598 en el front, 31 con navegador y 141 de 141 escenarios.
+- **Recorrido completo con un navegador real** y un LLM falso, sin salida a Internet: subir, duplicado, corregir un importe y
+  una dirección de dos renglones, aprobar, rechazar, filtros, inglés y tema oscuro.
+- **Ensayo de la actualización de una demo con datos,** en un proyecto aparte: los documentos creados con `main` siguen ahí
+  y se ven en la web.
+- **Quedan cuatro detalles visuales menores,** para corregir con lo que diga el usuario al probarla.
+
+**Pruebas del usuario y paleta cálida.** Para probar la web se generaron siete PDF sintéticos:
+- dos facturas correctas, una de ellas con IRPF;
+- una factura con tres errores a propósito;
+- dos albaranes, uno de ellos de dos páginas;
+- una factura escaneada;
+- una carta no soportada.
+
+Tras probarla, el usuario pidió colores más cálidos, tirando al rojo, y se aplicó una paleta nueva (tarea 5.7):
+- **Fondos y texto:** fondo crema y texto marrón.
+- **Acción:** terracota.
+- **Errores:** carmesí rosado, para no confundirlos con la acción. Además, «Rechazar» pasa a llevar solo contorno.
+- **Contrastes:** un test unitario los calcula leyendo el propio CSS.
+
+**Una decisión de proceso:** en retoques pequeños y reversibles como este no hace falta el ciclo completo de revisores. Basta
+con comprobar que compila y pasan los tests, y el usuario prueba y decide.
+
+**`CLAUDE.md` sin tocar:** las normas del frontend quedan redactadas en la tarea 6.3, pendientes del visto bueno del usuario.
+
 ## Pendiente de documentar
 
 - [x] Explicación de la interfaz `DocumentExtractor` y del patrón de adaptadores.

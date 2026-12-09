@@ -1,0 +1,12 @@
+event: step
+data: {"step":"PDF_READING"}
+
+event: step
+data: {"step":"CLASSIFICATION","provider":"anthropic","model":"claude-haiku-5-5"}
+
+event: step
+data: {"step":"EXTRACTION","documentType":"INVOICE","provider":null,"model":null}
+
+event: error
+data: {"detail":"El proveedor de LLM no respondió a tiempo. Inténtalo más tarde.","instance":"/api/documents","status":504,"title":"Tiempo agotado con el proveedor de LLM","type":"urn:docintel:problem:llm-timeout","stage":"EXTRACTION","reason":"TIMEOUT","retryable":true}
+

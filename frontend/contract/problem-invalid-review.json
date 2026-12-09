@@ -1,0 +1,12 @@
+{
+  "detail" : "La revisión no se ha guardado. Los datos que hay que corregir están en errors.",
+  "instance" : "/api/documents/3f2b8c1e-0000-4000-8000-000000000001/review/corrections",
+  "status" : 422,
+  "title" : "Revisión no válida",
+  "type" : "urn:docintel:problem:invalid-review",
+  "errors" : [ {
+    "field" : "changes[1].value",
+    "code" : "INVALID_FORMAT",
+    "message" : "Formato no válido. Usa 180.00 para números, 2026-11-27 para fechas, EUR para monedas y B12345674 para NIF."
+  } ]
+}

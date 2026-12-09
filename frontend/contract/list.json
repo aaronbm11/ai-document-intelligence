@@ -1,0 +1,78 @@
+{
+  "items" : [ {
+    "id" : "3f2b8c1e-0000-4000-8000-000000000008",
+    "fileName" : "blanco.pdf",
+    "createdAt" : "2026-12-08T10:00:00.123456Z",
+    "pageCount" : 2,
+    "status" : "NEEDS_REVIEW",
+    "outcome" : "NO_TEXT",
+    "documentType" : null,
+    "reviewStatus" : "REJECTED",
+    "llm" : {
+      "calls" : [ ]
+    }
+  }, {
+    "id" : "3f2b8c1e-0000-4000-8000-000000000004",
+    "fileName" : "factura-dudosa.pdf",
+    "createdAt" : "2026-12-04T10:00:00.123456Z",
+    "pageCount" : 1,
+    "status" : "NEEDS_REVIEW",
+    "outcome" : "EXTRACTED",
+    "documentType" : "INVOICE",
+    "reviewStatus" : "APPROVED",
+    "llm" : {
+      "calls" : [ {
+        "stage" : "CLASSIFICATION",
+        "provider" : "anthropic",
+        "model" : "claude-haiku-5-5"
+      }, {
+        "stage" : "EXTRACTION",
+        "provider" : "anthropic",
+        "model" : "claude-opus-5-5"
+      } ]
+    }
+  }, {
+    "id" : "3f2b8c1e-0000-4000-8000-000000000002",
+    "fileName" : "factura-dudosa.pdf",
+    "createdAt" : "2026-12-02T10:00:00.123456Z",
+    "pageCount" : 1,
+    "status" : "NEEDS_REVIEW",
+    "outcome" : "EXTRACTED",
+    "documentType" : "INVOICE",
+    "reviewStatus" : "PENDING",
+    "llm" : {
+      "calls" : [ {
+        "stage" : "CLASSIFICATION",
+        "provider" : "anthropic",
+        "model" : "claude-haiku-5-5"
+      }, {
+        "stage" : "EXTRACTION",
+        "provider" : "anthropic",
+        "model" : "claude-opus-5-5"
+      } ]
+    }
+  }, {
+    "id" : "3f2b8c1e-0000-4000-8000-000000000001",
+    "fileName" : "factura.pdf",
+    "createdAt" : "2026-12-01T10:00:00.123456Z",
+    "pageCount" : 1,
+    "status" : "VALID",
+    "outcome" : "EXTRACTED",
+    "documentType" : "INVOICE",
+    "reviewStatus" : "NOT_REQUIRED",
+    "llm" : {
+      "calls" : [ {
+        "stage" : "CLASSIFICATION",
+        "provider" : "anthropic",
+        "model" : "claude-haiku-5-5"
+      }, {
+        "stage" : "EXTRACTION",
+        "provider" : "anthropic",
+        "model" : "claude-opus-5-5"
+      } ]
+    }
+  } ],
+  "page" : 0,
+  "size" : 20,
+  "totalItems" : 4
+}

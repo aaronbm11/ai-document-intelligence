@@ -1,0 +1,9 @@
+# Fuera del contexto de construcción de la imagen: secretos, dependencias y resultados locales, y las pruebas con navegador.
+.env
+.env.*
+node_modules/
+dist/
+e2e/
+public/pdfjs/
+test-results/
+playwright-report/

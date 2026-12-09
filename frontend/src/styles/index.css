@@ -1,0 +1,264 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource-variable/spline-sans-mono';
+
+/*
+ * «La mesa de revisión» (add-web-ui, decisión 11). Cada color tiene su valor claro y su valor oscuro en light-dark(): el
+ * tema es color-scheme, que sigue al sistema salvo que <html> lleve data-theme. El rotulador solo marca evidencia.
+ */
+:root {
+  color-scheme: light dark;
+
+  --background: light-dark(#f5ede3, #16100c);
+  --card: light-dark(#fffbf5, #201814);
+  --muted: light-dark(#ece1d3, #2c221c);
+  --foreground: light-dark(#2b1d16, #f4eae0);
+  --muted-foreground: light-dark(#664d40, #c4af9f);
+  --border: light-dark(#dccbb9, #45362c);
+  --input: light-dark(#8a6f5e, #9c8473);
+  --primary: light-dark(#9a3a16, #ef9466);
+  --primary-foreground: light-dark(#ffffff, #2a0d05);
+  --marker: #ffe04a;
+  --marker-foreground: #2b1d16;
+  /* Solo en claro: sobre el papel crema, el amarillo apenas se distingue por claridad. */
+  --marker-edge: light-dark(#8a6a00, transparent);
+  --ok: light-dark(#3d6420, #a8d483);
+  --ok-surface: light-dark(#e6f0d6, #1e2d13);
+  --warn: light-dark(#7e4e00, #f1be5e);
+  --warn-surface: light-dark(#fbe7be, #392805);
+  --destructive: light-dark(#9b1546, #ff92b4);
+  --destructive-surface: light-dark(#f9e0ea, #441425);
+  --info: light-dark(#2c5a86, #9ec3ee);
+  --info-surface: light-dark(#e1eaf4, #172a40);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/* Para los componentes que se copien de shadcn/ui. Lo propio usa los tokens, que ya cambian solos. */
+@custom-variant dark {
+  &:where([data-theme='dark'], [data-theme='dark'] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme]), :root:not([data-theme]) *) {
+      @slot;
+    }
+  }
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--card);
+  --color-popover-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-accent: var(--muted);
+  --color-accent-foreground: var(--foreground);
+  --color-secondary: var(--muted);
+  --color-secondary-foreground: var(--foreground);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-ring: var(--primary);
+  --color-marker: var(--marker);
+  --color-marker-foreground: var(--marker-foreground);
+  --color-marker-edge: var(--marker-edge);
+  --color-ok: var(--ok);
+  --color-ok-surface: var(--ok-surface);
+  --color-warn: var(--warn);
+  --color-warn-surface: var(--warn-surface);
+  --color-destructive: var(--destructive);
+  --color-destructive-surface: var(--destructive-surface);
+  --color-info: var(--info);
+  --color-info-surface: var(--info-surface);
+
+  --font-sans: 'Archivo Variable', system-ui, sans-serif;
+  --font-mono: 'Spline Sans Mono Variable', ui-monospace, monospace;
+
+  /* 13, 15 (base), 18, 24 y 34 px. */
+  --text-*: initial;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.45;
+  --text-base: 0.9375rem;
+  --text-base--line-height: 1.45;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.45;
+  --text-xl: 1.5rem;
+  --text-xl--line-height: 1.15;
+  --text-2xl: 2.125rem;
+  --text-2xl--line-height: 1.15;
+
+  /* Papel y tique, 2 px; controles, 6 px. En shadcn/ui, xl es el radio de las superficies. */
+  --radius-*: initial;
+  --radius-sm: 2px;
+  --radius-md: 6px;
+  --radius-lg: 6px;
+  --radius-xl: 2px;
+
+  --shadow-*: initial;
+  --shadow-sheet: 0 1px 0 var(--border);
+
+  --animate-pulse: brillo 2.4s ease-in-out infinite;
+}
+
+@keyframes brillo {
+  50% {
+    opacity: 0.6;
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  body {
+    min-width: 320px;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: 1.45;
+    font-synthesis: none;
+    /* El espacio de Archivo es muy estrecho a este tamaño. */
+    word-spacing: 0.06em;
+  }
+
+  /* En una columna, las pestañas y la barra del borrador están fijas: lo que recibe el foco no puede quedar debajo. */
+  @media (width < 64rem) {
+    :root:has([data-slot='document-data']) {
+      scroll-padding-top: 4.5rem;
+    }
+
+    :root:has([data-slot='draft-bar']) {
+      scroll-padding-bottom: 9rem;
+    }
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+}
+
+/* Títulos: Archivo ancha y gruesa. */
+@utility type-title {
+  font-stretch: 112%;
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+/* Rótulos de columnas y de campos, estrechos como los de un impreso. */
+@utility type-label {
+  font-size: var(--text-sm);
+  font-stretch: 88%;
+  font-weight: 550;
+}
+
+/* Superficie de papel sobre la mesa. */
+@utility sheet {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  box-shadow: var(--shadow-sheet);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/*
+ * Capa de texto de pdf.js, con lo necesario de su pdf_viewer.css. El texto es transparente y cae sobre el dibujado. Las
+ * medidas salen de variables que pone pdf.js y de --total-scale-factor, que pone PdfPage.
+ */
+.pdf-text,
+.pdf-text-content {
+  position: absolute;
+  inset: 0;
+}
+
+.pdf-text-content {
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+  /* pdf.js redondea hacia abajo el tamaño de la capa a este múltiplo. */
+  --scale-round-x: 0.01px;
+  --scale-round-y: 0.01px;
+  overflow: clip;
+  color-scheme: only light;
+  text-align: initial;
+  line-height: 1;
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+
+  &[data-main-rotation='90'] {
+    transform: rotate(90deg) translateY(-100%);
+  }
+  &[data-main-rotation='180'] {
+    transform: rotate(180deg) translate(-100%, -100%);
+  }
+  &[data-main-rotation='270'] {
+    transform: rotate(270deg) translateX(-100%);
+  }
+
+  & :is(span, br) {
+    position: absolute;
+    color: transparent;
+    white-space: pre;
+    cursor: text;
+    transform-origin: 0% 0%;
+  }
+
+  & > :not(.markedContent),
+  & .markedContent span:not(.markedContent) {
+    --font-height: 0;
+    --scale-x: 1;
+    --rotate: 0deg;
+    font-size: calc(var(--text-scale-factor) * var(--font-height));
+    transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+  }
+
+  & .markedContent {
+    display: contents;
+  }
+
+  & ::selection {
+    background: rgb(154 58 22 / 0.3);
+    color: transparent;
+  }
+}
+
+/* Trazo de rotulador sobre una cita: sobresale un poco del texto, como a mano. */
+.pdf-stroke {
+  margin: -1px -2px;
+  padding: 1px 2px;
+  box-sizing: content-box;
+  border-radius: 2px;
+}

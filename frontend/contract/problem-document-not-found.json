@@ -1,0 +1,7 @@
+{
+  "detail" : "No existe ningún documento con ese identificador.",
+  "instance" : "/api/documents/3f2b8c1e-0000-4000-8000-000000000000",
+  "status" : 404,
+  "title" : "Documento no encontrado",
+  "type" : "urn:docintel:problem:document-not-found"
+}

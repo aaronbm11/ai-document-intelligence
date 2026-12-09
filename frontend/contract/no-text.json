@@ -1,0 +1,53 @@
+{
+  "id" : "3f2b8c1e-0000-4000-8000-000000000008",
+  "status" : "NEEDS_REVIEW",
+  "outcome" : "NO_TEXT",
+  "documentType" : null,
+  "classification" : null,
+  "extraction" : null,
+  "validation" : null,
+  "processing" : {
+    "fileName" : "blanco.pdf",
+    "sizeBytes" : 18432,
+    "pageCount" : 2,
+    "ocrPages" : [ 1, 2 ],
+    "pages" : [ {
+      "number" : 1,
+      "source" : "EMPTY",
+      "ocrDpi" : 300
+    }, {
+      "number" : 2,
+      "source" : "EMPTY",
+      "ocrDpi" : 300
+    } ],
+    "warnings" : [ {
+      "code" : "OCR_UNAVAILABLE",
+      "page" : 1,
+      "message" : "OCR no disponible en la página 1."
+    }, {
+      "code" : "OCR_UNAVAILABLE",
+      "page" : 2,
+      "message" : "OCR no disponible en la página 2."
+    }, {
+      "code" : "NO_TEXT_IN_DOCUMENT",
+      "page" : null,
+      "message" : "Ninguna página del documento tiene texto."
+    } ],
+    "durationMillis" : 120
+  },
+  "llm" : {
+    "calls" : [ ],
+    "totalInputTokens" : 0,
+    "totalOutputTokens" : 0,
+    "totalLatencyMillis" : 0,
+    "totalEstimatedCostUsd" : "0"
+  },
+  "review" : {
+    "status" : "PENDING",
+    "version" : 0,
+    "correctedPaths" : [ ],
+    "extraction" : null,
+    "validation" : null,
+    "history" : [ ]
+  }
+}

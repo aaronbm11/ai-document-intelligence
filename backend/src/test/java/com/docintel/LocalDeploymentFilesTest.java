@@ -22,7 +22,8 @@ import org.yaml.snakeyaml.nodes.SequenceNode;
 
 /**
  * «Los ficheros de despliegue» ({@code compose.yaml}, {@code backend/Dockerfile}, {@code backend/.dockerignore},
- * {@code .env.example} y {@code .gitignore}), leídos desde {@code ..} (los tests se ejecutan en {@code backend/}).
+ * {@code .env.example} y {@code .gitignore}), los de la web y los de las pruebas con Docker, leídos desde {@code ..}
+ * (los tests se ejecutan en {@code backend/}).
  * {@code compose.yaml} se interpreta como YAML con SnakeYAML. No arranca Docker.
  */
 class LocalDeploymentFilesTest {
@@ -182,21 +183,108 @@ class LocalDeploymentFilesTest {
     void ficherosDeLaPruebaDeHumo() throws IOException {
         // Como nodos y no como objetos: SnakeYAML no sabe construir la etiqueta !override de Compose.
         Node root = new Yaml().compose(new StringReader(read("scripts/smoke/compose.smoke.yaml")));
-        Node ports = onlyValue(onlyValue(onlyValue(root, "services"), "backend"), "ports");
+        Map<String, Node> services = entries(entries(root, "services").get("services"), "backend", "web");
         String script = read("scripts/smoke-compose.sh");
 
-        assertThat(ports.getTag().getValue()).isEqualTo("!override");
-        assertThat(((SequenceNode) ports).getValue()).singleElement().isInstanceOfSatisfying(ScalarNode.class,
-                port -> assertThat(port.getValue()).isEqualTo("127.0.0.1:18080:8080"));
+        assertOnlyPort(services.get("backend"), "127.0.0.1:18080:8080");
+        assertOnlyPort(services.get("web"), "127.0.0.1:18081:8080");
         assertThat(script).contains("-f compose.yaml -f \"$SMOKE_DIR/compose.smoke.yaml\"")
-                .doesNotContain("127.0.0.1:8080", "127.0.0.1/8080");
+                .doesNotContain("127.0.0.1:8080", "127.0.0.1/8080", "127.0.0.1:3000", "127.0.0.1/3000");
     }
 
-    /** Valor de la única clave de un mapa, que tiene que ser {@code key}. */
-    private static Node onlyValue(Node map, String key) {
-        List<NodeTuple> entries = ((MappingNode) map).getValue();
-        assertThat(entries).hasSize(1);
-        assertThat(((ScalarNode) entries.getFirst().getKeyNode()).getValue()).isEqualTo(key);
-        return entries.getFirst().getValueNode();
+    // Spec: local-deployment / Requirement: Imagen de la web / Scenario: Contenido del Dockerfile de la web
+    @Test
+    void contenidoDelDockerfileDeLaWeb() throws IOException {
+        List<String> lines = lines("frontend/Dockerfile").stream().map(String::strip).toList();
+
+        List<String> images = lines.stream().map(FROM::matcher).filter(Matcher::matches)
+                .map(matcher -> matcher.group(1)).toList();
+        assertThat(lines).filteredOn(line -> line.startsWith("FROM ")).hasSize(2);
+        assertThat(images).hasSize(2);
+        assertThat(images.getFirst()).containsPattern("^node:\\d+\\.\\d+\\.\\d+-alpine");
+        assertThat(images.getLast()).containsPattern("^nginx:\\d+\\.\\d+\\.\\d+-alpine");
+        assertThat(lines).anyMatch(line -> line.startsWith("RUN ") && line.contains("npm ci"));
+        List<String> users = lines.stream().filter(line -> line.startsWith("USER ")).toList();
+        assertThat(users).isNotEmpty();
+        assertThat(users.getLast().substring("USER ".length()).strip()).isNotIn("root", "0");
+        assertThat(lines).noneMatch(line -> line.contains("ANTHROPIC_API_KEY") || line.contains("POSTGRES_PASSWORD")
+                || line.contains("sk-ant"));
+        assertThat(lines("frontend/.dockerignore").stream().map(line -> line.strip().replaceFirst("/$", "")))
+                .contains(".env", "node_modules", "dist", "e2e");
+    }
+
+    // Spec: local-deployment / Requirement: Servicio web en la demo / Scenario: Definición del servicio web
+    @Test
+    @SuppressWarnings("unchecked")
+    void definicionDelServicioWeb() throws IOException {
+        Map<String, Object> web = service("web");
+
+        assertThat(web.get("build")).isEqualTo("./frontend");
+        assertThat(web.get("ports")).isEqualTo(List.of("127.0.0.1:3000:8080"));
+        assertThat((List<String>) web.get("depends_on")).contains("backend");
+        assertThat(web).doesNotContainKeys("environment", "env_file", "volumes", "container_name");
+    }
+
+    // Spec: local-deployment / Requirement: Proxy de la API en el mismo origen / Scenario: Configuración del proxy
+    @Test
+    void configuracionDelProxy() throws IOException {
+        assertThat(read("frontend/nginx.conf")).contains("proxy_buffering off;", "proxy_request_buffering off;",
+                "proxy_read_timeout 1200s;", "client_max_body_size 0;", "resolver 127.0.0.11");
+    }
+
+    // Spec: local-deployment / Requirement: Entorno de extremo a extremo sin LLM real / Scenario: Ficheros del entorno
+    @Test
+    @SuppressWarnings("unchecked")
+    void ficherosDelEntornoDeExtremoAExtremo() throws IOException {
+        String text = read("frontend/e2e/compose.e2e.yaml");
+        // Sin las etiquetas de Compose, que SnakeYAML no sabe construir.
+        Map<String, Object> e2e = new Yaml().load(text.replaceAll("ports: !(reset|override)", "ports:"));
+        Map<String, Map<String, Object>> services = (Map<String, Map<String, Object>>) e2e.get("services");
+        Map<String, Map<String, Object>> networks = (Map<String, Map<String, Object>>) e2e.get("networks");
+
+        assertThat(networks).containsOnlyKeys("default", "puerta");
+        assertThat(networks.get("default").get("internal")).isEqualTo(true);
+        assertThat(networks.get("puerta")).doesNotContainKey("internal");
+        // Un servicio sin networks está solo en default, así que ninguno las cambia en compose.yaml.
+        ((Map<String, Map<String, Object>>) compose().get("services")).forEach((name, definition) ->
+                assertThat(definition).as(name).doesNotContainKeys("networks", "network_mode"));
+        assertThat(services).containsOnlyKeys("backend", "llm", "web");
+        services.forEach((name, definition) -> {
+            assertThat(definition).as(name).doesNotContainKey("network_mode");
+            if (name.equals("web")) {
+                assertThat((List<String>) definition.get("networks")).containsExactlyInAnyOrder("default", "puerta");
+            } else {
+                assertThat(definition).as(name).doesNotContainKey("networks");
+            }
+        });
+
+        // Las etiquetas quitan los puertos de compose.yaml; sin ellas, Compose los sumaría.
+        assertThat(text).contains("ports: !reset []").containsOnlyOnce("ports: !override");
+        assertThat(services.get("backend").get("ports")).isEqualTo(List.of());
+        assertThat(services.get("llm")).doesNotContainKey("ports");
+        assertThat(services.get("web").get("ports")).isEqualTo(List.of("127.0.0.1:28081:8080"));
+        assertThat(environment(services.get("backend")).get("ANTHROPIC_API_KEY")).isEqualTo("sk-ant-falsa-e2e");
+
+        assertThat(lines("scripts/e2e.sh")).filteredOn(line -> line.contains("docker compose")).isNotEmpty()
+                .allSatisfy(line -> assertThat(line).contains("-p docintel-e2e", "--env-file"));
+        assertThat(read("scripts/e2e.sh")).doesNotContain("127.0.0.1:8080", "127.0.0.1:3000");
+    }
+
+    /** El servicio solo define {@code ports}, con la etiqueta {@code !override} y un único valor. */
+    private static void assertOnlyPort(Node service, String port) {
+        Node ports = entries(service, "ports").get("ports");
+        assertThat(ports.getTag().getValue()).isEqualTo("!override");
+        assertThat(((SequenceNode) ports).getValue()).singleElement().isInstanceOfSatisfying(ScalarNode.class,
+                value -> assertThat(value.getValue()).isEqualTo(port));
+    }
+
+    /** Valores de un mapa, cuyas claves tienen que ser exactamente {@code keys}. */
+    private static Map<String, Node> entries(Node map, String... keys) {
+        Map<String, Node> values = new LinkedHashMap<>();
+        for (NodeTuple entry : ((MappingNode) map).getValue()) {
+            values.put(((ScalarNode) entry.getKeyNode()).getValue(), entry.getValueNode());
+        }
+        assertThat(values).containsOnlyKeys(keys);
+        return values;
     }
 }

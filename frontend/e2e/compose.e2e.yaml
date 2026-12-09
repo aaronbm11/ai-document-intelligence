@@ -1,0 +1,38 @@
+# Solo para scripts/e2e.sh, encima de compose.yaml: las imágenes de la demo con un Anthropic falso, sin salida a Internet.
+# Las rutas son relativas a la raíz del repositorio, que es la de compose.yaml.
+services:
+  backend:
+    # Nada se publica salvo la web.
+    ports: !reset []
+    environment:
+      # Literal, sin interpolar: ni el shell ni un fichero de entorno pueden poner aquí una clave de verdad.
+      ANTHROPIC_API_KEY: "sk-ant-falsa-e2e"
+      DOCINTEL_EXTRACTION_CLAUDE_BASEURL: "http://llm:8080"
+    depends_on:
+      - llm
+
+  # Servidor falso de la API de Anthropic. Node ejecuta el TypeScript tal cual.
+  llm:
+    image: node:26.14.0-alpine3.25
+    command: ["node", "/app/llm-falso.ts"]
+    init: true
+    user: node
+    environment:
+      FIXTURES: "/fixtures"
+    volumes:
+      - "./frontend/e2e/llm-falso.ts:/app/llm-falso.ts:ro"
+      - "./backend/src/test/resources/fixtures/raw:/fixtures:ro"
+
+  web:
+    ports: !override
+      - "127.0.0.1:28081:8080"
+    networks:
+      - default
+      - puerta
+
+networks:
+  # Sin salida a Internet. Un contenedor que solo está aquí tampoco puede publicar puertos.
+  default:
+    internal: true
+  # Por la que se publica la web.
+  puerta: {}

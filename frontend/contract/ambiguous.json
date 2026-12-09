@@ -1,0 +1,49 @@
+{
+  "id" : "3f2b8c1e-0000-4000-8000-000000000007",
+  "status" : "NEEDS_REVIEW",
+  "outcome" : "AMBIGUOUS",
+  "documentType" : null,
+  "classification" : {
+    "candidates" : [ "INVOICE", "DELIVERY_NOTE" ],
+    "reason" : "Se titula 'ALBARÁN-FACTURA Nº 77'"
+  },
+  "extraction" : null,
+  "validation" : null,
+  "processing" : {
+    "fileName" : "dudoso.pdf",
+    "sizeBytes" : 18432,
+    "pageCount" : 1,
+    "ocrPages" : [ ],
+    "pages" : [ {
+      "number" : 1,
+      "source" : "NATIVE",
+      "ocrDpi" : null
+    } ],
+    "warnings" : [ ],
+    "durationMillis" : 120
+  },
+  "llm" : {
+    "calls" : [ {
+      "stage" : "CLASSIFICATION",
+      "provider" : "anthropic",
+      "model" : "claude-haiku-5-5",
+      "promptVersion" : "classification/v1",
+      "inputTokens" : 1000,
+      "outputTokens" : 50,
+      "latencyMillis" : 800,
+      "estimatedCostUsd" : "0.000125"
+    } ],
+    "totalInputTokens" : 1000,
+    "totalOutputTokens" : 50,
+    "totalLatencyMillis" : 800,
+    "totalEstimatedCostUsd" : "0.000125"
+  },
+  "review" : {
+    "status" : "PENDING",
+    "version" : 0,
+    "correctedPaths" : [ ],
+    "extraction" : null,
+    "validation" : null,
+    "history" : [ ]
+  }
+}

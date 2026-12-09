@@ -1,0 +1,7 @@
+{
+  "detail" : "El documento ya está aprobado o rechazado y no admite más cambios.",
+  "instance" : "/api/documents/3f2b8c1e-0000-4000-8000-000000000002/review/corrections",
+  "status" : 409,
+  "title" : "Revisión cerrada",
+  "type" : "urn:docintel:problem:review-closed"
+}

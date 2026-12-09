@@ -1,0 +1,7 @@
+{
+  "detail" : "Otra persona ha revisado el documento entretanto. Vuelve a cargarlo antes de continuar.",
+  "instance" : "/api/documents/3f2b8c1e-0000-4000-8000-000000000002/review/corrections",
+  "status" : 409,
+  "title" : "El documento ha cambiado",
+  "type" : "urn:docintel:problem:version-conflict"
+}
