@@ -273,3 +273,25 @@ par se anota en la salida en cuanto acaba).
 
 Códigos de salida: 0 (plan o fase terminada), 2 (argumentos no válidos o se niega antes de gastar), 3 (tope), 4
 (interrumpida: se reanuda con la misma orden) y 5 (abortada: credenciales, configuración o petición rechazada).
+
+### Resultados de la primera evaluación (2026-12-10)
+
+Pasada completa sobre los 26 documentos del dataset v1, con un gasto real de 1,92 USD (informe completo en
+[`docs/evaluacion/2026-12-10/report.md`](docs/evaluacion/2026-12-10/report.md)):
+
+| | Haiku 5.5 | Sonnet 5.5 | Opus 5.5 |
+|---|---|---|---|
+| Campos de cabecera | 99,5 % | 99,5 % | 99,5 % |
+| Líneas de detalle | 95,3 % | 73,3 % | 98,0 % |
+| Datos inventados / citas sin respaldo | 0 / 0 % | 0 / 0 % | 0 / 0 % |
+| Errores sembrados detectados | 6/6 | 6/6 | 6/6 |
+| Latencia media | 8,7 s | 10,1 s | 15,8 s |
+| Coste por documento | 0,0017 USD | 0,022 USD | 0,050 USD |
+
+- **Conclusión: Haiku 5.5.** Tiene casi la misma calidad que Opus, cuesta unas 30 veces menos y es el más rápido.
+- **Fallo común a los tres:** copian la retención (IRPF) en negativo, tal como aparece en el PDF. El prompt no dice qué
+  signo usar, así que se corregirá en una versión nueva del prompt.
+- **Sonnet** devolvió solo 3 de las 40 líneas de una factura de tres páginas. La validación en Java lo detectó, porque la
+  suma no cuadraba, y la mandó a revisión.
+- **Limitación:** el dataset es sintético y pequeño. Diferencias de uno o dos puntos no son concluyentes.
+
