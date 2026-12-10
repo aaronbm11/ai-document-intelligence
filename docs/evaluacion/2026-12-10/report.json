@@ -1,0 +1,1606 @@
+{
+  "runId" : "2026-12-10",
+  "configuration" : {
+    "datasetVersion" : "v1",
+    "manifestSha256" : "683359f4cdfce46183af5c3e88171d0c70801c0c20bd25f80b633544ad8cdf19",
+    "models" : [
+      "claude-haiku-5-5",
+      "claude-sonnet-5-5",
+      "claude-opus-5-5"
+    ],
+    "classifierModel" : "claude-haiku-5-5",
+    "provider" : "anthropic",
+    "effort" : "low",
+    "maxTokens" : 16000,
+    "maxRetries" : 0,
+    "timeoutSeconds" : 600,
+    "invoicePromptVersion" : "v1",
+    "deliveryNotePromptVersion" : "v1",
+    "promptsSha256" : "f352263bf65fb0c09267e9721619d6f327e892cd669ad82b692ca17b30a5a940"
+  },
+  "capUsd" : 4.00,
+  "runSpentUsd" : 1.91763870,
+  "totalSpentUsd" : 1.91763870,
+  "datasetSize" : 26,
+  "commonSet" : {
+    "count" : 26,
+    "documents" : [
+      "inv-01",
+      "inv-02",
+      "inv-03",
+      "inv-04",
+      "inv-05",
+      "inv-06",
+      "inv-07",
+      "inv-08",
+      "inv-09",
+      "inv-10",
+      "inv-11",
+      "inv-12",
+      "inv-13",
+      "inv-14",
+      "inv-15",
+      "dn-01",
+      "dn-02",
+      "dn-03",
+      "dn-04",
+      "dn-05",
+      "dn-06",
+      "dn-07",
+      "dn-08",
+      "uns-01",
+      "uns-02",
+      "uns-03"
+    ]
+  },
+  "commonExtractionSet" : {
+    "count" : 26,
+    "documents" : [
+      "inv-01",
+      "inv-02",
+      "inv-03",
+      "inv-04",
+      "inv-05",
+      "inv-06",
+      "inv-07",
+      "inv-08",
+      "inv-09",
+      "inv-10",
+      "inv-11",
+      "inv-12",
+      "inv-13",
+      "inv-14",
+      "inv-15",
+      "dn-01",
+      "dn-02",
+      "dn-03",
+      "dn-04",
+      "dn-05",
+      "dn-06",
+      "dn-07",
+      "dn-08",
+      "uns-01",
+      "uns-02",
+      "uns-03"
+    ]
+  },
+  "models" : [
+    {
+      "model" : "claude-haiku-5-5",
+      "classification" : {
+        "numerator" : 26,
+        "denominator" : 26,
+        "percent" : 100.0
+      },
+      "fields" : {
+        "numerator" : 381,
+        "denominator" : 383,
+        "percent" : 99.5
+      },
+      "fieldsWithValue" : {
+        "numerator" : 284,
+        "denominator" : 286,
+        "percent" : 99.3
+      },
+      "invented" : 0,
+      "lines" : {
+        "numerator" : 143,
+        "denominator" : 150,
+        "percent" : 95.3
+      },
+      "exactLineCount" : {
+        "numerator" : 23,
+        "denominator" : 23,
+        "percent" : 100.0
+      },
+      "taxBreakdown" : {
+        "numerator" : 20,
+        "denominator" : 20,
+        "percent" : 100.0
+      },
+      "unsupportedQuotes" : {
+        "numerator" : 0,
+        "denominator" : 997,
+        "percent" : 0.0
+      },
+      "decisionAgreement" : {
+        "numerator" : 24,
+        "denominator" : 26,
+        "percent" : 92.3
+      },
+      "seededErrors" : {
+        "numerator" : 6,
+        "denominator" : 6,
+        "percent" : 100.0
+      },
+      "latencyMeanMillis" : 8714,
+      "latencyP90Millis" : 16968,
+      "extractionTokens" : {
+        "input" : 61001,
+        "output" : 65357,
+        "meanInputPerDocument" : 2346.2,
+        "meanOutputPerDocument" : 2513.7
+      },
+      "classificationTokens" : {
+        "input" : 34807,
+        "output" : 2597,
+        "meanInputPerDocument" : 1338.7,
+        "meanOutputPerDocument" : 99.9
+      },
+      "totalCostUsd" : 0.04355780,
+      "costPerDocumentUsd" : 0.00167530,
+      "failuresByPath" : {
+        "withholding.amount" : {
+          "DISTINTO" : 2
+        }
+      }
+    },
+    {
+      "model" : "claude-sonnet-5-5",
+      "classification" : {
+        "numerator" : 26,
+        "denominator" : 26,
+        "percent" : 100.0
+      },
+      "fields" : {
+        "numerator" : 381,
+        "denominator" : 383,
+        "percent" : 99.5
+      },
+      "fieldsWithValue" : {
+        "numerator" : 284,
+        "denominator" : 286,
+        "percent" : 99.3
+      },
+      "invented" : 0,
+      "lines" : {
+        "numerator" : 110,
+        "denominator" : 150,
+        "percent" : 73.3
+      },
+      "exactLineCount" : {
+        "numerator" : 22,
+        "denominator" : 23,
+        "percent" : 95.7
+      },
+      "taxBreakdown" : {
+        "numerator" : 20,
+        "denominator" : 20,
+        "percent" : 100.0
+      },
+      "unsupportedQuotes" : {
+        "numerator" : 0,
+        "denominator" : 848,
+        "percent" : 0.0
+      },
+      "decisionAgreement" : {
+        "numerator" : 22,
+        "denominator" : 26,
+        "percent" : 84.6
+      },
+      "seededErrors" : {
+        "numerator" : 6,
+        "denominator" : 6,
+        "percent" : 100.0
+      },
+      "latencyMeanMillis" : 10130,
+      "latencyP90Millis" : 13324,
+      "extractionTokens" : {
+        "input" : 61001,
+        "output" : 45550,
+        "meanInputPerDocument" : 2346.2,
+        "meanOutputPerDocument" : 1751.9
+      },
+      "classificationTokens" : {
+        "input" : 34807,
+        "output" : 2540,
+        "meanInputPerDocument" : 1338.7,
+        "meanOutputPerDocument" : 97.7
+      },
+      "totalCostUsd" : 0.58225270,
+      "costPerDocumentUsd" : 0.02239433461538461538461538461538462,
+      "failuresByPath" : {
+        "withholding.amount" : {
+          "DISTINTO" : 2
+        }
+      }
+    },
+    {
+      "model" : "claude-opus-5-5",
+      "classification" : {
+        "numerator" : 26,
+        "denominator" : 26,
+        "percent" : 100.0
+      },
+      "fields" : {
+        "numerator" : 381,
+        "denominator" : 383,
+        "percent" : 99.5
+      },
+      "fieldsWithValue" : {
+        "numerator" : 284,
+        "denominator" : 286,
+        "percent" : 99.3
+      },
+      "invented" : 0,
+      "lines" : {
+        "numerator" : 147,
+        "denominator" : 150,
+        "percent" : 98.0
+      },
+      "exactLineCount" : {
+        "numerator" : 23,
+        "denominator" : 23,
+        "percent" : 100.0
+      },
+      "taxBreakdown" : {
+        "numerator" : 20,
+        "denominator" : 20,
+        "percent" : 100.0
+      },
+      "unsupportedQuotes" : {
+        "numerator" : 0,
+        "denominator" : 998,
+        "percent" : 0.0
+      },
+      "decisionAgreement" : {
+        "numerator" : 24,
+        "denominator" : 26,
+        "percent" : 92.3
+      },
+      "seededErrors" : {
+        "numerator" : 6,
+        "denominator" : 6,
+        "percent" : 100.0
+      },
+      "latencyMeanMillis" : 15753,
+      "latencyP90Millis" : 32564,
+      "extractionTokens" : {
+        "input" : 61001,
+        "output" : 52153,
+        "meanInputPerDocument" : 2346.2,
+        "meanOutputPerDocument" : 2005.9
+      },
+      "classificationTokens" : {
+        "input" : 34807,
+        "output" : 2567,
+        "meanInputPerDocument" : 1338.7,
+        "meanOutputPerDocument" : 98.7
+      },
+      "totalCostUsd" : 1.29182820,
+      "costPerDocumentUsd" : 0.04968570,
+      "failuresByPath" : {
+        "withholding.amount" : {
+          "DISTINTO" : 2
+        }
+      }
+    }
+  ],
+  "conclusion" : "claude-haiku-5-5",
+  "fieldFailures" : [
+    {
+      "docId" : "inv-04",
+      "model" : "claude-haiku-5-5",
+      "path" : "withholding.amount",
+      "result" : "DISTINTO",
+      "expected" : "71.96",
+      "actual" : "-71.96"
+    },
+    {
+      "docId" : "inv-05",
+      "model" : "claude-haiku-5-5",
+      "path" : "withholding.amount",
+      "result" : "DISTINTO",
+      "expected" : "13.67",
+      "actual" : "-13.67"
+    },
+    {
+      "docId" : "inv-04",
+      "model" : "claude-sonnet-5-5",
+      "path" : "withholding.amount",
+      "result" : "DISTINTO",
+      "expected" : "71.96",
+      "actual" : "-71.96"
+    },
+    {
+      "docId" : "inv-05",
+      "model" : "claude-sonnet-5-5",
+      "path" : "withholding.amount",
+      "result" : "DISTINTO",
+      "expected" : "13.67",
+      "actual" : "-13.67"
+    },
+    {
+      "docId" : "inv-04",
+      "model" : "claude-opus-5-5",
+      "path" : "withholding.amount",
+      "result" : "DISTINTO",
+      "expected" : "71.96",
+      "actual" : "-71.96"
+    },
+    {
+      "docId" : "inv-05",
+      "model" : "claude-opus-5-5",
+      "path" : "withholding.amount",
+      "result" : "DISTINTO",
+      "expected" : "13.67",
+      "actual" : "-13.67"
+    }
+  ],
+  "documents" : [
+    {
+      "docId" : "inv-01",
+      "expectedType" : "INVOICE",
+      "expectedDecision" : "VALID",
+      "inCommonSet" : true,
+      "inCommonExtractionSet" : true,
+      "models" : [
+        {
+          "model" : "claude-haiku-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "VALID",
+          "fieldResults" : {
+            "CORRECTO" : 17,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-sonnet-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "VALID",
+          "fieldResults" : {
+            "CORRECTO" : 17,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-opus-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "VALID",
+          "fieldResults" : {
+            "CORRECTO" : 17,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        }
+      ]
+    },
+    {
+      "docId" : "inv-02",
+      "expectedType" : "INVOICE",
+      "expectedDecision" : "VALID",
+      "inCommonSet" : true,
+      "inCommonExtractionSet" : true,
+      "models" : [
+        {
+          "model" : "claude-haiku-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "VALID",
+          "fieldResults" : {
+            "CORRECTO" : 17,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-sonnet-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "VALID",
+          "fieldResults" : {
+            "CORRECTO" : 17,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-opus-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "VALID",
+          "fieldResults" : {
+            "CORRECTO" : 17,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        }
+      ]
+    },
+    {
+      "docId" : "inv-03",
+      "expectedType" : "INVOICE",
+      "expectedDecision" : "VALID",
+      "inCommonSet" : true,
+      "inCommonExtractionSet" : true,
+      "models" : [
+        {
+          "model" : "claude-haiku-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "VALID",
+          "fieldResults" : {
+            "CORRECTO" : 17,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-sonnet-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "VALID",
+          "fieldResults" : {
+            "CORRECTO" : 17,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-opus-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "VALID",
+          "fieldResults" : {
+            "CORRECTO" : 17,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        }
+      ]
+    },
+    {
+      "docId" : "inv-04",
+      "expectedType" : "INVOICE",
+      "expectedDecision" : "VALID",
+      "inCommonSet" : true,
+      "inCommonExtractionSet" : true,
+      "models" : [
+        {
+          "model" : "claude-haiku-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "NEEDS_REVIEW",
+          "fieldResults" : {
+            "CORRECTO" : 16,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 1,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-sonnet-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "NEEDS_REVIEW",
+          "fieldResults" : {
+            "CORRECTO" : 16,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 1,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-opus-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "NEEDS_REVIEW",
+          "fieldResults" : {
+            "CORRECTO" : 16,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 1,
+            "SIN_EXTRACCION" : 0
+          }
+        }
+      ]
+    },
+    {
+      "docId" : "inv-05",
+      "expectedType" : "INVOICE",
+      "expectedDecision" : "VALID",
+      "inCommonSet" : true,
+      "inCommonExtractionSet" : true,
+      "models" : [
+        {
+          "model" : "claude-haiku-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "NEEDS_REVIEW",
+          "fieldResults" : {
+            "CORRECTO" : 16,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 1,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-sonnet-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "NEEDS_REVIEW",
+          "fieldResults" : {
+            "CORRECTO" : 16,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 1,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-opus-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "NEEDS_REVIEW",
+          "fieldResults" : {
+            "CORRECTO" : 16,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 1,
+            "SIN_EXTRACCION" : 0
+          }
+        }
+      ]
+    },
+    {
+      "docId" : "inv-06",
+      "expectedType" : "INVOICE",
+      "expectedDecision" : "VALID",
+      "inCommonSet" : true,
+      "inCommonExtractionSet" : true,
+      "models" : [
+        {
+          "model" : "claude-haiku-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "VALID",
+          "fieldResults" : {
+            "CORRECTO" : 17,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-sonnet-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "VALID",
+          "fieldResults" : {
+            "CORRECTO" : 17,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-opus-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "VALID",
+          "fieldResults" : {
+            "CORRECTO" : 17,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        }
+      ]
+    },
+    {
+      "docId" : "inv-07",
+      "expectedType" : "INVOICE",
+      "expectedDecision" : "VALID",
+      "inCommonSet" : true,
+      "inCommonExtractionSet" : true,
+      "models" : [
+        {
+          "model" : "claude-haiku-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "VALID",
+          "fieldResults" : {
+            "CORRECTO" : 17,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-sonnet-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "NEEDS_REVIEW",
+          "fieldResults" : {
+            "CORRECTO" : 17,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-opus-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "VALID",
+          "fieldResults" : {
+            "CORRECTO" : 17,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        }
+      ]
+    },
+    {
+      "docId" : "inv-08",
+      "expectedType" : "INVOICE",
+      "expectedDecision" : "VALID",
+      "inCommonSet" : true,
+      "inCommonExtractionSet" : true,
+      "models" : [
+        {
+          "model" : "claude-haiku-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "VALID",
+          "fieldResults" : {
+            "CORRECTO" : 17,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-sonnet-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "VALID",
+          "fieldResults" : {
+            "CORRECTO" : 17,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-opus-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "VALID",
+          "fieldResults" : {
+            "CORRECTO" : 17,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        }
+      ]
+    },
+    {
+      "docId" : "inv-09",
+      "expectedType" : "INVOICE",
+      "expectedDecision" : "VALID",
+      "inCommonSet" : true,
+      "inCommonExtractionSet" : true,
+      "models" : [
+        {
+          "model" : "claude-haiku-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "VALID",
+          "fieldResults" : {
+            "CORRECTO" : 17,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-sonnet-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "VALID",
+          "fieldResults" : {
+            "CORRECTO" : 17,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-opus-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "VALID",
+          "fieldResults" : {
+            "CORRECTO" : 17,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        }
+      ]
+    },
+    {
+      "docId" : "inv-10",
+      "expectedType" : "INVOICE",
+      "expectedDecision" : "VALID",
+      "inCommonSet" : true,
+      "inCommonExtractionSet" : true,
+      "models" : [
+        {
+          "model" : "claude-haiku-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "VALID",
+          "fieldResults" : {
+            "CORRECTO" : 17,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-sonnet-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "NEEDS_REVIEW",
+          "fieldResults" : {
+            "CORRECTO" : 17,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-opus-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "VALID",
+          "fieldResults" : {
+            "CORRECTO" : 17,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        }
+      ]
+    },
+    {
+      "docId" : "inv-11",
+      "expectedType" : "INVOICE",
+      "expectedDecision" : "VALID",
+      "inCommonSet" : true,
+      "inCommonExtractionSet" : true,
+      "models" : [
+        {
+          "model" : "claude-haiku-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "VALID",
+          "fieldResults" : {
+            "CORRECTO" : 17,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-sonnet-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "VALID",
+          "fieldResults" : {
+            "CORRECTO" : 17,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-opus-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "VALID",
+          "fieldResults" : {
+            "CORRECTO" : 17,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        }
+      ]
+    },
+    {
+      "docId" : "inv-12",
+      "expectedType" : "INVOICE",
+      "expectedDecision" : "NEEDS_REVIEW",
+      "inCommonSet" : true,
+      "inCommonExtractionSet" : true,
+      "models" : [
+        {
+          "model" : "claude-haiku-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "NEEDS_REVIEW",
+          "fieldResults" : {
+            "CORRECTO" : 17,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-sonnet-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "NEEDS_REVIEW",
+          "fieldResults" : {
+            "CORRECTO" : 17,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-opus-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "NEEDS_REVIEW",
+          "fieldResults" : {
+            "CORRECTO" : 17,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        }
+      ]
+    },
+    {
+      "docId" : "inv-13",
+      "expectedType" : "INVOICE",
+      "expectedDecision" : "NEEDS_REVIEW",
+      "inCommonSet" : true,
+      "inCommonExtractionSet" : true,
+      "models" : [
+        {
+          "model" : "claude-haiku-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "NEEDS_REVIEW",
+          "fieldResults" : {
+            "CORRECTO" : 17,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-sonnet-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "NEEDS_REVIEW",
+          "fieldResults" : {
+            "CORRECTO" : 17,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-opus-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "NEEDS_REVIEW",
+          "fieldResults" : {
+            "CORRECTO" : 17,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        }
+      ]
+    },
+    {
+      "docId" : "inv-14",
+      "expectedType" : "INVOICE",
+      "expectedDecision" : "NEEDS_REVIEW",
+      "inCommonSet" : true,
+      "inCommonExtractionSet" : true,
+      "models" : [
+        {
+          "model" : "claude-haiku-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "NEEDS_REVIEW",
+          "fieldResults" : {
+            "CORRECTO" : 17,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-sonnet-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "NEEDS_REVIEW",
+          "fieldResults" : {
+            "CORRECTO" : 17,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-opus-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "NEEDS_REVIEW",
+          "fieldResults" : {
+            "CORRECTO" : 17,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        }
+      ]
+    },
+    {
+      "docId" : "inv-15",
+      "expectedType" : "INVOICE",
+      "expectedDecision" : "NEEDS_REVIEW",
+      "inCommonSet" : true,
+      "inCommonExtractionSet" : true,
+      "models" : [
+        {
+          "model" : "claude-haiku-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "NEEDS_REVIEW",
+          "fieldResults" : {
+            "CORRECTO" : 17,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-sonnet-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "NEEDS_REVIEW",
+          "fieldResults" : {
+            "CORRECTO" : 17,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-opus-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "NEEDS_REVIEW",
+          "fieldResults" : {
+            "CORRECTO" : 17,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        }
+      ]
+    },
+    {
+      "docId" : "dn-01",
+      "expectedType" : "DELIVERY_NOTE",
+      "expectedDecision" : "VALID",
+      "inCommonSet" : true,
+      "inCommonExtractionSet" : true,
+      "models" : [
+        {
+          "model" : "claude-haiku-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "VALID",
+          "fieldResults" : {
+            "CORRECTO" : 16,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-sonnet-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "VALID",
+          "fieldResults" : {
+            "CORRECTO" : 16,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-opus-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "VALID",
+          "fieldResults" : {
+            "CORRECTO" : 16,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        }
+      ]
+    },
+    {
+      "docId" : "dn-02",
+      "expectedType" : "DELIVERY_NOTE",
+      "expectedDecision" : "VALID",
+      "inCommonSet" : true,
+      "inCommonExtractionSet" : true,
+      "models" : [
+        {
+          "model" : "claude-haiku-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "VALID",
+          "fieldResults" : {
+            "CORRECTO" : 16,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-sonnet-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "VALID",
+          "fieldResults" : {
+            "CORRECTO" : 16,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-opus-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "VALID",
+          "fieldResults" : {
+            "CORRECTO" : 16,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        }
+      ]
+    },
+    {
+      "docId" : "dn-03",
+      "expectedType" : "DELIVERY_NOTE",
+      "expectedDecision" : "VALID",
+      "inCommonSet" : true,
+      "inCommonExtractionSet" : true,
+      "models" : [
+        {
+          "model" : "claude-haiku-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "VALID",
+          "fieldResults" : {
+            "CORRECTO" : 16,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-sonnet-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "VALID",
+          "fieldResults" : {
+            "CORRECTO" : 16,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-opus-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "VALID",
+          "fieldResults" : {
+            "CORRECTO" : 16,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        }
+      ]
+    },
+    {
+      "docId" : "dn-04",
+      "expectedType" : "DELIVERY_NOTE",
+      "expectedDecision" : "VALID",
+      "inCommonSet" : true,
+      "inCommonExtractionSet" : true,
+      "models" : [
+        {
+          "model" : "claude-haiku-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "VALID",
+          "fieldResults" : {
+            "CORRECTO" : 16,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-sonnet-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "VALID",
+          "fieldResults" : {
+            "CORRECTO" : 16,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-opus-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "VALID",
+          "fieldResults" : {
+            "CORRECTO" : 16,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        }
+      ]
+    },
+    {
+      "docId" : "dn-05",
+      "expectedType" : "DELIVERY_NOTE",
+      "expectedDecision" : "VALID",
+      "inCommonSet" : true,
+      "inCommonExtractionSet" : true,
+      "models" : [
+        {
+          "model" : "claude-haiku-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "VALID",
+          "fieldResults" : {
+            "CORRECTO" : 16,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-sonnet-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "VALID",
+          "fieldResults" : {
+            "CORRECTO" : 16,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-opus-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "VALID",
+          "fieldResults" : {
+            "CORRECTO" : 16,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        }
+      ]
+    },
+    {
+      "docId" : "dn-06",
+      "expectedType" : "DELIVERY_NOTE",
+      "expectedDecision" : "VALID",
+      "inCommonSet" : true,
+      "inCommonExtractionSet" : true,
+      "models" : [
+        {
+          "model" : "claude-haiku-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "VALID",
+          "fieldResults" : {
+            "CORRECTO" : 16,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-sonnet-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "VALID",
+          "fieldResults" : {
+            "CORRECTO" : 16,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-opus-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "VALID",
+          "fieldResults" : {
+            "CORRECTO" : 16,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        }
+      ]
+    },
+    {
+      "docId" : "dn-07",
+      "expectedType" : "DELIVERY_NOTE",
+      "expectedDecision" : "NEEDS_REVIEW",
+      "inCommonSet" : true,
+      "inCommonExtractionSet" : true,
+      "models" : [
+        {
+          "model" : "claude-haiku-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "NEEDS_REVIEW",
+          "fieldResults" : {
+            "CORRECTO" : 16,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-sonnet-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "NEEDS_REVIEW",
+          "fieldResults" : {
+            "CORRECTO" : 16,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-opus-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "NEEDS_REVIEW",
+          "fieldResults" : {
+            "CORRECTO" : 16,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        }
+      ]
+    },
+    {
+      "docId" : "dn-08",
+      "expectedType" : "DELIVERY_NOTE",
+      "expectedDecision" : "NEEDS_REVIEW",
+      "inCommonSet" : true,
+      "inCommonExtractionSet" : true,
+      "models" : [
+        {
+          "model" : "claude-haiku-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "NEEDS_REVIEW",
+          "fieldResults" : {
+            "CORRECTO" : 16,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-sonnet-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "NEEDS_REVIEW",
+          "fieldResults" : {
+            "CORRECTO" : 16,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-opus-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "NEEDS_REVIEW",
+          "fieldResults" : {
+            "CORRECTO" : 16,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        }
+      ]
+    },
+    {
+      "docId" : "uns-01",
+      "expectedType" : "UNSUPPORTED",
+      "expectedDecision" : "UNSUPPORTED",
+      "inCommonSet" : true,
+      "inCommonExtractionSet" : true,
+      "models" : [
+        {
+          "model" : "claude-haiku-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "UNSUPPORTED",
+          "fieldResults" : {
+            "CORRECTO" : 0,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-sonnet-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "UNSUPPORTED",
+          "fieldResults" : {
+            "CORRECTO" : 0,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-opus-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "UNSUPPORTED",
+          "fieldResults" : {
+            "CORRECTO" : 0,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        }
+      ]
+    },
+    {
+      "docId" : "uns-02",
+      "expectedType" : "UNSUPPORTED",
+      "expectedDecision" : "UNSUPPORTED",
+      "inCommonSet" : true,
+      "inCommonExtractionSet" : true,
+      "models" : [
+        {
+          "model" : "claude-haiku-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "UNSUPPORTED",
+          "fieldResults" : {
+            "CORRECTO" : 0,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-sonnet-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "UNSUPPORTED",
+          "fieldResults" : {
+            "CORRECTO" : 0,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-opus-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "UNSUPPORTED",
+          "fieldResults" : {
+            "CORRECTO" : 0,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        }
+      ]
+    },
+    {
+      "docId" : "uns-03",
+      "expectedType" : "UNSUPPORTED",
+      "expectedDecision" : "UNSUPPORTED",
+      "inCommonSet" : true,
+      "inCommonExtractionSet" : true,
+      "models" : [
+        {
+          "model" : "claude-haiku-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "UNSUPPORTED",
+          "fieldResults" : {
+            "CORRECTO" : 0,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-sonnet-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "UNSUPPORTED",
+          "fieldResults" : {
+            "CORRECTO" : 0,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        },
+        {
+          "model" : "claude-opus-5-5",
+          "hasFinalAttempt" : true,
+          "classifiedCorrectly" : true,
+          "observed" : "UNSUPPORTED",
+          "fieldResults" : {
+            "CORRECTO" : 0,
+            "OMITIDO" : 0,
+            "INVENTADO" : 0,
+            "DISTINTO" : 0,
+            "SIN_EXTRACCION" : 0
+          }
+        }
+      ]
+    }
+  ],
+  "notes" : [
+    "Dataset sintético: PDF limpios con tres maquetaciones; los documentos reales serán peores.",
+    "El coste es estimado con los precios configurados, no la factura del proveedor.",
+    "La clasificación la hace siempre el mismo clasificador; su acierto se da aparte y no es mérito del modelo.",
+    "Con pocos documentos, una diferencia de pocos puntos no es concluyente: mira los recuentos absolutos."
+  ]
+}

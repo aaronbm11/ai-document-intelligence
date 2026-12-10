@@ -912,6 +912,43 @@ nada en el desarrollo: todas las llamadas reales (tareas 9.x) se hacen después,
 **Un efecto lateral:** al fijar `start-class` en el `pom.xml`, `./mvnw spring-boot:test-run` ya no encuentra solo la clase de
 los tests; el README indica ahora `-Dstart-class=com.docintel.TestBackendApplication`.
 
+## 2026-12-10 · Cambio 11: `add-model-evaluation` (resultados)
+
+**Qué se ha ejecutado:** la piloto (2 documentos) y la pasada completa (los 26 del dataset v1) con Haiku, Sonnet y Opus 5.5,
+con id `2026-12-10`. Los 78 pares terminaron en `COMPLETED`. Resultados en `docs/evaluacion/2026-12-10/`.
+
+| | Haiku 5.5 | Sonnet 5.5 | Opus 5.5 |
+|---|---|---|---|
+| Campos de cabecera | 99,5 % | 99,5 % | 99,5 % |
+| Líneas de detalle | 95,3 % | 73,3 % | 98,0 % |
+| Inventados / citas sin respaldo | 0 / 0 % | 0 / 0 % | 0 / 0 % |
+| Errores sembrados detectados | 6/6 | 6/6 | 6/6 |
+| Acuerdo con la decisión esperada | 92,3 % | 84,6 % | 92,3 % |
+| Latencia media | 8,7 s | 10,1 s | 15,8 s |
+| Coste por documento | 0,0017 USD | 0,022 USD | 0,050 USD |
+
+La clasificación (100 % en los tres) la hace siempre Haiku, así que no distingue a los extractores.
+
+**Qué modelo conviene: Haiku 5.5.** Saca prácticamente la misma calidad que Opus, cuesta unas 30 veces menos y es el más
+rápido. Opus solo gana en 4 líneas de detalle de 150, que no compensan su precio para este caso.
+
+**Qué falla cada modelo:**
+- **Los tres, el signo de la retención.** En `inv-04` e `inv-05` el PDF imprime la retención en negativo («-71,96 €») y los
+  modelos la copian así; la etiqueta la espera en positivo. Como los tres fallan igual, el fallo es del prompt, que no dice
+  qué signo usar, y por eso esas dos facturas acaban en revisión sin motivo. Se corrige con un prompt v2 en un cambio aparte.
+- **Sonnet, en la factura larga.** En `inv-07` (3 páginas y 40 líneas) devolvió solo 3 líneas sin avisar. El validador lo
+  cazó (la suma de las líneas no cuadraba con la base) y la mandó a revisión: es justo el papel de la validación en Java.
+- **Sonnet, con el OCR.** En `inv-10` (escaneada) el OCR leyó «5 l» como «5 |» y Sonnet dejó vacías las cantidades;
+  Haiku y Opus las sacaron bien.
+
+**Gasto real frente al estimado:** 1,92 USD en total (0,13 la piloto y 1,78 la pasada completa), con un tope de 4 USD. La
+piloto salió un 25 % por encima de lo estimado porque los modelos escriben algo más de lo previsto; con esa corrección, la
+proyección de la pasada completa (≈ 1,8 USD) acertó.
+
+**Limitaciones:** el dataset es sintético, con PDF limpios y tres maquetaciones; los documentos reales serán peores. Con 26
+documentos, diferencias de uno o dos puntos no son concluyentes: lo que sí es claro es el fallo de Sonnet en la factura larga
+y el problema del signo de la retención, común a los tres.
+
 ## Pendiente de documentar
 
 - [x] Explicación de la interfaz `DocumentExtractor` y del patrón de adaptadores.

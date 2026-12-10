@@ -145,16 +145,16 @@ la fecha del día de la piloto (por ejemplo `2026-12-10`) y se usa el mismo en 9
 repetir la piloto (9.2). El tope cuenta lo gastado en todas las carpetas de `docs/evaluacion/`. La clave se exporta solo en
 la shell de la orden, nunca se escribe en ficheros.
 
-- [ ] 9.1 Plan real, gratis: `./mvnw -Peval spring-boot:run -Dspring-boot.run.arguments="--run=<id> --phase=pilot"`. Enseñar
+- [x] 9.1 Plan real, gratis: `./mvnw -Peval spring-boot:run -Dspring-boot.run.arguments="--run=<id> --phase=pilot"`. Enseñar
   al usuario el plan (coste esperado y peor caso por modelo, OCR de los escaneados) y pedirle el visto bueno para la piloto.
-- [ ] 9.2 **Piloto (solo con el visto bueno explícito del usuario).** La misma orden con `--confirm-spend`. Enseñar al usuario
+- [x] 9.2 **Piloto (solo con el visto bueno explícito del usuario).** La misma orden con `--confirm-spend`. Enseñar al usuario
   el gasto real por modelo y la proyección de la pasada completa, y parar. Si termina con `ABORTED` o algún par no queda
   `COMPLETED` (por ejemplo, la API rechaza el esquema del albarán o falta saldo), no seguir: se analiza con el usuario. Tras
   corregir la causa, la piloto se repite con otro id (por ejemplo `<id>-b`), con un visto bueno nuevo; lo gastado en la
   anterior sigue contando para el tope, y ese id nuevo es el que se usa en 9.3 y 9.4.
-- [ ] 9.3 **Pasada completa (solo con un visto bueno explícito nuevo del usuario, después de ver la piloto).**
+- [x] 9.3 **Pasada completa (solo con un visto bueno explícito nuevo del usuario, después de ver la piloto).**
   `--run=<id> --phase=full --confirm-spend`. Si para por `INTERRUPTED`, se reanuda con la misma orden tras avisar al usuario;
   si para por `CAP_REACHED`, no se sube el tope sin su permiso.
-- [ ] 9.4 Revisar `docs/evaluacion/<id>/` (que no tenga la clave ni rutas absolutas) y escribir en `docs/bitacora.md` la lectura
+- [x] 9.4 Revisar `docs/evaluacion/<id>/` (que no tenga la clave ni rutas absolutas) y escribir en `docs/bitacora.md` la lectura
   humana de los resultados: qué modelo conviene, qué campos falla cada uno, el gasto real frente al estimado y las limitaciones
   del dataset sintético.
