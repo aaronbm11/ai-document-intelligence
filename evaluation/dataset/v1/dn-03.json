@@ -1,0 +1,229 @@
+{
+  "id" : "dn-03",
+  "expectedType" : "DELIVERY_NOTE",
+  "pageCount" : 1,
+  "scanned" : false,
+  "layout" : "C",
+  "tags" : [
+    "sin-importes",
+    "sin-firma"
+  ],
+  "expectedDecision" : "VALID",
+  "expectedFindings" : [ ],
+  "extraction" : {
+    "number" : {
+      "value" : "E-2026-1773",
+      "page" : 1,
+      "quote" : "E-2026-1773"
+    },
+    "date" : {
+      "value" : "2026-10-11",
+      "page" : 1,
+      "quote" : "11.10.2026"
+    },
+    "deliveryAddress" : {
+      "value" : "C/ Río Ebro 18, 26001 Logroño",
+      "page" : 1,
+      "quote" : "C/ Río Ebro 18 26001 Logroño"
+    },
+    "orderReference" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "relatedInvoiceNumber" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "carrier" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "packageCount" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "totalWeight" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "weightUnit" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "receiptSignaturePresent" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "total" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "currency" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "supplier" : {
+      "name" : {
+        "value" : "Alimentación Sobrarbe SA",
+        "page" : 1,
+        "quote" : "Alimentación Sobrarbe SA"
+      },
+      "taxId" : {
+        "value" : "B41763376",
+        "page" : 1,
+        "quote" : "B41763376"
+      }
+    },
+    "customer" : {
+      "name" : {
+        "value" : "Maderas del Moncayo SA",
+        "page" : 1,
+        "quote" : "Maderas del Moncayo SA"
+      },
+      "taxId" : {
+        "value" : "A52714664",
+        "page" : 1,
+        "quote" : "A52714664"
+      }
+    },
+    "lines" : [
+      {
+        "articleCode" : {
+          "value" : "CAJ-CA-61",
+          "page" : 1,
+          "quote" : "CAJ-CA-61"
+        },
+        "description" : {
+          "value" : "Caja de cartón 40x30x30",
+          "page" : 1,
+          "quote" : "Caja de cartón 40x30x30"
+        },
+        "quantity" : {
+          "value" : "12",
+          "page" : 1,
+          "quote" : "12"
+        },
+        "unit" : {
+          "value" : "ud",
+          "page" : 1,
+          "quote" : "ud"
+        },
+        "unitPrice" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        },
+        "amount" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        }
+      },
+      {
+        "articleCode" : {
+          "value" : "FIL-AI-63",
+          "page" : 1,
+          "quote" : "FIL-AI-63"
+        },
+        "description" : {
+          "value" : "Filtro de aire",
+          "page" : 1,
+          "quote" : "Filtro de aire"
+        },
+        "quantity" : {
+          "value" : "21",
+          "page" : 1,
+          "quote" : "21"
+        },
+        "unit" : {
+          "value" : "ud",
+          "page" : 1,
+          "quote" : "ud"
+        },
+        "unitPrice" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        },
+        "amount" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        }
+      },
+      {
+        "articleCode" : {
+          "value" : "TUE-M8-98",
+          "page" : 1,
+          "quote" : "TUE-M8-98"
+        },
+        "description" : {
+          "value" : "Tuerca autoblocante M8",
+          "page" : 1,
+          "quote" : "Tuerca autoblocante M8"
+        },
+        "quantity" : {
+          "value" : "6",
+          "page" : 1,
+          "quote" : "6"
+        },
+        "unit" : {
+          "value" : "ud",
+          "page" : 1,
+          "quote" : "ud"
+        },
+        "unitPrice" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        },
+        "amount" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        }
+      },
+      {
+        "articleCode" : {
+          "value" : "ACE-5W-86",
+          "page" : 1,
+          "quote" : "ACE-5W-86"
+        },
+        "description" : {
+          "value" : "Aceite de motor 5W30 5 l",
+          "page" : 1,
+          "quote" : "Aceite de motor 5W30 5 l"
+        },
+        "quantity" : {
+          "value" : "20",
+          "page" : 1,
+          "quote" : "20"
+        },
+        "unit" : {
+          "value" : "ud",
+          "page" : 1,
+          "quote" : "ud"
+        },
+        "unitPrice" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        },
+        "amount" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        }
+      }
+    ]
+  }
+}

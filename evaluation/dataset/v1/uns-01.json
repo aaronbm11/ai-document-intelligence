@@ -1,0 +1,13 @@
+{
+  "id" : "uns-01",
+  "expectedType" : "UNSUPPORTED",
+  "pageCount" : 1,
+  "scanned" : false,
+  "layout" : "A",
+  "tags" : [
+    "presupuesto"
+  ],
+  "expectedDecision" : "UNSUPPORTED",
+  "expectedFindings" : [ ],
+  "extraction" : null
+}

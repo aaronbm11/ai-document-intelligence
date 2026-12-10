@@ -1,0 +1,199 @@
+{
+  "id" : "inv-13",
+  "expectedType" : "INVOICE",
+  "pageCount" : 1,
+  "scanned" : false,
+  "layout" : "A",
+  "tags" : [
+    "iva-21",
+    "error-sembrado",
+    "total-incoherente"
+  ],
+  "expectedDecision" : "NEEDS_REVIEW",
+  "expectedFindings" : [
+    {
+      "code" : "TOTAL_INCOHERENTE",
+      "path" : "total"
+    }
+  ],
+  "extraction" : {
+    "number" : {
+      "value" : "2026/0899",
+      "page" : 1,
+      "quote" : "2026/0899"
+    },
+    "series" : {
+      "value" : "A",
+      "page" : 1,
+      "quote" : "Serie: A"
+    },
+    "issueDate" : {
+      "value" : "2026-06-08",
+      "page" : 1,
+      "quote" : "08/06/2026"
+    },
+    "dueDate" : {
+      "value" : "2026-07-08",
+      "page" : 1,
+      "quote" : "08/07/2026"
+    },
+    "taxableBase" : {
+      "value" : "89.62",
+      "page" : 1,
+      "quote" : "89,62"
+    },
+    "total" : {
+      "value" : "118.44",
+      "page" : 1,
+      "quote" : "118,44"
+    },
+    "currency" : {
+      "value" : "EUR",
+      "page" : 1,
+      "quote" : "EUR"
+    },
+    "paymentMethod" : {
+      "value" : "Transferencia bancaria",
+      "page" : 1,
+      "quote" : "Transferencia bancaria"
+    },
+    "issuer" : {
+      "name" : {
+        "value" : "Distribuciones Montejurra SA",
+        "page" : 1,
+        "quote" : "Distribuciones Montejurra SA"
+      },
+      "taxId" : {
+        "value" : "A48718407",
+        "page" : 1,
+        "quote" : "A48718407"
+      },
+      "address" : {
+        "value" : "C/ Real 150, 15003 A Coruña",
+        "page" : 1,
+        "quote" : "C/ Real 150 15003 A Coruña"
+      }
+    },
+    "recipient" : {
+      "name" : {
+        "value" : "Comercial Alcudia SL",
+        "page" : 1,
+        "quote" : "Comercial Alcudia SL"
+      },
+      "taxId" : {
+        "value" : "B49662661",
+        "page" : 1,
+        "quote" : "B49662661"
+      },
+      "address" : {
+        "value" : "Avda. de Portugal 72, 10001 Cáceres",
+        "page" : 1,
+        "quote" : "Avda. de Portugal 72 10001 Cáceres"
+      }
+    },
+    "lines" : [
+      {
+        "description" : {
+          "value" : "Guantes de nitrilo talla L",
+          "page" : 1,
+          "quote" : "Guantes de nitrilo talla L"
+        },
+        "quantity" : {
+          "value" : "1",
+          "page" : 1,
+          "quote" : "1"
+        },
+        "unitPrice" : {
+          "value" : "8.02",
+          "page" : 1,
+          "quote" : "8,02"
+        },
+        "amount" : {
+          "value" : "8.02",
+          "page" : 1,
+          "quote" : "8,02"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Caja de cartón 40x30x30",
+          "page" : 1,
+          "quote" : "Caja de cartón 40x30x30"
+        },
+        "quantity" : {
+          "value" : "11",
+          "page" : 1,
+          "quote" : "11"
+        },
+        "unitPrice" : {
+          "value" : "1.77",
+          "page" : 1,
+          "quote" : "1,77"
+        },
+        "amount" : {
+          "value" : "19.47",
+          "page" : 1,
+          "quote" : "19,47"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Silicona transparente 300 ml",
+          "page" : 1,
+          "quote" : "Silicona transparente 300 ml"
+        },
+        "quantity" : {
+          "value" : "19",
+          "page" : 1,
+          "quote" : "19"
+        },
+        "unitPrice" : {
+          "value" : "3.27",
+          "page" : 1,
+          "quote" : "3,27"
+        },
+        "amount" : {
+          "value" : "62.13",
+          "page" : 1,
+          "quote" : "62,13"
+        }
+      }
+    ],
+    "taxBreakdown" : [
+      {
+        "base" : {
+          "value" : "89.62",
+          "page" : 1,
+          "quote" : "89,62"
+        },
+        "rate" : {
+          "value" : "21",
+          "page" : 1,
+          "quote" : "21 %"
+        },
+        "amount" : {
+          "value" : "18.82",
+          "page" : 1,
+          "quote" : "18,82"
+        }
+      }
+    ],
+    "withholding" : {
+      "base" : {
+        "value" : null,
+        "page" : null,
+        "quote" : null
+      },
+      "rate" : {
+        "value" : null,
+        "page" : null,
+        "quote" : null
+      },
+      "amount" : {
+        "value" : null,
+        "page" : null,
+        "quote" : null
+      }
+    }
+  }
+}

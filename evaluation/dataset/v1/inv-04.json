@@ -1,0 +1,150 @@
+{
+  "id" : "inv-04",
+  "expectedType" : "INVOICE",
+  "pageCount" : 1,
+  "scanned" : false,
+  "layout" : "A",
+  "tags" : [
+    "servicios",
+    "iva-21",
+    "irpf-15"
+  ],
+  "expectedDecision" : "VALID",
+  "expectedFindings" : [ ],
+  "extraction" : {
+    "number" : {
+      "value" : "2026/0673",
+      "page" : 1,
+      "quote" : "2026/0673"
+    },
+    "series" : {
+      "value" : "A",
+      "page" : 1,
+      "quote" : "Serie: A"
+    },
+    "issueDate" : {
+      "value" : "2026-03-15",
+      "page" : 1,
+      "quote" : "15/03/2026"
+    },
+    "dueDate" : {
+      "value" : "2026-04-14",
+      "page" : 1,
+      "quote" : "14/04/2026"
+    },
+    "taxableBase" : {
+      "value" : "479.76",
+      "page" : 1,
+      "quote" : "479,76"
+    },
+    "total" : {
+      "value" : "508.55",
+      "page" : 1,
+      "quote" : "508,55"
+    },
+    "currency" : {
+      "value" : "EUR",
+      "page" : 1,
+      "quote" : "EUR"
+    },
+    "paymentMethod" : {
+      "value" : "Domiciliación bancaria",
+      "page" : 1,
+      "quote" : "Domiciliación bancaria"
+    },
+    "issuer" : {
+      "name" : {
+        "value" : "Envases Somontano SL",
+        "page" : 1,
+        "quote" : "Envases Somontano SL"
+      },
+      "taxId" : {
+        "value" : "B26325282",
+        "page" : 1,
+        "quote" : "B26325282"
+      },
+      "address" : {
+        "value" : "Pº de la Castellana 210, 28046 Madrid",
+        "page" : 1,
+        "quote" : "Pº de la Castellana 210 28046 Madrid"
+      }
+    },
+    "recipient" : {
+      "name" : {
+        "value" : "Talleres Norte SA",
+        "page" : 1,
+        "quote" : "Talleres Norte SA"
+      },
+      "taxId" : {
+        "value" : "A27499557",
+        "page" : 1,
+        "quote" : "A27499557"
+      },
+      "address" : {
+        "value" : "Pº de la Castellana 210, 28046 Madrid",
+        "page" : 1,
+        "quote" : "Pº de la Castellana 210 28046 Madrid"
+      }
+    },
+    "lines" : [
+      {
+        "description" : {
+          "value" : "Asesoramiento fiscal trimestral",
+          "page" : 1,
+          "quote" : "Asesoramiento fiscal trimestral"
+        },
+        "quantity" : {
+          "value" : "1",
+          "page" : 1,
+          "quote" : "1"
+        },
+        "unitPrice" : {
+          "value" : "479.76",
+          "page" : 1,
+          "quote" : "479,76"
+        },
+        "amount" : {
+          "value" : "479.76",
+          "page" : 1,
+          "quote" : "479,76"
+        }
+      }
+    ],
+    "taxBreakdown" : [
+      {
+        "base" : {
+          "value" : "479.76",
+          "page" : 1,
+          "quote" : "479,76"
+        },
+        "rate" : {
+          "value" : "21",
+          "page" : 1,
+          "quote" : "21 %"
+        },
+        "amount" : {
+          "value" : "100.75",
+          "page" : 1,
+          "quote" : "100,75"
+        }
+      }
+    ],
+    "withholding" : {
+      "base" : {
+        "value" : "479.76",
+        "page" : 1,
+        "quote" : "479,76"
+      },
+      "rate" : {
+        "value" : "15",
+        "page" : 1,
+        "quote" : "15 %"
+      },
+      "amount" : {
+        "value" : "71.96",
+        "page" : 1,
+        "quote" : "71,96"
+      }
+    }
+  }
+}

@@ -1,0 +1,233 @@
+{
+  "id" : "inv-02",
+  "expectedType" : "INVOICE",
+  "pageCount" : 1,
+  "scanned" : false,
+  "layout" : "B",
+  "tags" : [
+    "iva-21",
+    "iva-10",
+    "piloto"
+  ],
+  "expectedDecision" : "VALID",
+  "expectedFindings" : [ ],
+  "extraction" : {
+    "number" : {
+      "value" : "FV-2026-0939",
+      "page" : 1,
+      "quote" : "FV-2026-0939"
+    },
+    "series" : {
+      "value" : "B",
+      "page" : 1,
+      "quote" : "Serie: B"
+    },
+    "issueDate" : {
+      "value" : "2026-04-16",
+      "page" : 1,
+      "quote" : "16-04-2026"
+    },
+    "dueDate" : {
+      "value" : "2026-05-16",
+      "page" : 1,
+      "quote" : "16-05-2026"
+    },
+    "taxableBase" : {
+      "value" : "1496.41",
+      "page" : 1,
+      "quote" : "1.496,41"
+    },
+    "total" : {
+      "value" : "1704.32",
+      "page" : 1,
+      "quote" : "1.704,32"
+    },
+    "currency" : {
+      "value" : "EUR",
+      "page" : 1,
+      "quote" : "EUR"
+    },
+    "paymentMethod" : {
+      "value" : "Confirming a 60 días",
+      "page" : 1,
+      "quote" : "Confirming a 60 días"
+    },
+    "issuer" : {
+      "name" : {
+        "value" : "Construcciones Valdecañas SL",
+        "page" : 1,
+        "quote" : "Construcciones Valdecañas SL"
+      },
+      "taxId" : {
+        "value" : "B40531378",
+        "page" : 1,
+        "quote" : "B40531378"
+      },
+      "address" : {
+        "value" : "Avda. de la Libertad 45, 50014 Zaragoza",
+        "page" : 1,
+        "quote" : "Avda. de la Libertad 45 50014 Zaragoza"
+      }
+    },
+    "recipient" : {
+      "name" : {
+        "value" : "Electricidad Arganza SL",
+        "page" : 1,
+        "quote" : "Electricidad Arganza SL"
+      },
+      "taxId" : {
+        "value" : "A11465531",
+        "page" : 1,
+        "quote" : "A11465531"
+      },
+      "address" : {
+        "value" : "Polígono El Prado nave 14, 06800 Mérida",
+        "page" : 1,
+        "quote" : "Polígono El Prado nave 14 06800 Mérida"
+      }
+    },
+    "lines" : [
+      {
+        "description" : {
+          "value" : "Guantes de nitrilo talla L",
+          "page" : 1,
+          "quote" : "Guantes de nitrilo talla L"
+        },
+        "quantity" : {
+          "value" : "9",
+          "page" : 1,
+          "quote" : "9"
+        },
+        "unitPrice" : {
+          "value" : "6.93",
+          "page" : 1,
+          "quote" : "6,93"
+        },
+        "amount" : {
+          "value" : "62.37",
+          "page" : 1,
+          "quote" : "62,37"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Taladro percutor 18 V",
+          "page" : 1,
+          "quote" : "Taladro percutor 18 V"
+        },
+        "quantity" : {
+          "value" : "5",
+          "page" : 1,
+          "quote" : "5"
+        },
+        "unitPrice" : {
+          "value" : "136.60",
+          "page" : 1,
+          "quote" : "136,60"
+        },
+        "amount" : {
+          "value" : "683.00",
+          "page" : 1,
+          "quote" : "683,00"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Taladro percutor 18 V",
+          "page" : 1,
+          "quote" : "Taladro percutor 18 V"
+        },
+        "quantity" : {
+          "value" : "5",
+          "page" : 1,
+          "quote" : "5"
+        },
+        "unitPrice" : {
+          "value" : "93.48",
+          "page" : 1,
+          "quote" : "93,48"
+        },
+        "amount" : {
+          "value" : "467.40",
+          "page" : 1,
+          "quote" : "467,40"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Tablero de pino 200x60",
+          "page" : 1,
+          "quote" : "Tablero de pino 200x60"
+        },
+        "quantity" : {
+          "value" : "14",
+          "page" : 1,
+          "quote" : "14"
+        },
+        "unitPrice" : {
+          "value" : "20.26",
+          "page" : 1,
+          "quote" : "20,26"
+        },
+        "amount" : {
+          "value" : "283.64",
+          "page" : 1,
+          "quote" : "283,64"
+        }
+      }
+    ],
+    "taxBreakdown" : [
+      {
+        "base" : {
+          "value" : "529.77",
+          "page" : 1,
+          "quote" : "529,77"
+        },
+        "rate" : {
+          "value" : "21",
+          "page" : 1,
+          "quote" : "21 %"
+        },
+        "amount" : {
+          "value" : "111.25",
+          "page" : 1,
+          "quote" : "111,25"
+        }
+      },
+      {
+        "base" : {
+          "value" : "966.64",
+          "page" : 1,
+          "quote" : "966,64"
+        },
+        "rate" : {
+          "value" : "10",
+          "page" : 1,
+          "quote" : "10 %"
+        },
+        "amount" : {
+          "value" : "96.66",
+          "page" : 1,
+          "quote" : "96,66"
+        }
+      }
+    ],
+    "withholding" : {
+      "base" : {
+        "value" : null,
+        "page" : null,
+        "quote" : null
+      },
+      "rate" : {
+        "value" : null,
+        "page" : null,
+        "quote" : null
+      },
+      "amount" : {
+        "value" : null,
+        "page" : null,
+        "quote" : null
+      }
+    }
+  }
+}

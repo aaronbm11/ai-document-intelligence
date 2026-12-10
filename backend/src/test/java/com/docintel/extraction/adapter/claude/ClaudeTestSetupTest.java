@@ -31,13 +31,15 @@ class ClaudeTestSetupTest {
     // Spec: claude-extraction / Requirement: Tests del adaptador sin LLM real / Scenario: Perfil de OCR sin la prueba real
     @Test
     void elPerfilOcrExcluyeLaPruebaReal() throws Exception {
-        assertThat(groups(child(profile("ocr"), "properties"))).containsExactly("llm");
+        // add-model-evaluation (tarea 4.1): el perfil ocr también excluye la escritura del dataset.
+        assertThat(groups(child(profile("ocr"), "properties"))).containsExactly("llm", "dataset");
     }
 
     // Spec: claude-extraction / Requirement: Tests del adaptador sin LLM real / Scenario: Perfil llm sin clave
     @Test
     void elPerfilLlmIncluyeLaPruebaRealYExcluyeLosTestsOcr() throws Exception {
-        assertThat(groups(child(profile("llm"), "properties"))).containsExactly("ocr");
+        // add-model-evaluation (tarea 4.1): el perfil llm también excluye la escritura del dataset.
+        assertThat(groups(child(profile("llm"), "properties"))).containsExactly("ocr", "dataset");
     }
 
     // Spec: claude-extraction / Requirement: Tests del adaptador sin LLM real / Scenario: Build por defecto sin la prueba real

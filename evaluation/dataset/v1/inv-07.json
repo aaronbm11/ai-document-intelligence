@@ -1,0 +1,1025 @@
+{
+  "id" : "inv-07",
+  "expectedType" : "INVOICE",
+  "pageCount" : 3,
+  "scanned" : false,
+  "layout" : "A",
+  "tags" : [
+    "iva-21",
+    "iva-10",
+    "varias-paginas"
+  ],
+  "expectedDecision" : "VALID",
+  "expectedFindings" : [ ],
+  "extraction" : {
+    "number" : {
+      "value" : "2026/0172",
+      "page" : 1,
+      "quote" : "2026/0172"
+    },
+    "series" : {
+      "value" : "A",
+      "page" : 1,
+      "quote" : "Serie: A"
+    },
+    "issueDate" : {
+      "value" : "2026-08-11",
+      "page" : 1,
+      "quote" : "11/08/2026"
+    },
+    "dueDate" : {
+      "value" : "2026-09-10",
+      "page" : 1,
+      "quote" : "10/09/2026"
+    },
+    "taxableBase" : {
+      "value" : "7678.46",
+      "page" : 3,
+      "quote" : "7.678,46"
+    },
+    "total" : {
+      "value" : "9044.31",
+      "page" : 3,
+      "quote" : "9.044,31"
+    },
+    "currency" : {
+      "value" : "EUR",
+      "page" : 3,
+      "quote" : "EUR"
+    },
+    "paymentMethod" : {
+      "value" : "Pago al contado",
+      "page" : 3,
+      "quote" : "Pago al contado"
+    },
+    "issuer" : {
+      "name" : {
+        "value" : "Climatización Teide SL",
+        "page" : 1,
+        "quote" : "Climatización Teide SL"
+      },
+      "taxId" : {
+        "value" : "A32234437",
+        "page" : 1,
+        "quote" : "A32234437"
+      },
+      "address" : {
+        "value" : "C/ Doctor Fleming 21, 03004 Alicante",
+        "page" : 1,
+        "quote" : "C/ Doctor Fleming 21 03004 Alicante"
+      }
+    },
+    "recipient" : {
+      "name" : {
+        "value" : "Construcciones Valdecañas SL",
+        "page" : 1,
+        "quote" : "Construcciones Valdecañas SL"
+      },
+      "taxId" : {
+        "value" : "B17244138",
+        "page" : 1,
+        "quote" : "B17244138"
+      },
+      "address" : {
+        "value" : "C/ San Bernardo 7, 28015 Madrid",
+        "page" : 1,
+        "quote" : "C/ San Bernardo 7 28015 Madrid"
+      }
+    },
+    "lines" : [
+      {
+        "description" : {
+          "value" : "Taladro percutor 18 V",
+          "page" : 1,
+          "quote" : "Taladro percutor 18 V"
+        },
+        "quantity" : {
+          "value" : "16",
+          "page" : 1,
+          "quote" : "16"
+        },
+        "unitPrice" : {
+          "value" : "100.37",
+          "page" : 1,
+          "quote" : "100,37"
+        },
+        "amount" : {
+          "value" : "1605.92",
+          "page" : 1,
+          "quote" : "1.605,92"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Cinta americana 50 m",
+          "page" : 1,
+          "quote" : "Cinta americana 50 m"
+        },
+        "quantity" : {
+          "value" : "18",
+          "page" : 1,
+          "quote" : "18"
+        },
+        "unitPrice" : {
+          "value" : "8.74",
+          "page" : 1,
+          "quote" : "8,74"
+        },
+        "amount" : {
+          "value" : "157.32",
+          "page" : 1,
+          "quote" : "157,32"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Papel A4 80 g",
+          "page" : 1,
+          "quote" : "Papel A4 80 g"
+        },
+        "quantity" : {
+          "value" : "14",
+          "page" : 1,
+          "quote" : "14"
+        },
+        "unitPrice" : {
+          "value" : "4.67",
+          "page" : 1,
+          "quote" : "4,67"
+        },
+        "amount" : {
+          "value" : "65.38",
+          "page" : 1,
+          "quote" : "65,38"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Silicona transparente 300 ml",
+          "page" : 1,
+          "quote" : "Silicona transparente 300 ml"
+        },
+        "quantity" : {
+          "value" : "16",
+          "page" : 1,
+          "quote" : "16"
+        },
+        "unitPrice" : {
+          "value" : "3.83",
+          "page" : 1,
+          "quote" : "3,83"
+        },
+        "amount" : {
+          "value" : "61.28",
+          "page" : 1,
+          "quote" : "61,28"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Bombilla LED 12 W",
+          "page" : 1,
+          "quote" : "Bombilla LED 12 W"
+        },
+        "quantity" : {
+          "value" : "11",
+          "page" : 1,
+          "quote" : "11"
+        },
+        "unitPrice" : {
+          "value" : "3.59",
+          "page" : 1,
+          "quote" : "3,59"
+        },
+        "amount" : {
+          "value" : "39.49",
+          "page" : 1,
+          "quote" : "39,49"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Cable flexible 2,5 mm",
+          "page" : 1,
+          "quote" : "Cable flexible 2,5 mm"
+        },
+        "quantity" : {
+          "value" : "7",
+          "page" : 1,
+          "quote" : "7"
+        },
+        "unitPrice" : {
+          "value" : "1.09",
+          "page" : 1,
+          "quote" : "1,09"
+        },
+        "amount" : {
+          "value" : "7.63",
+          "page" : 1,
+          "quote" : "7,63"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Taladro percutor 18 V",
+          "page" : 1,
+          "quote" : "Taladro percutor 18 V"
+        },
+        "quantity" : {
+          "value" : "20",
+          "page" : 1,
+          "quote" : "20"
+        },
+        "unitPrice" : {
+          "value" : "89.35",
+          "page" : 1,
+          "quote" : "89,35"
+        },
+        "amount" : {
+          "value" : "1787.00",
+          "page" : 1,
+          "quote" : "1.787,00"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Tubo de PVC 40 mm",
+          "page" : 1,
+          "quote" : "Tubo de PVC 40 mm"
+        },
+        "quantity" : {
+          "value" : "2",
+          "page" : 1,
+          "quote" : "2"
+        },
+        "unitPrice" : {
+          "value" : "3.93",
+          "page" : 1,
+          "quote" : "3,93"
+        },
+        "amount" : {
+          "value" : "7.86",
+          "page" : 1,
+          "quote" : "7,86"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Caja de cartón 40x30x30",
+          "page" : 1,
+          "quote" : "Caja de cartón 40x30x30"
+        },
+        "quantity" : {
+          "value" : "15",
+          "page" : 1,
+          "quote" : "15"
+        },
+        "unitPrice" : {
+          "value" : "1.73",
+          "page" : 1,
+          "quote" : "1,73"
+        },
+        "amount" : {
+          "value" : "25.95",
+          "page" : 1,
+          "quote" : "25,95"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Harina de trigo 25 kg",
+          "page" : 1,
+          "quote" : "Harina de trigo 25 kg"
+        },
+        "quantity" : {
+          "value" : "20",
+          "page" : 1,
+          "quote" : "20"
+        },
+        "unitPrice" : {
+          "value" : "12.97",
+          "page" : 1,
+          "quote" : "12,97"
+        },
+        "amount" : {
+          "value" : "259.40",
+          "page" : 1,
+          "quote" : "259,40"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Caja de cartón 40x30x30",
+          "page" : 1,
+          "quote" : "Caja de cartón 40x30x30"
+        },
+        "quantity" : {
+          "value" : "1",
+          "page" : 1,
+          "quote" : "1"
+        },
+        "unitPrice" : {
+          "value" : "1.21",
+          "page" : 1,
+          "quote" : "1,21"
+        },
+        "amount" : {
+          "value" : "1.21",
+          "page" : 1,
+          "quote" : "1,21"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Saco de cemento 25 kg",
+          "page" : 1,
+          "quote" : "Saco de cemento 25 kg"
+        },
+        "quantity" : {
+          "value" : "4",
+          "page" : 1,
+          "quote" : "4"
+        },
+        "unitPrice" : {
+          "value" : "7.38",
+          "page" : 1,
+          "quote" : "7,38"
+        },
+        "amount" : {
+          "value" : "29.52",
+          "page" : 1,
+          "quote" : "29,52"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Saco de cemento 25 kg",
+          "page" : 1,
+          "quote" : "Saco de cemento 25 kg"
+        },
+        "quantity" : {
+          "value" : "14",
+          "page" : 1,
+          "quote" : "14"
+        },
+        "unitPrice" : {
+          "value" : "6.62",
+          "page" : 1,
+          "quote" : "6,62"
+        },
+        "amount" : {
+          "value" : "92.68",
+          "page" : 1,
+          "quote" : "92,68"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Rollo de film estirable",
+          "page" : 1,
+          "quote" : "Rollo de film estirable"
+        },
+        "quantity" : {
+          "value" : "5",
+          "page" : 1,
+          "quote" : "5"
+        },
+        "unitPrice" : {
+          "value" : "11.32",
+          "page" : 1,
+          "quote" : "11,32"
+        },
+        "amount" : {
+          "value" : "56.60",
+          "page" : 1,
+          "quote" : "56,60"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Aceite de oliva 5 l",
+          "page" : 1,
+          "quote" : "Aceite de oliva 5 l"
+        },
+        "quantity" : {
+          "value" : "11",
+          "page" : 1,
+          "quote" : "11"
+        },
+        "unitPrice" : {
+          "value" : "26.55",
+          "page" : 1,
+          "quote" : "26,55"
+        },
+        "amount" : {
+          "value" : "292.05",
+          "page" : 1,
+          "quote" : "292,05"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Cable flexible 2,5 mm",
+          "page" : 1,
+          "quote" : "Cable flexible 2,5 mm"
+        },
+        "quantity" : {
+          "value" : "18",
+          "page" : 1,
+          "quote" : "18"
+        },
+        "unitPrice" : {
+          "value" : "1.00",
+          "page" : 1,
+          "quote" : "1,00"
+        },
+        "amount" : {
+          "value" : "18.00",
+          "page" : 1,
+          "quote" : "18,00"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Guantes de nitrilo talla L",
+          "page" : 1,
+          "quote" : "Guantes de nitrilo talla L"
+        },
+        "quantity" : {
+          "value" : "18",
+          "page" : 1,
+          "quote" : "18"
+        },
+        "unitPrice" : {
+          "value" : "7.41",
+          "page" : 1,
+          "quote" : "7,41"
+        },
+        "amount" : {
+          "value" : "133.38",
+          "page" : 1,
+          "quote" : "133,38"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Tablero de pino 200x60",
+          "page" : 1,
+          "quote" : "Tablero de pino 200x60"
+        },
+        "quantity" : {
+          "value" : "11",
+          "page" : 1,
+          "quote" : "11"
+        },
+        "unitPrice" : {
+          "value" : "18.78",
+          "page" : 1,
+          "quote" : "18,78"
+        },
+        "amount" : {
+          "value" : "206.58",
+          "page" : 1,
+          "quote" : "206,58"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Palé europeo",
+          "page" : 2,
+          "quote" : "Palé europeo"
+        },
+        "quantity" : {
+          "value" : "12",
+          "page" : 2,
+          "quote" : "12"
+        },
+        "unitPrice" : {
+          "value" : "15.17",
+          "page" : 2,
+          "quote" : "15,17"
+        },
+        "amount" : {
+          "value" : "182.04",
+          "page" : 2,
+          "quote" : "182,04"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Taladro percutor 18 V",
+          "page" : 2,
+          "quote" : "Taladro percutor 18 V"
+        },
+        "quantity" : {
+          "value" : "8",
+          "page" : 2,
+          "quote" : "8"
+        },
+        "unitPrice" : {
+          "value" : "99.99",
+          "page" : 2,
+          "quote" : "99,99"
+        },
+        "amount" : {
+          "value" : "799.92",
+          "page" : 2,
+          "quote" : "799,92"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Harina de trigo 25 kg",
+          "page" : 2,
+          "quote" : "Harina de trigo 25 kg"
+        },
+        "quantity" : {
+          "value" : "14",
+          "page" : 2,
+          "quote" : "14"
+        },
+        "unitPrice" : {
+          "value" : "14.81",
+          "page" : 2,
+          "quote" : "14,81"
+        },
+        "amount" : {
+          "value" : "207.34",
+          "page" : 2,
+          "quote" : "207,34"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Tablero de pino 200x60",
+          "page" : 2,
+          "quote" : "Tablero de pino 200x60"
+        },
+        "quantity" : {
+          "value" : "3",
+          "page" : 2,
+          "quote" : "3"
+        },
+        "unitPrice" : {
+          "value" : "23.03",
+          "page" : 2,
+          "quote" : "23,03"
+        },
+        "amount" : {
+          "value" : "69.09",
+          "page" : 2,
+          "quote" : "69,09"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Papel A4 80 g",
+          "page" : 2,
+          "quote" : "Papel A4 80 g"
+        },
+        "quantity" : {
+          "value" : "6",
+          "page" : 2,
+          "quote" : "6"
+        },
+        "unitPrice" : {
+          "value" : "4.36",
+          "page" : 2,
+          "quote" : "4,36"
+        },
+        "amount" : {
+          "value" : "26.16",
+          "page" : 2,
+          "quote" : "26,16"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Tornillo hexagonal M8",
+          "page" : 2,
+          "quote" : "Tornillo hexagonal M8"
+        },
+        "quantity" : {
+          "value" : "19",
+          "page" : 2,
+          "quote" : "19"
+        },
+        "unitPrice" : {
+          "value" : "0.50",
+          "page" : 2,
+          "quote" : "0,50"
+        },
+        "amount" : {
+          "value" : "9.50",
+          "page" : 2,
+          "quote" : "9,50"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Aceite de motor 5W30 5 l",
+          "page" : 2,
+          "quote" : "Aceite de motor 5W30 5 l"
+        },
+        "quantity" : {
+          "value" : "13",
+          "page" : 2,
+          "quote" : "13"
+        },
+        "unitPrice" : {
+          "value" : "28.56",
+          "page" : 2,
+          "quote" : "28,56"
+        },
+        "amount" : {
+          "value" : "371.28",
+          "page" : 2,
+          "quote" : "371,28"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Palé europeo",
+          "page" : 2,
+          "quote" : "Palé europeo"
+        },
+        "quantity" : {
+          "value" : "1",
+          "page" : 2,
+          "quote" : "1"
+        },
+        "unitPrice" : {
+          "value" : "14.57",
+          "page" : 2,
+          "quote" : "14,57"
+        },
+        "amount" : {
+          "value" : "14.57",
+          "page" : 2,
+          "quote" : "14,57"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Caja de cartón 40x30x30",
+          "page" : 2,
+          "quote" : "Caja de cartón 40x30x30"
+        },
+        "quantity" : {
+          "value" : "8",
+          "page" : 2,
+          "quote" : "8"
+        },
+        "unitPrice" : {
+          "value" : "1.09",
+          "page" : 2,
+          "quote" : "1,09"
+        },
+        "amount" : {
+          "value" : "8.72",
+          "page" : 2,
+          "quote" : "8,72"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Saco de cemento 25 kg",
+          "page" : 2,
+          "quote" : "Saco de cemento 25 kg"
+        },
+        "quantity" : {
+          "value" : "12",
+          "page" : 2,
+          "quote" : "12"
+        },
+        "unitPrice" : {
+          "value" : "4.58",
+          "page" : 2,
+          "quote" : "4,58"
+        },
+        "amount" : {
+          "value" : "54.96",
+          "page" : 2,
+          "quote" : "54,96"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Silicona transparente 300 ml",
+          "page" : 2,
+          "quote" : "Silicona transparente 300 ml"
+        },
+        "quantity" : {
+          "value" : "2",
+          "page" : 2,
+          "quote" : "2"
+        },
+        "unitPrice" : {
+          "value" : "6.02",
+          "page" : 2,
+          "quote" : "6,02"
+        },
+        "amount" : {
+          "value" : "12.04",
+          "page" : 2,
+          "quote" : "12,04"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Rollo de film estirable",
+          "page" : 2,
+          "quote" : "Rollo de film estirable"
+        },
+        "quantity" : {
+          "value" : "6",
+          "page" : 2,
+          "quote" : "6"
+        },
+        "unitPrice" : {
+          "value" : "9.60",
+          "page" : 2,
+          "quote" : "9,60"
+        },
+        "amount" : {
+          "value" : "57.60",
+          "page" : 2,
+          "quote" : "57,60"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Aceite de motor 5W30 5 l",
+          "page" : 2,
+          "quote" : "Aceite de motor 5W30 5 l"
+        },
+        "quantity" : {
+          "value" : "2",
+          "page" : 2,
+          "quote" : "2"
+        },
+        "unitPrice" : {
+          "value" : "28.55",
+          "page" : 2,
+          "quote" : "28,55"
+        },
+        "amount" : {
+          "value" : "57.10",
+          "page" : 2,
+          "quote" : "57,10"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Tuerca autoblocante M8",
+          "page" : 2,
+          "quote" : "Tuerca autoblocante M8"
+        },
+        "quantity" : {
+          "value" : "14",
+          "page" : 2,
+          "quote" : "14"
+        },
+        "unitPrice" : {
+          "value" : "0.10",
+          "page" : 2,
+          "quote" : "0,10"
+        },
+        "amount" : {
+          "value" : "1.40",
+          "page" : 2,
+          "quote" : "1,40"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Palé europeo",
+          "page" : 2,
+          "quote" : "Palé europeo"
+        },
+        "quantity" : {
+          "value" : "2",
+          "page" : 2,
+          "quote" : "2"
+        },
+        "unitPrice" : {
+          "value" : "15.72",
+          "page" : 2,
+          "quote" : "15,72"
+        },
+        "amount" : {
+          "value" : "31.44",
+          "page" : 2,
+          "quote" : "31,44"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Papel A4 80 g",
+          "page" : 2,
+          "quote" : "Papel A4 80 g"
+        },
+        "quantity" : {
+          "value" : "8",
+          "page" : 2,
+          "quote" : "8"
+        },
+        "unitPrice" : {
+          "value" : "4.55",
+          "page" : 2,
+          "quote" : "4,55"
+        },
+        "amount" : {
+          "value" : "36.40",
+          "page" : 2,
+          "quote" : "36,40"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Caja de cartón 40x30x30",
+          "page" : 2,
+          "quote" : "Caja de cartón 40x30x30"
+        },
+        "quantity" : {
+          "value" : "19",
+          "page" : 2,
+          "quote" : "19"
+        },
+        "unitPrice" : {
+          "value" : "1.92",
+          "page" : 2,
+          "quote" : "1,92"
+        },
+        "amount" : {
+          "value" : "36.48",
+          "page" : 2,
+          "quote" : "36,48"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Tablero de pino 200x60",
+          "page" : 2,
+          "quote" : "Tablero de pino 200x60"
+        },
+        "quantity" : {
+          "value" : "5",
+          "page" : 2,
+          "quote" : "5"
+        },
+        "unitPrice" : {
+          "value" : "27.36",
+          "page" : 2,
+          "quote" : "27,36"
+        },
+        "amount" : {
+          "value" : "136.80",
+          "page" : 2,
+          "quote" : "136,80"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Tablero de pino 200x60",
+          "page" : 2,
+          "quote" : "Tablero de pino 200x60"
+        },
+        "quantity" : {
+          "value" : "16",
+          "page" : 2,
+          "quote" : "16"
+        },
+        "unitPrice" : {
+          "value" : "23.53",
+          "page" : 2,
+          "quote" : "23,53"
+        },
+        "amount" : {
+          "value" : "376.48",
+          "page" : 2,
+          "quote" : "376,48"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Silicona transparente 300 ml",
+          "page" : 2,
+          "quote" : "Silicona transparente 300 ml"
+        },
+        "quantity" : {
+          "value" : "15",
+          "page" : 2,
+          "quote" : "15"
+        },
+        "unitPrice" : {
+          "value" : "6.17",
+          "page" : 2,
+          "quote" : "6,17"
+        },
+        "amount" : {
+          "value" : "92.55",
+          "page" : 2,
+          "quote" : "92,55"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Saco de cemento 25 kg",
+          "page" : 2,
+          "quote" : "Saco de cemento 25 kg"
+        },
+        "quantity" : {
+          "value" : "14",
+          "page" : 2,
+          "quote" : "14"
+        },
+        "unitPrice" : {
+          "value" : "6.02",
+          "page" : 2,
+          "quote" : "6,02"
+        },
+        "amount" : {
+          "value" : "84.28",
+          "page" : 2,
+          "quote" : "84,28"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Rollo de film estirable",
+          "page" : 2,
+          "quote" : "Rollo de film estirable"
+        },
+        "quantity" : {
+          "value" : "14",
+          "page" : 2,
+          "quote" : "14"
+        },
+        "unitPrice" : {
+          "value" : "11.79",
+          "page" : 2,
+          "quote" : "11,79"
+        },
+        "amount" : {
+          "value" : "165.06",
+          "page" : 2,
+          "quote" : "165,06"
+        }
+      }
+    ],
+    "taxBreakdown" : [
+      {
+        "base" : {
+          "value" : "5436.42",
+          "page" : 3,
+          "quote" : "5.436,42"
+        },
+        "rate" : {
+          "value" : "21",
+          "page" : 3,
+          "quote" : "21 %"
+        },
+        "amount" : {
+          "value" : "1141.65",
+          "page" : 3,
+          "quote" : "1.141,65"
+        }
+      },
+      {
+        "base" : {
+          "value" : "2242.04",
+          "page" : 3,
+          "quote" : "2.242,04"
+        },
+        "rate" : {
+          "value" : "10",
+          "page" : 3,
+          "quote" : "10 %"
+        },
+        "amount" : {
+          "value" : "224.20",
+          "page" : 3,
+          "quote" : "224,20"
+        }
+      }
+    ],
+    "withholding" : {
+      "base" : {
+        "value" : null,
+        "page" : null,
+        "quote" : null
+      },
+      "rate" : {
+        "value" : null,
+        "page" : null,
+        "quote" : null
+      },
+      "amount" : {
+        "value" : null,
+        "page" : null,
+        "quote" : null
+      }
+    }
+  }
+}

@@ -1,0 +1,199 @@
+{
+  "id" : "inv-12",
+  "expectedType" : "INVOICE",
+  "pageCount" : 1,
+  "scanned" : false,
+  "layout" : "C",
+  "tags" : [
+    "iva-21",
+    "error-sembrado",
+    "nif-invalido"
+  ],
+  "expectedDecision" : "NEEDS_REVIEW",
+  "expectedFindings" : [
+    {
+      "code" : "NIF_INVALIDO",
+      "path" : "issuer.taxId"
+    }
+  ],
+  "extraction" : {
+    "number" : {
+      "value" : "0766",
+      "page" : 1,
+      "quote" : "0766"
+    },
+    "series" : {
+      "value" : "2026",
+      "page" : 1,
+      "quote" : "Serie: 2026"
+    },
+    "issueDate" : {
+      "value" : "2026-02-13",
+      "page" : 1,
+      "quote" : "13.02.2026"
+    },
+    "dueDate" : {
+      "value" : "2026-03-15",
+      "page" : 1,
+      "quote" : "15.03.2026"
+    },
+    "taxableBase" : {
+      "value" : "673.22",
+      "page" : 1,
+      "quote" : "673,22"
+    },
+    "total" : {
+      "value" : "814.60",
+      "page" : 1,
+      "quote" : "814,60"
+    },
+    "currency" : {
+      "value" : "EUR",
+      "page" : 1,
+      "quote" : "EUR"
+    },
+    "paymentMethod" : {
+      "value" : "Domiciliación bancaria",
+      "page" : 1,
+      "quote" : "Domiciliación bancaria"
+    },
+    "issuer" : {
+      "name" : {
+        "value" : "Alimentación Sobrarbe SA",
+        "page" : 1,
+        "quote" : "Alimentación Sobrarbe SA"
+      },
+      "taxId" : {
+        "value" : "B27097349",
+        "page" : 1,
+        "quote" : "B27097349"
+      },
+      "address" : {
+        "value" : "Polígono El Prado nave 14, 06800 Mérida",
+        "page" : 1,
+        "quote" : "Polígono El Prado nave 14 06800 Mérida"
+      }
+    },
+    "recipient" : {
+      "name" : {
+        "value" : "Pinturas Bardenas SL",
+        "page" : 1,
+        "quote" : "Pinturas Bardenas SL"
+      },
+      "taxId" : {
+        "value" : "A43684075",
+        "page" : 1,
+        "quote" : "A43684075"
+      },
+      "address" : {
+        "value" : "Pza. del Carmen 3, 37002 Salamanca",
+        "page" : 1,
+        "quote" : "Pza. del Carmen 3 37002 Salamanca"
+      }
+    },
+    "lines" : [
+      {
+        "description" : {
+          "value" : "Cable flexible 2,5 mm",
+          "page" : 1,
+          "quote" : "Cable flexible 2,5 mm"
+        },
+        "quantity" : {
+          "value" : "2",
+          "page" : 1,
+          "quote" : "2"
+        },
+        "unitPrice" : {
+          "value" : "0.82",
+          "page" : 1,
+          "quote" : "0,82"
+        },
+        "amount" : {
+          "value" : "1.64",
+          "page" : 1,
+          "quote" : "1,64"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Pintura plástica blanca 15 l",
+          "page" : 1,
+          "quote" : "Pintura plástica blanca 15 l"
+        },
+        "quantity" : {
+          "value" : "6",
+          "page" : 1,
+          "quote" : "6"
+        },
+        "unitPrice" : {
+          "value" : "56.03",
+          "page" : 1,
+          "quote" : "56,03"
+        },
+        "amount" : {
+          "value" : "336.18",
+          "page" : 1,
+          "quote" : "336,18"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Tablero de pino 200x60",
+          "page" : 1,
+          "quote" : "Tablero de pino 200x60"
+        },
+        "quantity" : {
+          "value" : "10",
+          "page" : 1,
+          "quote" : "10"
+        },
+        "unitPrice" : {
+          "value" : "33.54",
+          "page" : 1,
+          "quote" : "33,54"
+        },
+        "amount" : {
+          "value" : "335.40",
+          "page" : 1,
+          "quote" : "335,40"
+        }
+      }
+    ],
+    "taxBreakdown" : [
+      {
+        "base" : {
+          "value" : "673.22",
+          "page" : 1,
+          "quote" : "673,22"
+        },
+        "rate" : {
+          "value" : "21",
+          "page" : 1,
+          "quote" : "21 %"
+        },
+        "amount" : {
+          "value" : "141.38",
+          "page" : 1,
+          "quote" : "141,38"
+        }
+      }
+    ],
+    "withholding" : {
+      "base" : {
+        "value" : null,
+        "page" : null,
+        "quote" : null
+      },
+      "rate" : {
+        "value" : null,
+        "page" : null,
+        "quote" : null
+      },
+      "amount" : {
+        "value" : null,
+        "page" : null,
+        "quote" : null
+      }
+    }
+  }
+}

@@ -1,0 +1,198 @@
+{
+  "id" : "dn-01",
+  "expectedType" : "DELIVERY_NOTE",
+  "pageCount" : 1,
+  "scanned" : false,
+  "layout" : "A",
+  "tags" : [
+    "valorado",
+    "con-firma",
+    "piloto"
+  ],
+  "expectedDecision" : "VALID",
+  "expectedFindings" : [ ],
+  "extraction" : {
+    "number" : {
+      "value" : "ALB-2026-0783",
+      "page" : 1,
+      "quote" : "ALB-2026-0783"
+    },
+    "date" : {
+      "value" : "2026-01-12",
+      "page" : 1,
+      "quote" : "12/01/2026"
+    },
+    "deliveryAddress" : {
+      "value" : "C/ Fuencarral 64, 28004 Madrid",
+      "page" : 1,
+      "quote" : "C/ Fuencarral 64 28004 Madrid"
+    },
+    "orderReference" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "relatedInvoiceNumber" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "carrier" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "packageCount" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "totalWeight" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "weightUnit" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "receiptSignaturePresent" : {
+      "value" : true,
+      "page" : 1,
+      "quote" : "Recibí conforme: Marta Iglesias Soler"
+    },
+    "total" : {
+      "value" : "149.91",
+      "page" : 1,
+      "quote" : "149,91"
+    },
+    "currency" : {
+      "value" : "EUR",
+      "page" : 1,
+      "quote" : "EUR"
+    },
+    "supplier" : {
+      "name" : {
+        "value" : "Talleres Norte SA",
+        "page" : 1,
+        "quote" : "Talleres Norte SA"
+      },
+      "taxId" : {
+        "value" : "B14982771",
+        "page" : 1,
+        "quote" : "B14982771"
+      }
+    },
+    "customer" : {
+      "name" : {
+        "value" : "Maderas del Moncayo SA",
+        "page" : 1,
+        "quote" : "Maderas del Moncayo SA"
+      },
+      "taxId" : {
+        "value" : "B22593438",
+        "page" : 1,
+        "quote" : "B22593438"
+      }
+    },
+    "lines" : [
+      {
+        "articleCode" : {
+          "value" : "FIL-AI-84",
+          "page" : 1,
+          "quote" : "FIL-AI-84"
+        },
+        "description" : {
+          "value" : "Filtro de aire",
+          "page" : 1,
+          "quote" : "Filtro de aire"
+        },
+        "quantity" : {
+          "value" : "13",
+          "page" : 1,
+          "quote" : "13"
+        },
+        "unit" : {
+          "value" : "ud",
+          "page" : 1,
+          "quote" : "ud"
+        },
+        "unitPrice" : {
+          "value" : "9.60",
+          "page" : 1,
+          "quote" : "9,60"
+        },
+        "amount" : {
+          "value" : "124.80",
+          "page" : 1,
+          "quote" : "124,80"
+        }
+      },
+      {
+        "articleCode" : {
+          "value" : "GUA-NI-91",
+          "page" : 1,
+          "quote" : "GUA-NI-91"
+        },
+        "description" : {
+          "value" : "Guantes de nitrilo talla L",
+          "page" : 1,
+          "quote" : "Guantes de nitrilo talla L"
+        },
+        "quantity" : {
+          "value" : "3",
+          "page" : 1,
+          "quote" : "3"
+        },
+        "unit" : {
+          "value" : "caja",
+          "page" : 1,
+          "quote" : "caja"
+        },
+        "unitPrice" : {
+          "value" : "7.00",
+          "page" : 1,
+          "quote" : "7,00"
+        },
+        "amount" : {
+          "value" : "21.00",
+          "page" : 1,
+          "quote" : "21,00"
+        }
+      },
+      {
+        "articleCode" : {
+          "value" : "SIL-TR-72",
+          "page" : 1,
+          "quote" : "SIL-TR-72"
+        },
+        "description" : {
+          "value" : "Silicona transparente 300 ml",
+          "page" : 1,
+          "quote" : "Silicona transparente 300 ml"
+        },
+        "quantity" : {
+          "value" : "1",
+          "page" : 1,
+          "quote" : "1"
+        },
+        "unit" : {
+          "value" : "ud",
+          "page" : 1,
+          "quote" : "ud"
+        },
+        "unitPrice" : {
+          "value" : "4.11",
+          "page" : 1,
+          "quote" : "4,11"
+        },
+        "amount" : {
+          "value" : "4.11",
+          "page" : 1,
+          "quote" : "4,11"
+        }
+      }
+    ]
+  }
+}

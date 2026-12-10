@@ -1,0 +1,742 @@
+{
+  "id" : "dn-04",
+  "expectedType" : "DELIVERY_NOTE",
+  "pageCount" : 2,
+  "scanned" : false,
+  "layout" : "A",
+  "tags" : [
+    "valorado",
+    "sin-firma",
+    "varias-paginas"
+  ],
+  "expectedDecision" : "VALID",
+  "expectedFindings" : [ ],
+  "extraction" : {
+    "number" : {
+      "value" : "ALB-2026-0374",
+      "page" : 1,
+      "quote" : "ALB-2026-0374"
+    },
+    "date" : {
+      "value" : "2026-05-16",
+      "page" : 1,
+      "quote" : "16/05/2026"
+    },
+    "deliveryAddress" : {
+      "value" : "Ctra. de Logroño km 4, 31013 Pamplona",
+      "page" : 1,
+      "quote" : "Ctra. de Logroño km 4 31013 Pamplona"
+    },
+    "orderReference" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "relatedInvoiceNumber" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "carrier" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "packageCount" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "totalWeight" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "weightUnit" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "receiptSignaturePresent" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "total" : {
+      "value" : "7216.24",
+      "page" : 2,
+      "quote" : "7.216,24"
+    },
+    "currency" : {
+      "value" : "EUR",
+      "page" : 2,
+      "quote" : "EUR"
+    },
+    "supplier" : {
+      "name" : {
+        "value" : "Suministros Levante SL",
+        "page" : 1,
+        "quote" : "Suministros Levante SL"
+      },
+      "taxId" : {
+        "value" : "B32743015",
+        "page" : 1,
+        "quote" : "B32743015"
+      }
+    },
+    "customer" : {
+      "name" : {
+        "value" : "Papelería Rocamar SL",
+        "page" : 1,
+        "quote" : "Papelería Rocamar SL"
+      },
+      "taxId" : {
+        "value" : "B82961087",
+        "page" : 1,
+        "quote" : "B82961087"
+      }
+    },
+    "lines" : [
+      {
+        "articleCode" : {
+          "value" : "ACE-5W-26",
+          "page" : 1,
+          "quote" : "ACE-5W-26"
+        },
+        "description" : {
+          "value" : "Aceite de motor 5W30 5 l",
+          "page" : 1,
+          "quote" : "Aceite de motor 5W30 5 l"
+        },
+        "quantity" : {
+          "value" : "3",
+          "page" : 1,
+          "quote" : "3"
+        },
+        "unit" : {
+          "value" : "ud",
+          "page" : 1,
+          "quote" : "ud"
+        },
+        "unitPrice" : {
+          "value" : "25.52",
+          "page" : 1,
+          "quote" : "25,52"
+        },
+        "amount" : {
+          "value" : "76.56",
+          "page" : 1,
+          "quote" : "76,56"
+        }
+      },
+      {
+        "articleCode" : {
+          "value" : "TUB-PV-12",
+          "page" : 1,
+          "quote" : "TUB-PV-12"
+        },
+        "description" : {
+          "value" : "Tubo de PVC 40 mm",
+          "page" : 1,
+          "quote" : "Tubo de PVC 40 mm"
+        },
+        "quantity" : {
+          "value" : "25",
+          "page" : 1,
+          "quote" : "25"
+        },
+        "unit" : {
+          "value" : "m",
+          "page" : 1,
+          "quote" : "m"
+        },
+        "unitPrice" : {
+          "value" : "2.84",
+          "page" : 1,
+          "quote" : "2,84"
+        },
+        "amount" : {
+          "value" : "71.00",
+          "page" : 1,
+          "quote" : "71,00"
+        }
+      },
+      {
+        "articleCode" : {
+          "value" : "PIN-BL-60",
+          "page" : 1,
+          "quote" : "PIN-BL-60"
+        },
+        "description" : {
+          "value" : "Pintura plástica blanca 15 l",
+          "page" : 1,
+          "quote" : "Pintura plástica blanca 15 l"
+        },
+        "quantity" : {
+          "value" : "23",
+          "page" : 1,
+          "quote" : "23"
+        },
+        "unit" : {
+          "value" : "ud",
+          "page" : 1,
+          "quote" : "ud"
+        },
+        "unitPrice" : {
+          "value" : "46.55",
+          "page" : 1,
+          "quote" : "46,55"
+        },
+        "amount" : {
+          "value" : "1070.65",
+          "page" : 1,
+          "quote" : "1.070,65"
+        }
+      },
+      {
+        "articleCode" : {
+          "value" : "TUB-PV-55",
+          "page" : 1,
+          "quote" : "TUB-PV-55"
+        },
+        "description" : {
+          "value" : "Tubo de PVC 40 mm",
+          "page" : 1,
+          "quote" : "Tubo de PVC 40 mm"
+        },
+        "quantity" : {
+          "value" : "12.5",
+          "page" : 1,
+          "quote" : "12,5"
+        },
+        "unit" : {
+          "value" : "m",
+          "page" : 1,
+          "quote" : "m"
+        },
+        "unitPrice" : {
+          "value" : "4.19",
+          "page" : 1,
+          "quote" : "4,19"
+        },
+        "amount" : {
+          "value" : "52.38",
+          "page" : 1,
+          "quote" : "52,38"
+        }
+      },
+      {
+        "articleCode" : {
+          "value" : "PIN-BL-43",
+          "page" : 1,
+          "quote" : "PIN-BL-43"
+        },
+        "description" : {
+          "value" : "Pintura plástica blanca 15 l",
+          "page" : 1,
+          "quote" : "Pintura plástica blanca 15 l"
+        },
+        "quantity" : {
+          "value" : "21",
+          "page" : 1,
+          "quote" : "21"
+        },
+        "unit" : {
+          "value" : "ud",
+          "page" : 1,
+          "quote" : "ud"
+        },
+        "unitPrice" : {
+          "value" : "37.38",
+          "page" : 1,
+          "quote" : "37,38"
+        },
+        "amount" : {
+          "value" : "784.98",
+          "page" : 1,
+          "quote" : "784,98"
+        }
+      },
+      {
+        "articleCode" : {
+          "value" : "TOR-M8-93",
+          "page" : 1,
+          "quote" : "TOR-M8-93"
+        },
+        "description" : {
+          "value" : "Tornillo hexagonal M8",
+          "page" : 1,
+          "quote" : "Tornillo hexagonal M8"
+        },
+        "quantity" : {
+          "value" : "21",
+          "page" : 1,
+          "quote" : "21"
+        },
+        "unit" : {
+          "value" : "ud",
+          "page" : 1,
+          "quote" : "ud"
+        },
+        "unitPrice" : {
+          "value" : "0.15",
+          "page" : 1,
+          "quote" : "0,15"
+        },
+        "amount" : {
+          "value" : "3.15",
+          "page" : 1,
+          "quote" : "3,15"
+        }
+      },
+      {
+        "articleCode" : {
+          "value" : "PAL-EU-44",
+          "page" : 1,
+          "quote" : "PAL-EU-44"
+        },
+        "description" : {
+          "value" : "Palé europeo",
+          "page" : 1,
+          "quote" : "Palé europeo"
+        },
+        "quantity" : {
+          "value" : "2",
+          "page" : 1,
+          "quote" : "2"
+        },
+        "unit" : {
+          "value" : "ud",
+          "page" : 1,
+          "quote" : "ud"
+        },
+        "unitPrice" : {
+          "value" : "14.64",
+          "page" : 1,
+          "quote" : "14,64"
+        },
+        "amount" : {
+          "value" : "29.28",
+          "page" : 1,
+          "quote" : "29,28"
+        }
+      },
+      {
+        "articleCode" : {
+          "value" : "PAL-EU-14",
+          "page" : 1,
+          "quote" : "PAL-EU-14"
+        },
+        "description" : {
+          "value" : "Palé europeo",
+          "page" : 1,
+          "quote" : "Palé europeo"
+        },
+        "quantity" : {
+          "value" : "16",
+          "page" : 1,
+          "quote" : "16"
+        },
+        "unit" : {
+          "value" : "ud",
+          "page" : 1,
+          "quote" : "ud"
+        },
+        "unitPrice" : {
+          "value" : "18.65",
+          "page" : 1,
+          "quote" : "18,65"
+        },
+        "amount" : {
+          "value" : "298.40",
+          "page" : 1,
+          "quote" : "298,40"
+        }
+      },
+      {
+        "articleCode" : {
+          "value" : "ROL-FI-25",
+          "page" : 1,
+          "quote" : "ROL-FI-25"
+        },
+        "description" : {
+          "value" : "Rollo de film estirable",
+          "page" : 1,
+          "quote" : "Rollo de film estirable"
+        },
+        "quantity" : {
+          "value" : "6",
+          "page" : 1,
+          "quote" : "6"
+        },
+        "unit" : {
+          "value" : "ud",
+          "page" : 1,
+          "quote" : "ud"
+        },
+        "unitPrice" : {
+          "value" : "10.54",
+          "page" : 1,
+          "quote" : "10,54"
+        },
+        "amount" : {
+          "value" : "63.24",
+          "page" : 1,
+          "quote" : "63,24"
+        }
+      },
+      {
+        "articleCode" : {
+          "value" : "TOR-M8-63",
+          "page" : 1,
+          "quote" : "TOR-M8-63"
+        },
+        "description" : {
+          "value" : "Tornillo hexagonal M8",
+          "page" : 1,
+          "quote" : "Tornillo hexagonal M8"
+        },
+        "quantity" : {
+          "value" : "24",
+          "page" : 1,
+          "quote" : "24"
+        },
+        "unit" : {
+          "value" : "ud",
+          "page" : 1,
+          "quote" : "ud"
+        },
+        "unitPrice" : {
+          "value" : "0.21",
+          "page" : 1,
+          "quote" : "0,21"
+        },
+        "amount" : {
+          "value" : "5.04",
+          "page" : 1,
+          "quote" : "5,04"
+        }
+      },
+      {
+        "articleCode" : {
+          "value" : "TAL-18-22",
+          "page" : 1,
+          "quote" : "TAL-18-22"
+        },
+        "description" : {
+          "value" : "Taladro percutor 18 V",
+          "page" : 1,
+          "quote" : "Taladro percutor 18 V"
+        },
+        "quantity" : {
+          "value" : "13",
+          "page" : 1,
+          "quote" : "13"
+        },
+        "unit" : {
+          "value" : "ud",
+          "page" : 1,
+          "quote" : "ud"
+        },
+        "unitPrice" : {
+          "value" : "107.25",
+          "page" : 1,
+          "quote" : "107,25"
+        },
+        "amount" : {
+          "value" : "1394.25",
+          "page" : 1,
+          "quote" : "1.394,25"
+        }
+      },
+      {
+        "articleCode" : {
+          "value" : "PIN-BL-50",
+          "page" : 1,
+          "quote" : "PIN-BL-50"
+        },
+        "description" : {
+          "value" : "Pintura plástica blanca 15 l",
+          "page" : 1,
+          "quote" : "Pintura plástica blanca 15 l"
+        },
+        "quantity" : {
+          "value" : "24",
+          "page" : 1,
+          "quote" : "24"
+        },
+        "unit" : {
+          "value" : "ud",
+          "page" : 1,
+          "quote" : "ud"
+        },
+        "unitPrice" : {
+          "value" : "53.38",
+          "page" : 1,
+          "quote" : "53,38"
+        },
+        "amount" : {
+          "value" : "1281.12",
+          "page" : 1,
+          "quote" : "1.281,12"
+        }
+      },
+      {
+        "articleCode" : {
+          "value" : "ACE-5W-66",
+          "page" : 2,
+          "quote" : "ACE-5W-66"
+        },
+        "description" : {
+          "value" : "Aceite de motor 5W30 5 l",
+          "page" : 2,
+          "quote" : "Aceite de motor 5W30 5 l"
+        },
+        "quantity" : {
+          "value" : "4",
+          "page" : 2,
+          "quote" : "4"
+        },
+        "unit" : {
+          "value" : "ud",
+          "page" : 2,
+          "quote" : "ud"
+        },
+        "unitPrice" : {
+          "value" : "25.87",
+          "page" : 2,
+          "quote" : "25,87"
+        },
+        "amount" : {
+          "value" : "103.48",
+          "page" : 2,
+          "quote" : "103,48"
+        }
+      },
+      {
+        "articleCode" : {
+          "value" : "LED-12-96",
+          "page" : 2,
+          "quote" : "LED-12-96"
+        },
+        "description" : {
+          "value" : "Bombilla LED 12 W",
+          "page" : 2,
+          "quote" : "Bombilla LED 12 W"
+        },
+        "quantity" : {
+          "value" : "16",
+          "page" : 2,
+          "quote" : "16"
+        },
+        "unit" : {
+          "value" : "ud",
+          "page" : 2,
+          "quote" : "ud"
+        },
+        "unitPrice" : {
+          "value" : "4.50",
+          "page" : 2,
+          "quote" : "4,50"
+        },
+        "amount" : {
+          "value" : "72.00",
+          "page" : 2,
+          "quote" : "72,00"
+        }
+      },
+      {
+        "articleCode" : {
+          "value" : "ROL-FI-21",
+          "page" : 2,
+          "quote" : "ROL-FI-21"
+        },
+        "description" : {
+          "value" : "Rollo de film estirable",
+          "page" : 2,
+          "quote" : "Rollo de film estirable"
+        },
+        "quantity" : {
+          "value" : "10",
+          "page" : 2,
+          "quote" : "10"
+        },
+        "unit" : {
+          "value" : "ud",
+          "page" : 2,
+          "quote" : "ud"
+        },
+        "unitPrice" : {
+          "value" : "11.08",
+          "page" : 2,
+          "quote" : "11,08"
+        },
+        "amount" : {
+          "value" : "110.80",
+          "page" : 2,
+          "quote" : "110,80"
+        }
+      },
+      {
+        "articleCode" : {
+          "value" : "PAP-A4-70",
+          "page" : 2,
+          "quote" : "PAP-A4-70"
+        },
+        "description" : {
+          "value" : "Papel A4 80 g",
+          "page" : 2,
+          "quote" : "Papel A4 80 g"
+        },
+        "quantity" : {
+          "value" : "16",
+          "page" : 2,
+          "quote" : "16"
+        },
+        "unit" : {
+          "value" : "paquete",
+          "page" : 2,
+          "quote" : "paquete"
+        },
+        "unitPrice" : {
+          "value" : "4.27",
+          "page" : 2,
+          "quote" : "4,27"
+        },
+        "amount" : {
+          "value" : "68.32",
+          "page" : 2,
+          "quote" : "68,32"
+        }
+      },
+      {
+        "articleCode" : {
+          "value" : "TUE-M8-73",
+          "page" : 2,
+          "quote" : "TUE-M8-73"
+        },
+        "description" : {
+          "value" : "Tuerca autoblocante M8",
+          "page" : 2,
+          "quote" : "Tuerca autoblocante M8"
+        },
+        "quantity" : {
+          "value" : "17",
+          "page" : 2,
+          "quote" : "17"
+        },
+        "unit" : {
+          "value" : "ud",
+          "page" : 2,
+          "quote" : "ud"
+        },
+        "unitPrice" : {
+          "value" : "0.30",
+          "page" : 2,
+          "quote" : "0,30"
+        },
+        "amount" : {
+          "value" : "5.10",
+          "page" : 2,
+          "quote" : "5,10"
+        }
+      },
+      {
+        "articleCode" : {
+          "value" : "GUA-NI-17",
+          "page" : 2,
+          "quote" : "GUA-NI-17"
+        },
+        "description" : {
+          "value" : "Guantes de nitrilo talla L",
+          "page" : 2,
+          "quote" : "Guantes de nitrilo talla L"
+        },
+        "quantity" : {
+          "value" : "2",
+          "page" : 2,
+          "quote" : "2"
+        },
+        "unit" : {
+          "value" : "caja",
+          "page" : 2,
+          "quote" : "caja"
+        },
+        "unitPrice" : {
+          "value" : "8.37",
+          "page" : 2,
+          "quote" : "8,37"
+        },
+        "amount" : {
+          "value" : "16.74",
+          "page" : 2,
+          "quote" : "16,74"
+        }
+      },
+      {
+        "articleCode" : {
+          "value" : "TAL-18-13",
+          "page" : 2,
+          "quote" : "TAL-18-13"
+        },
+        "description" : {
+          "value" : "Taladro percutor 18 V",
+          "page" : 2,
+          "quote" : "Taladro percutor 18 V"
+        },
+        "quantity" : {
+          "value" : "13",
+          "page" : 2,
+          "quote" : "13"
+        },
+        "unit" : {
+          "value" : "ud",
+          "page" : 2,
+          "quote" : "ud"
+        },
+        "unitPrice" : {
+          "value" : "129.75",
+          "page" : 2,
+          "quote" : "129,75"
+        },
+        "amount" : {
+          "value" : "1686.75",
+          "page" : 2,
+          "quote" : "1.686,75"
+        }
+      },
+      {
+        "articleCode" : {
+          "value" : "SAC-CE-39",
+          "page" : 2,
+          "quote" : "SAC-CE-39"
+        },
+        "description" : {
+          "value" : "Saco de cemento 25 kg",
+          "page" : 2,
+          "quote" : "Saco de cemento 25 kg"
+        },
+        "quantity" : {
+          "value" : "4",
+          "page" : 2,
+          "quote" : "4"
+        },
+        "unit" : {
+          "value" : "saco",
+          "page" : 2,
+          "quote" : "saco"
+        },
+        "unitPrice" : {
+          "value" : "5.75",
+          "page" : 2,
+          "quote" : "5,75"
+        },
+        "amount" : {
+          "value" : "23.00",
+          "page" : 2,
+          "quote" : "23,00"
+        }
+      }
+    ]
+  }
+}

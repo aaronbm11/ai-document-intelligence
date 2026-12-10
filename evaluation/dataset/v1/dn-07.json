@@ -1,0 +1,204 @@
+{
+  "id" : "dn-07",
+  "expectedType" : "DELIVERY_NOTE",
+  "pageCount" : 1,
+  "scanned" : false,
+  "layout" : "A",
+  "tags" : [
+    "sin-importes",
+    "sin-firma",
+    "error-sembrado",
+    "cantidad-cero"
+  ],
+  "expectedDecision" : "NEEDS_REVIEW",
+  "expectedFindings" : [
+    {
+      "code" : "CANTIDAD_NO_POSITIVA",
+      "path" : "lines[1].quantity"
+    }
+  ],
+  "extraction" : {
+    "number" : {
+      "value" : "ALB-2026-0456",
+      "page" : 1,
+      "quote" : "ALB-2026-0456"
+    },
+    "date" : {
+      "value" : "2026-02-01",
+      "page" : 1,
+      "quote" : "01/02/2026"
+    },
+    "deliveryAddress" : {
+      "value" : "Avda. de la Libertad 45, 50014 Zaragoza",
+      "page" : 1,
+      "quote" : "Avda. de la Libertad 45 50014 Zaragoza"
+    },
+    "orderReference" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "relatedInvoiceNumber" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "carrier" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "packageCount" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "totalWeight" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "weightUnit" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "receiptSignaturePresent" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "total" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "currency" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "supplier" : {
+      "name" : {
+        "value" : "Mudanzas Sanabria SL",
+        "page" : 1,
+        "quote" : "Mudanzas Sanabria SL"
+      },
+      "taxId" : {
+        "value" : "B71173801",
+        "page" : 1,
+        "quote" : "B71173801"
+      }
+    },
+    "customer" : {
+      "name" : {
+        "value" : "Comercial Alcudia SL",
+        "page" : 1,
+        "quote" : "Comercial Alcudia SL"
+      },
+      "taxId" : {
+        "value" : "B58347741",
+        "page" : 1,
+        "quote" : "B58347741"
+      }
+    },
+    "lines" : [
+      {
+        "articleCode" : {
+          "value" : "GUA-NI-23",
+          "page" : 1,
+          "quote" : "GUA-NI-23"
+        },
+        "description" : {
+          "value" : "Guantes de nitrilo talla L",
+          "page" : 1,
+          "quote" : "Guantes de nitrilo talla L"
+        },
+        "quantity" : {
+          "value" : "12",
+          "page" : 1,
+          "quote" : "12"
+        },
+        "unit" : {
+          "value" : "caja",
+          "page" : 1,
+          "quote" : "caja"
+        },
+        "unitPrice" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        },
+        "amount" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        }
+      },
+      {
+        "articleCode" : {
+          "value" : "TAL-18-80",
+          "page" : 1,
+          "quote" : "TAL-18-80"
+        },
+        "description" : {
+          "value" : "Taladro percutor 18 V",
+          "page" : 1,
+          "quote" : "Taladro percutor 18 V"
+        },
+        "quantity" : {
+          "value" : "0",
+          "page" : 1,
+          "quote" : "0"
+        },
+        "unit" : {
+          "value" : "ud",
+          "page" : 1,
+          "quote" : "ud"
+        },
+        "unitPrice" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        },
+        "amount" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        }
+      },
+      {
+        "articleCode" : {
+          "value" : "ACE-OL-51",
+          "page" : 1,
+          "quote" : "ACE-OL-51"
+        },
+        "description" : {
+          "value" : "Aceite de oliva 5 l",
+          "page" : 1,
+          "quote" : "Aceite de oliva 5 l"
+        },
+        "quantity" : {
+          "value" : "19",
+          "page" : 1,
+          "quote" : "19"
+        },
+        "unit" : {
+          "value" : "garrafa",
+          "page" : 1,
+          "quote" : "garrafa"
+        },
+        "unitPrice" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        },
+        "amount" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        }
+      }
+    ]
+  }
+}

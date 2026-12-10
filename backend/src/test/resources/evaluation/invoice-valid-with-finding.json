@@ -1,0 +1,153 @@
+{
+  "id": "inv-x",
+  "expectedType": "INVOICE",
+  "pageCount": 1,
+  "scanned": false,
+  "layout": "A",
+  "tags": [
+    "iva-21"
+  ],
+  "expectedDecision": "VALID",
+  "expectedFindings": [
+    {
+      "code": "NIF_INVALIDO",
+      "path": "issuer.taxId"
+    }
+  ],
+  "extraction": {
+    "number": {
+      "value": "F-2026/001",
+      "page": 1,
+      "quote": "F-2026/001"
+    },
+    "series": {
+      "value": null,
+      "page": null,
+      "quote": null
+    },
+    "issueDate": {
+      "value": "2026-03-02",
+      "page": 1,
+      "quote": "02/03/2026"
+    },
+    "dueDate": {
+      "value": null,
+      "page": null,
+      "quote": null
+    },
+    "taxableBase": {
+      "value": "150.00",
+      "page": 1,
+      "quote": "150,00"
+    },
+    "total": {
+      "value": "181.50",
+      "page": 1,
+      "quote": "181,50"
+    },
+    "currency": {
+      "value": "EUR",
+      "page": 1,
+      "quote": "€"
+    },
+    "paymentMethod": {
+      "value": null,
+      "page": null,
+      "quote": null
+    },
+    "issuer": {
+      "name": {
+        "value": "Suministros Levante SL",
+        "page": 1,
+        "quote": "Suministros Levante SL"
+      },
+      "taxId": {
+        "value": "B12345674",
+        "page": 1,
+        "quote": "B12345674"
+      },
+      "address": {
+        "value": "C/ Mayor 1, 46001 Valencia",
+        "page": 1,
+        "quote": "C/ Mayor 1 46001 Valencia"
+      }
+    },
+    "recipient": {
+      "name": {
+        "value": "Talleres Norte SA",
+        "page": 1,
+        "quote": "Talleres Norte SA"
+      },
+      "taxId": {
+        "value": null,
+        "page": null,
+        "quote": null
+      },
+      "address": {
+        "value": null,
+        "page": null,
+        "quote": null
+      }
+    },
+    "lines": [
+      {
+        "description": {
+          "value": "Tornillo M8",
+          "page": 1,
+          "quote": "Tornillo M8"
+        },
+        "quantity": {
+          "value": "10",
+          "page": 1,
+          "quote": "10"
+        },
+        "unitPrice": {
+          "value": "15.00",
+          "page": 1,
+          "quote": "15,00"
+        },
+        "amount": {
+          "value": "150.00",
+          "page": 1,
+          "quote": "150,00"
+        }
+      }
+    ],
+    "taxBreakdown": [
+      {
+        "base": {
+          "value": "150.00",
+          "page": 1,
+          "quote": "150,00"
+        },
+        "rate": {
+          "value": "21",
+          "page": 1,
+          "quote": "21 %"
+        },
+        "amount": {
+          "value": "31.50",
+          "page": 1,
+          "quote": "31,50"
+        }
+      }
+    ],
+    "withholding": {
+      "base": {
+        "value": null,
+        "page": null,
+        "quote": null
+      },
+      "rate": {
+        "value": null,
+        "page": null,
+        "quote": null
+      },
+      "amount": {
+        "value": null,
+        "page": null,
+        "quote": null
+      }
+    }
+  }
+}

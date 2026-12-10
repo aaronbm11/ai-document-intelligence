@@ -1,0 +1,14 @@
+{
+  "id" : "uns-02",
+  "expectedType" : "UNSUPPORTED",
+  "pageCount" : 2,
+  "scanned" : false,
+  "layout" : "B",
+  "tags" : [
+    "contrato",
+    "varias-paginas"
+  ],
+  "expectedDecision" : "UNSUPPORTED",
+  "expectedFindings" : [ ],
+  "extraction" : null
+}

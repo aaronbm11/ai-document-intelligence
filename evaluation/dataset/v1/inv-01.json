@@ -1,0 +1,170 @@
+{
+  "id" : "inv-01",
+  "expectedType" : "INVOICE",
+  "pageCount" : 1,
+  "scanned" : false,
+  "layout" : "A",
+  "tags" : [
+    "iva-21"
+  ],
+  "expectedDecision" : "VALID",
+  "expectedFindings" : [ ],
+  "extraction" : {
+    "number" : {
+      "value" : "2026/0806",
+      "page" : 1,
+      "quote" : "2026/0806"
+    },
+    "series" : {
+      "value" : "A",
+      "page" : 1,
+      "quote" : "Serie: A"
+    },
+    "issueDate" : {
+      "value" : "2026-07-22",
+      "page" : 1,
+      "quote" : "22/07/2026"
+    },
+    "dueDate" : {
+      "value" : "2026-08-21",
+      "page" : 1,
+      "quote" : "21/08/2026"
+    },
+    "taxableBase" : {
+      "value" : "1279.90",
+      "page" : 1,
+      "quote" : "1.279,90"
+    },
+    "total" : {
+      "value" : "1548.68",
+      "page" : 1,
+      "quote" : "1.548,68"
+    },
+    "currency" : {
+      "value" : "EUR",
+      "page" : 1,
+      "quote" : "EUR"
+    },
+    "paymentMethod" : {
+      "value" : "Transferencia bancaria",
+      "page" : 1,
+      "quote" : "Transferencia bancaria"
+    },
+    "issuer" : {
+      "name" : {
+        "value" : "Suministros Levante SL",
+        "page" : 1,
+        "quote" : "Suministros Levante SL"
+      },
+      "taxId" : {
+        "value" : "A37028313",
+        "page" : 1,
+        "quote" : "A37028313"
+      },
+      "address" : {
+        "value" : "Avda. de Portugal 72, 10001 Cáceres",
+        "page" : 1,
+        "quote" : "Avda. de Portugal 72 10001 Cáceres"
+      }
+    },
+    "recipient" : {
+      "name" : {
+        "value" : "Papelería Rocamar SL",
+        "page" : 1,
+        "quote" : "Papelería Rocamar SL"
+      },
+      "taxId" : {
+        "value" : "B14487045",
+        "page" : 1,
+        "quote" : "B14487045"
+      },
+      "address" : {
+        "value" : "C/ Real 150, 15003 A Coruña",
+        "page" : 1,
+        "quote" : "C/ Real 150 15003 A Coruña"
+      }
+    },
+    "lines" : [
+      {
+        "description" : {
+          "value" : "Pintura plástica blanca 15 l",
+          "page" : 1,
+          "quote" : "Pintura plástica blanca 15 l"
+        },
+        "quantity" : {
+          "value" : "10",
+          "page" : 1,
+          "quote" : "10"
+        },
+        "unitPrice" : {
+          "value" : "56.21",
+          "page" : 1,
+          "quote" : "56,21"
+        },
+        "amount" : {
+          "value" : "562.10",
+          "page" : 1,
+          "quote" : "562,10"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Pintura plástica blanca 15 l",
+          "page" : 1,
+          "quote" : "Pintura plástica blanca 15 l"
+        },
+        "quantity" : {
+          "value" : "20",
+          "page" : 1,
+          "quote" : "20"
+        },
+        "unitPrice" : {
+          "value" : "35.89",
+          "page" : 1,
+          "quote" : "35,89"
+        },
+        "amount" : {
+          "value" : "717.80",
+          "page" : 1,
+          "quote" : "717,80"
+        }
+      }
+    ],
+    "taxBreakdown" : [
+      {
+        "base" : {
+          "value" : "1279.90",
+          "page" : 1,
+          "quote" : "1.279,90"
+        },
+        "rate" : {
+          "value" : "21",
+          "page" : 1,
+          "quote" : "21 %"
+        },
+        "amount" : {
+          "value" : "268.78",
+          "page" : 1,
+          "quote" : "268,78"
+        }
+      }
+    ],
+    "withholding" : {
+      "base" : {
+        "value" : null,
+        "page" : null,
+        "quote" : null
+      },
+      "rate" : {
+        "value" : null,
+        "page" : null,
+        "quote" : null
+      },
+      "amount" : {
+        "value" : null,
+        "page" : null,
+        "quote" : null
+      }
+    }
+  }
+}

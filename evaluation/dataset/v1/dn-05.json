@@ -1,0 +1,295 @@
+{
+  "id" : "dn-05",
+  "expectedType" : "DELIVERY_NOTE",
+  "pageCount" : 1,
+  "scanned" : false,
+  "layout" : "B",
+  "tags" : [
+    "sin-importes",
+    "con-firma",
+    "pedido",
+    "transporte"
+  ],
+  "expectedDecision" : "VALID",
+  "expectedFindings" : [ ],
+  "extraction" : {
+    "number" : {
+      "value" : "AL/26/0507",
+      "page" : 1,
+      "quote" : "AL/26/0507"
+    },
+    "date" : {
+      "value" : "2026-09-10",
+      "page" : 1,
+      "quote" : "10-09-2026"
+    },
+    "deliveryAddress" : {
+      "value" : "C/ Doctor Fleming 21, 03004 Alicante",
+      "page" : 1,
+      "quote" : "C/ Doctor Fleming 21 03004 Alicante"
+    },
+    "orderReference" : {
+      "value" : "PED-2026-832",
+      "page" : 1,
+      "quote" : "PED-2026-832"
+    },
+    "relatedInvoiceNumber" : {
+      "value" : "FV-2026-0145",
+      "page" : 1,
+      "quote" : "FV-2026-0145"
+    },
+    "carrier" : {
+      "value" : "Logística Meseta SA",
+      "page" : 1,
+      "quote" : "Logística Meseta SA"
+    },
+    "packageCount" : {
+      "value" : 7,
+      "page" : 1,
+      "quote" : "Bultos: 7"
+    },
+    "totalWeight" : {
+      "value" : "246.3",
+      "page" : 1,
+      "quote" : "246,3"
+    },
+    "weightUnit" : {
+      "value" : "kg",
+      "page" : 1,
+      "quote" : "246,3 kg"
+    },
+    "receiptSignaturePresent" : {
+      "value" : true,
+      "page" : 1,
+      "quote" : "Recibí conforme: Lucía Ferrer Montes"
+    },
+    "total" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "currency" : {
+      "value" : null,
+      "page" : null,
+      "quote" : null
+    },
+    "supplier" : {
+      "name" : {
+        "value" : "Electricidad Arganza SL",
+        "page" : 1,
+        "quote" : "Electricidad Arganza SL"
+      },
+      "taxId" : {
+        "value" : "B45446267",
+        "page" : 1,
+        "quote" : "B45446267"
+      }
+    },
+    "customer" : {
+      "name" : {
+        "value" : "Maderas del Moncayo SA",
+        "page" : 1,
+        "quote" : "Maderas del Moncayo SA"
+      },
+      "taxId" : {
+        "value" : "A68948579",
+        "page" : 1,
+        "quote" : "A68948579"
+      }
+    },
+    "lines" : [
+      {
+        "articleCode" : {
+          "value" : "PIN-BL-80",
+          "page" : 1,
+          "quote" : "PIN-BL-80"
+        },
+        "description" : {
+          "value" : "Pintura plástica blanca 15 l",
+          "page" : 1,
+          "quote" : "Pintura plástica blanca 15 l"
+        },
+        "quantity" : {
+          "value" : "9",
+          "page" : 1,
+          "quote" : "9"
+        },
+        "unit" : {
+          "value" : "ud",
+          "page" : 1,
+          "quote" : "ud"
+        },
+        "unitPrice" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        },
+        "amount" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        }
+      },
+      {
+        "articleCode" : {
+          "value" : "PAL-EU-17",
+          "page" : 1,
+          "quote" : "PAL-EU-17"
+        },
+        "description" : {
+          "value" : "Palé europeo",
+          "page" : 1,
+          "quote" : "Palé europeo"
+        },
+        "quantity" : {
+          "value" : "18",
+          "page" : 1,
+          "quote" : "18"
+        },
+        "unit" : {
+          "value" : "ud",
+          "page" : 1,
+          "quote" : "ud"
+        },
+        "unitPrice" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        },
+        "amount" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        }
+      },
+      {
+        "articleCode" : {
+          "value" : "CAB-25-73",
+          "page" : 1,
+          "quote" : "CAB-25-73"
+        },
+        "description" : {
+          "value" : "Cable flexible 2,5 mm",
+          "page" : 1,
+          "quote" : "Cable flexible 2,5 mm"
+        },
+        "quantity" : {
+          "value" : "63.5",
+          "page" : 1,
+          "quote" : "63,5"
+        },
+        "unit" : {
+          "value" : "m",
+          "page" : 1,
+          "quote" : "m"
+        },
+        "unitPrice" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        },
+        "amount" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        }
+      },
+      {
+        "articleCode" : {
+          "value" : "HAR-TR-43",
+          "page" : 1,
+          "quote" : "HAR-TR-43"
+        },
+        "description" : {
+          "value" : "Harina de trigo 25 kg",
+          "page" : 1,
+          "quote" : "Harina de trigo 25 kg"
+        },
+        "quantity" : {
+          "value" : "3",
+          "page" : 1,
+          "quote" : "3"
+        },
+        "unit" : {
+          "value" : "saco",
+          "page" : 1,
+          "quote" : "saco"
+        },
+        "unitPrice" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        },
+        "amount" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        }
+      },
+      {
+        "articleCode" : {
+          "value" : "CIN-AM-67",
+          "page" : 1,
+          "quote" : "CIN-AM-67"
+        },
+        "description" : {
+          "value" : "Cinta americana 50 m",
+          "page" : 1,
+          "quote" : "Cinta americana 50 m"
+        },
+        "quantity" : {
+          "value" : "1",
+          "page" : 1,
+          "quote" : "1"
+        },
+        "unit" : {
+          "value" : "ud",
+          "page" : 1,
+          "quote" : "ud"
+        },
+        "unitPrice" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        },
+        "amount" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        }
+      },
+      {
+        "articleCode" : {
+          "value" : "SAC-CE-52",
+          "page" : 1,
+          "quote" : "SAC-CE-52"
+        },
+        "description" : {
+          "value" : "Saco de cemento 25 kg",
+          "page" : 1,
+          "quote" : "Saco de cemento 25 kg"
+        },
+        "quantity" : {
+          "value" : "2",
+          "page" : 1,
+          "quote" : "2"
+        },
+        "unit" : {
+          "value" : "saco",
+          "page" : 1,
+          "quote" : "saco"
+        },
+        "unitPrice" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        },
+        "amount" : {
+          "value" : null,
+          "page" : null,
+          "quote" : null
+        }
+      }
+    ]
+  }
+}

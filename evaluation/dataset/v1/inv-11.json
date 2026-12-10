@@ -1,0 +1,233 @@
+{
+  "id" : "inv-11",
+  "expectedType" : "INVOICE",
+  "pageCount" : 1,
+  "scanned" : true,
+  "layout" : "B",
+  "tags" : [
+    "iva-21",
+    "iva-10",
+    "escaneado"
+  ],
+  "expectedDecision" : "VALID",
+  "expectedFindings" : [ ],
+  "extraction" : {
+    "number" : {
+      "value" : "FV-2026-0949",
+      "page" : 1,
+      "quote" : "FV-2026-0949"
+    },
+    "series" : {
+      "value" : "B",
+      "page" : 1,
+      "quote" : "Serie: B"
+    },
+    "issueDate" : {
+      "value" : "2026-05-01",
+      "page" : 1,
+      "quote" : "01-05-2026"
+    },
+    "dueDate" : {
+      "value" : "2026-05-31",
+      "page" : 1,
+      "quote" : "31-05-2026"
+    },
+    "taxableBase" : {
+      "value" : "558.93",
+      "page" : 1,
+      "quote" : "558,93"
+    },
+    "total" : {
+      "value" : "625.63",
+      "page" : 1,
+      "quote" : "625,63"
+    },
+    "currency" : {
+      "value" : "EUR",
+      "page" : 1,
+      "quote" : "EUR"
+    },
+    "paymentMethod" : {
+      "value" : "Domiciliación bancaria",
+      "page" : 1,
+      "quote" : "Domiciliación bancaria"
+    },
+    "issuer" : {
+      "name" : {
+        "value" : "Asesores Gredos SLP",
+        "page" : 1,
+        "quote" : "Asesores Gredos SLP"
+      },
+      "taxId" : {
+        "value" : "B15861982",
+        "page" : 1,
+        "quote" : "B15861982"
+      },
+      "address" : {
+        "value" : "C/ Real 150, 15003 A Coruña",
+        "page" : 1,
+        "quote" : "C/ Real 150 15003 A Coruña"
+      }
+    },
+    "recipient" : {
+      "name" : {
+        "value" : "Papelería Rocamar SL",
+        "page" : 1,
+        "quote" : "Papelería Rocamar SL"
+      },
+      "taxId" : {
+        "value" : "A69044410",
+        "page" : 1,
+        "quote" : "A69044410"
+      },
+      "address" : {
+        "value" : "C/ San Bernardo 7, 28015 Madrid",
+        "page" : 1,
+        "quote" : "C/ San Bernardo 7 28015 Madrid"
+      }
+    },
+    "lines" : [
+      {
+        "description" : {
+          "value" : "Tuerca autoblocante M8",
+          "page" : 1,
+          "quote" : "Tuerca autoblocante M8"
+        },
+        "quantity" : {
+          "value" : "12",
+          "page" : 1,
+          "quote" : "12"
+        },
+        "unitPrice" : {
+          "value" : "0.10",
+          "page" : 1,
+          "quote" : "0,10"
+        },
+        "amount" : {
+          "value" : "1.20",
+          "page" : 1,
+          "quote" : "1,20"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Taladro percutor 18 V",
+          "page" : 1,
+          "quote" : "Taladro percutor 18 V"
+        },
+        "quantity" : {
+          "value" : "3",
+          "page" : 1,
+          "quote" : "3"
+        },
+        "unitPrice" : {
+          "value" : "97.41",
+          "page" : 1,
+          "quote" : "97,41"
+        },
+        "amount" : {
+          "value" : "292.23",
+          "page" : 1,
+          "quote" : "292,23"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Guantes de nitrilo talla L",
+          "page" : 1,
+          "quote" : "Guantes de nitrilo talla L"
+        },
+        "quantity" : {
+          "value" : "11",
+          "page" : 1,
+          "quote" : "11"
+        },
+        "unitPrice" : {
+          "value" : "8.82",
+          "page" : 1,
+          "quote" : "8,82"
+        },
+        "amount" : {
+          "value" : "97.02",
+          "page" : 1,
+          "quote" : "97,02"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Rollo de film estirable",
+          "page" : 1,
+          "quote" : "Rollo de film estirable"
+        },
+        "quantity" : {
+          "value" : "18",
+          "page" : 1,
+          "quote" : "18"
+        },
+        "unitPrice" : {
+          "value" : "9.36",
+          "page" : 1,
+          "quote" : "9,36"
+        },
+        "amount" : {
+          "value" : "168.48",
+          "page" : 1,
+          "quote" : "168,48"
+        }
+      }
+    ],
+    "taxBreakdown" : [
+      {
+        "base" : {
+          "value" : "98.22",
+          "page" : 1,
+          "quote" : "98,22"
+        },
+        "rate" : {
+          "value" : "21",
+          "page" : 1,
+          "quote" : "21 %"
+        },
+        "amount" : {
+          "value" : "20.63",
+          "page" : 1,
+          "quote" : "20,63"
+        }
+      },
+      {
+        "base" : {
+          "value" : "460.71",
+          "page" : 1,
+          "quote" : "460,71"
+        },
+        "rate" : {
+          "value" : "10",
+          "page" : 1,
+          "quote" : "10 %"
+        },
+        "amount" : {
+          "value" : "46.07",
+          "page" : 1,
+          "quote" : "46,07"
+        }
+      }
+    ],
+    "withholding" : {
+      "base" : {
+        "value" : null,
+        "page" : null,
+        "quote" : null
+      },
+      "rate" : {
+        "value" : null,
+        "page" : null,
+        "quote" : null
+      },
+      "amount" : {
+        "value" : null,
+        "page" : null,
+        "quote" : null
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "datasetVersion" : "v1",
+  "manifestSha256" : "683359f4cdfce46183af5c3e88171d0c70801c0c20bd25f80b633544ad8cdf19",
+  "models" : [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5",
+    "claude-opus-5-5"
+  ],
+  "classifierModel" : "claude-haiku-5-5",
+  "provider" : "anthropic",
+  "effort" : "low",
+  "maxTokens" : 16000,
+  "maxRetries" : 0,
+  "timeoutSeconds" : 600,
+  "invoicePromptVersion" : "v1",
+  "deliveryNotePromptVersion" : "v1",
+  "promptsSha256" : "f352263bf65fb0c09267e9721619d6f327e892cd669ad82b692ca17b30a5a940"
+}

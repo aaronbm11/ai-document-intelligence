@@ -1,0 +1,171 @@
+{
+  "id" : "inv-05",
+  "expectedType" : "INVOICE",
+  "pageCount" : 1,
+  "scanned" : false,
+  "layout" : "B",
+  "tags" : [
+    "iva-21",
+    "irpf-7"
+  ],
+  "expectedDecision" : "VALID",
+  "expectedFindings" : [ ],
+  "extraction" : {
+    "number" : {
+      "value" : "FV-2026-0438",
+      "page" : 1,
+      "quote" : "FV-2026-0438"
+    },
+    "series" : {
+      "value" : "B",
+      "page" : 1,
+      "quote" : "Serie: B"
+    },
+    "issueDate" : {
+      "value" : "2026-10-12",
+      "page" : 1,
+      "quote" : "12-10-2026"
+    },
+    "dueDate" : {
+      "value" : "2026-11-11",
+      "page" : 1,
+      "quote" : "11-11-2026"
+    },
+    "taxableBase" : {
+      "value" : "195.31",
+      "page" : 1,
+      "quote" : "195,31"
+    },
+    "total" : {
+      "value" : "222.66",
+      "page" : 1,
+      "quote" : "222,66"
+    },
+    "currency" : {
+      "value" : "EUR",
+      "page" : 1,
+      "quote" : "EUR"
+    },
+    "paymentMethod" : {
+      "value" : "Domiciliación bancaria",
+      "page" : 1,
+      "quote" : "Domiciliación bancaria"
+    },
+    "issuer" : {
+      "name" : {
+        "value" : "Ferretería Albarracín SL",
+        "page" : 1,
+        "quote" : "Ferretería Albarracín SL"
+      },
+      "taxId" : {
+        "value" : "B68551647",
+        "page" : 1,
+        "quote" : "B68551647"
+      },
+      "address" : {
+        "value" : "C/ Pintor Sorolla 33, 12001 Castellón de la Plana",
+        "page" : 1,
+        "quote" : "C/ Pintor Sorolla 33 12001 Castellón de la Plana"
+      }
+    },
+    "recipient" : {
+      "name" : {
+        "value" : "Pinturas Bardenas SL",
+        "page" : 1,
+        "quote" : "Pinturas Bardenas SL"
+      },
+      "taxId" : {
+        "value" : "A09010117",
+        "page" : 1,
+        "quote" : "A09010117"
+      },
+      "address" : {
+        "value" : "Pº de la Castellana 210, 28046 Madrid",
+        "page" : 1,
+        "quote" : "Pº de la Castellana 210 28046 Madrid"
+      }
+    },
+    "lines" : [
+      {
+        "description" : {
+          "value" : "Cinta americana 50 m",
+          "page" : 1,
+          "quote" : "Cinta americana 50 m"
+        },
+        "quantity" : {
+          "value" : "14",
+          "page" : 1,
+          "quote" : "14"
+        },
+        "unitPrice" : {
+          "value" : "8.62",
+          "page" : 1,
+          "quote" : "8,62"
+        },
+        "amount" : {
+          "value" : "120.68",
+          "page" : 1,
+          "quote" : "120,68"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Papel A4 80 g",
+          "page" : 1,
+          "quote" : "Papel A4 80 g"
+        },
+        "quantity" : {
+          "value" : "17",
+          "page" : 1,
+          "quote" : "17"
+        },
+        "unitPrice" : {
+          "value" : "4.39",
+          "page" : 1,
+          "quote" : "4,39"
+        },
+        "amount" : {
+          "value" : "74.63",
+          "page" : 1,
+          "quote" : "74,63"
+        }
+      }
+    ],
+    "taxBreakdown" : [
+      {
+        "base" : {
+          "value" : "195.31",
+          "page" : 1,
+          "quote" : "195,31"
+        },
+        "rate" : {
+          "value" : "21",
+          "page" : 1,
+          "quote" : "21 %"
+        },
+        "amount" : {
+          "value" : "41.02",
+          "page" : 1,
+          "quote" : "41,02"
+        }
+      }
+    ],
+    "withholding" : {
+      "base" : {
+        "value" : "195.31",
+        "page" : 1,
+        "quote" : "195,31"
+      },
+      "rate" : {
+        "value" : "7",
+        "page" : 1,
+        "quote" : "7 %"
+      },
+      "amount" : {
+        "value" : "13.67",
+        "page" : 1,
+        "quote" : "13,67"
+      }
+    }
+  }
+}

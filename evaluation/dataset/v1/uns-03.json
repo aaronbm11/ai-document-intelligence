@@ -1,0 +1,14 @@
+{
+  "id" : "uns-03",
+  "expectedType" : "UNSUPPORTED",
+  "pageCount" : 1,
+  "scanned" : true,
+  "layout" : "C",
+  "tags" : [
+    "carta",
+    "escaneado"
+  ],
+  "expectedDecision" : "UNSUPPORTED",
+  "expectedFindings" : [ ],
+  "extraction" : null
+}

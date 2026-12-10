@@ -1,0 +1,171 @@
+{
+  "id" : "inv-10",
+  "expectedType" : "INVOICE",
+  "pageCount" : 1,
+  "scanned" : true,
+  "layout" : "A",
+  "tags" : [
+    "iva-21",
+    "escaneado"
+  ],
+  "expectedDecision" : "VALID",
+  "expectedFindings" : [ ],
+  "extraction" : {
+    "number" : {
+      "value" : "2026/0817",
+      "page" : 1,
+      "quote" : "2026/0817"
+    },
+    "series" : {
+      "value" : "A",
+      "page" : 1,
+      "quote" : "Serie: A"
+    },
+    "issueDate" : {
+      "value" : "2026-09-22",
+      "page" : 1,
+      "quote" : "22/09/2026"
+    },
+    "dueDate" : {
+      "value" : "2026-10-22",
+      "page" : 1,
+      "quote" : "22/10/2026"
+    },
+    "taxableBase" : {
+      "value" : "744.56",
+      "page" : 1,
+      "quote" : "744,56"
+    },
+    "total" : {
+      "value" : "900.92",
+      "page" : 1,
+      "quote" : "900,92"
+    },
+    "currency" : {
+      "value" : "EUR",
+      "page" : 1,
+      "quote" : "EUR"
+    },
+    "paymentMethod" : {
+      "value" : "Pago al contado",
+      "page" : 1,
+      "quote" : "Pago al contado"
+    },
+    "issuer" : {
+      "name" : {
+        "value" : "Papelería Rocamar SL",
+        "page" : 1,
+        "quote" : "Papelería Rocamar SL"
+      },
+      "taxId" : {
+        "value" : "A92368737",
+        "page" : 1,
+        "quote" : "A92368737"
+      },
+      "address" : {
+        "value" : "Polígono El Prado nave 14, 06800 Mérida",
+        "page" : 1,
+        "quote" : "Polígono El Prado nave 14 06800 Mérida"
+      }
+    },
+    "recipient" : {
+      "name" : {
+        "value" : "Ferretería Albarracín SL",
+        "page" : 1,
+        "quote" : "Ferretería Albarracín SL"
+      },
+      "taxId" : {
+        "value" : "B83266809",
+        "page" : 1,
+        "quote" : "B83266809"
+      },
+      "address" : {
+        "value" : "C/ Ancha 88, 24003 León",
+        "page" : 1,
+        "quote" : "C/ Ancha 88 24003 León"
+      }
+    },
+    "lines" : [
+      {
+        "description" : {
+          "value" : "Aceite de oliva 5 l",
+          "page" : 1,
+          "quote" : "Aceite de oliva 5 l"
+        },
+        "quantity" : {
+          "value" : "13",
+          "page" : 1,
+          "quote" : "13"
+        },
+        "unitPrice" : {
+          "value" : "29.90",
+          "page" : 1,
+          "quote" : "29,90"
+        },
+        "amount" : {
+          "value" : "388.70",
+          "page" : 1,
+          "quote" : "388,70"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Pintura plástica blanca 15 l",
+          "page" : 1,
+          "quote" : "Pintura plástica blanca 15 l"
+        },
+        "quantity" : {
+          "value" : "9",
+          "page" : 1,
+          "quote" : "9"
+        },
+        "unitPrice" : {
+          "value" : "39.54",
+          "page" : 1,
+          "quote" : "39,54"
+        },
+        "amount" : {
+          "value" : "355.86",
+          "page" : 1,
+          "quote" : "355,86"
+        }
+      }
+    ],
+    "taxBreakdown" : [
+      {
+        "base" : {
+          "value" : "744.56",
+          "page" : 1,
+          "quote" : "744,56"
+        },
+        "rate" : {
+          "value" : "21",
+          "page" : 1,
+          "quote" : "21 %"
+        },
+        "amount" : {
+          "value" : "156.36",
+          "page" : 1,
+          "quote" : "156,36"
+        }
+      }
+    ],
+    "withholding" : {
+      "base" : {
+        "value" : null,
+        "page" : null,
+        "quote" : null
+      },
+      "rate" : {
+        "value" : null,
+        "page" : null,
+        "quote" : null
+      },
+      "amount" : {
+        "value" : null,
+        "page" : null,
+        "quote" : null
+      }
+    }
+  }
+}

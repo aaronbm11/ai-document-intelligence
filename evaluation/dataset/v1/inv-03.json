@@ -1,0 +1,294 @@
+{
+  "id" : "inv-03",
+  "expectedType" : "INVOICE",
+  "pageCount" : 1,
+  "scanned" : false,
+  "layout" : "C",
+  "tags" : [
+    "iva-21",
+    "iva-10",
+    "iva-4"
+  ],
+  "expectedDecision" : "VALID",
+  "expectedFindings" : [ ],
+  "extraction" : {
+    "number" : {
+      "value" : "0541",
+      "page" : 1,
+      "quote" : "0541"
+    },
+    "series" : {
+      "value" : "2026",
+      "page" : 1,
+      "quote" : "Serie: 2026"
+    },
+    "issueDate" : {
+      "value" : "2026-07-21",
+      "page" : 1,
+      "quote" : "21.07.2026"
+    },
+    "dueDate" : {
+      "value" : "2026-08-20",
+      "page" : 1,
+      "quote" : "20.08.2026"
+    },
+    "taxableBase" : {
+      "value" : "1998.21",
+      "page" : 1,
+      "quote" : "1.998,21"
+    },
+    "total" : {
+      "value" : "2127.98",
+      "page" : 1,
+      "quote" : "2.127,98"
+    },
+    "currency" : {
+      "value" : "EUR",
+      "page" : 1,
+      "quote" : "EUR"
+    },
+    "paymentMethod" : {
+      "value" : "Pago al contado",
+      "page" : 1,
+      "quote" : "Pago al contado"
+    },
+    "issuer" : {
+      "name" : {
+        "value" : "Hostelería Peñalara SL",
+        "page" : 1,
+        "quote" : "Hostelería Peñalara SL"
+      },
+      "taxId" : {
+        "value" : "A13821020",
+        "page" : 1,
+        "quote" : "A13821020"
+      },
+      "address" : {
+        "value" : "Avda. Andalucía 9, 29007 Málaga",
+        "page" : 1,
+        "quote" : "Avda. Andalucía 9 29007 Málaga"
+      }
+    },
+    "recipient" : {
+      "name" : {
+        "value" : "Imprenta Guadarrama SL",
+        "page" : 1,
+        "quote" : "Imprenta Guadarrama SL"
+      },
+      "taxId" : {
+        "value" : "B21691969",
+        "page" : 1,
+        "quote" : "B21691969"
+      },
+      "address" : {
+        "value" : "Avda. de Portugal 72, 10001 Cáceres",
+        "page" : 1,
+        "quote" : "Avda. de Portugal 72 10001 Cáceres"
+      }
+    },
+    "lines" : [
+      {
+        "description" : {
+          "value" : "Aceite de oliva 5 l",
+          "page" : 1,
+          "quote" : "Aceite de oliva 5 l"
+        },
+        "quantity" : {
+          "value" : "5",
+          "page" : 1,
+          "quote" : "5"
+        },
+        "unitPrice" : {
+          "value" : "29.29",
+          "page" : 1,
+          "quote" : "29,29"
+        },
+        "amount" : {
+          "value" : "146.45",
+          "page" : 1,
+          "quote" : "146,45"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Rollo de film estirable",
+          "page" : 1,
+          "quote" : "Rollo de film estirable"
+        },
+        "quantity" : {
+          "value" : "1",
+          "page" : 1,
+          "quote" : "1"
+        },
+        "unitPrice" : {
+          "value" : "13.32",
+          "page" : 1,
+          "quote" : "13,32"
+        },
+        "amount" : {
+          "value" : "13.32",
+          "page" : 1,
+          "quote" : "13,32"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Tablero de pino 200x60",
+          "page" : 1,
+          "quote" : "Tablero de pino 200x60"
+        },
+        "quantity" : {
+          "value" : "16",
+          "page" : 1,
+          "quote" : "16"
+        },
+        "unitPrice" : {
+          "value" : "31.48",
+          "page" : 1,
+          "quote" : "31,48"
+        },
+        "amount" : {
+          "value" : "503.68",
+          "page" : 1,
+          "quote" : "503,68"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Guantes de nitrilo talla L",
+          "page" : 1,
+          "quote" : "Guantes de nitrilo talla L"
+        },
+        "quantity" : {
+          "value" : "12",
+          "page" : 1,
+          "quote" : "12"
+        },
+        "unitPrice" : {
+          "value" : "10.72",
+          "page" : 1,
+          "quote" : "10,72"
+        },
+        "amount" : {
+          "value" : "128.64",
+          "page" : 1,
+          "quote" : "128,64"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Saco de cemento 25 kg",
+          "page" : 1,
+          "quote" : "Saco de cemento 25 kg"
+        },
+        "quantity" : {
+          "value" : "8",
+          "page" : 1,
+          "quote" : "8"
+        },
+        "unitPrice" : {
+          "value" : "4.75",
+          "page" : 1,
+          "quote" : "4,75"
+        },
+        "amount" : {
+          "value" : "38.00",
+          "page" : 1,
+          "quote" : "38,00"
+        }
+      },
+      {
+        "description" : {
+          "value" : "Pintura plástica blanca 15 l",
+          "page" : 1,
+          "quote" : "Pintura plástica blanca 15 l"
+        },
+        "quantity" : {
+          "value" : "19",
+          "page" : 1,
+          "quote" : "19"
+        },
+        "unitPrice" : {
+          "value" : "61.48",
+          "page" : 1,
+          "quote" : "61,48"
+        },
+        "amount" : {
+          "value" : "1168.12",
+          "page" : 1,
+          "quote" : "1.168,12"
+        }
+      }
+    ],
+    "taxBreakdown" : [
+      {
+        "base" : {
+          "value" : "275.09",
+          "page" : 1,
+          "quote" : "275,09"
+        },
+        "rate" : {
+          "value" : "21",
+          "page" : 1,
+          "quote" : "21 %"
+        },
+        "amount" : {
+          "value" : "57.77",
+          "page" : 1,
+          "quote" : "57,77"
+        }
+      },
+      {
+        "base" : {
+          "value" : "51.32",
+          "page" : 1,
+          "quote" : "51,32"
+        },
+        "rate" : {
+          "value" : "10",
+          "page" : 1,
+          "quote" : "10 %"
+        },
+        "amount" : {
+          "value" : "5.13",
+          "page" : 1,
+          "quote" : "5,13"
+        }
+      },
+      {
+        "base" : {
+          "value" : "1671.80",
+          "page" : 1,
+          "quote" : "1.671,80"
+        },
+        "rate" : {
+          "value" : "4",
+          "page" : 1,
+          "quote" : "4 %"
+        },
+        "amount" : {
+          "value" : "66.87",
+          "page" : 1,
+          "quote" : "66,87"
+        }
+      }
+    ],
+    "withholding" : {
+      "base" : {
+        "value" : null,
+        "page" : null,
+        "quote" : null
+      },
+      "rate" : {
+        "value" : null,
+        "page" : null,
+        "quote" : null
+      },
+      "amount" : {
+        "value" : null,
+        "page" : null,
+        "quote" : null
+      }
+    }
+  }
+}
